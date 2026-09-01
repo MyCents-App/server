@@ -4,31 +4,39 @@
 Normalize the real scraped data in db-data/ into the reference-table shapes
 defined by server/docs/db_plan.md §5, and emit one CSV per table.
 
-Sources (ALL data comes from db-data/ — nothing is invented or pulled from
-elsewhere in the project):
+This implements db_plan.md §7 step 1 literally. §7 names exactly three source
+files, and only these are read:
 
-  db-data/MyCents Product Data/products.json    1,250 rows  makro-pro / bigc / watsons-th
-  db-data/7-eleven/7eleven_products_full.json   3,934 rows  7-eleven-allonline
-  db-data/MyCents Product Data/merchants.json      47 rows  curated services
+  db-data/MyCents Product Data/products.json     1,250 rows  makro-pro / bigc / watsons-th
+  db-data/7-eleven/7eleven_products_full.json    3,934 rows  7-eleven-allonline
+  db-data/MyCents Product Data/merchants.json       47 rows  curated services
 
 Outputs (server/db/seed/):
 
-  products.csv    normalized product rows           -> public.products
-  brands.csv      derived: distinct brand -> dominant category  -> public.brands
-  merchants.csv   1:1 from merchants.json           -> public.merchants
-  shops.csv       derived: the retailers present in the data    -> public.shops
+  products.csv    5,184 normalized product rows  -> public.products
+  merchants.csv      47 rows, 1:1                -> public.merchants
 
-`keywords` gets no CSV — there is no keyword data in db-data/. The curated
-keyword_db lives in test/mycents-data, which is not part of this repo.
+Deliberately NOT produced, to stay within the plan:
 
-Field mapping applied (db_plan.md §4 "Recommendation" / §5 target shape):
+  * brands.csv  — §4 names test/mycents-data/brand_db/brands.json as the seed
+    source for `brands`. That folder is not in this repo, and deriving rows
+    from products.brand is an extension §7 never asks for. `brands` stays empty.
+  * keywords    — same: the curated keyword_db is not in this repo.
+  * shops       — thesis §3.5 describes a shops table but §5 does not define
+    one, so it does not exist.
+  * the *_products_sample.json files elsewhere in db-data/ — older scrapes
+    whose categories came from the superseded keyword-guessing categorize()
+    rather than each retailer's own taxonomy. §7 does not name them.
 
-  name_th               -> name          (Thai name is what OCR reads)
-  name_en               -> name_alt      (dropped when identical to name)
+Field mapping (db_plan.md §4 "Recommendation" -> §5 target shape):
+
+  name_th                   -> name          (Thai name is what OCR reads)
+  name_en                   -> name_alt      (dropped when identical to name)
   product_id | product_code -> product_ref
-  price_thb             -> price_thb     (numeric, may be null)
-  (no field)            -> subcategory   (left null per §7 step 2)
-  confidence            -> DROPPED       (§4: confidence is a pipeline concept)
+  price_thb                 -> price_thb     (numeric, may be null)
+  (no field)                -> subcategory   (left null per §7 step 2)
+  confidence                -> DROPPED       (§4: a pipeline concept, not
+                                              a property of reference data)
 
 Usage:
     python3 build_reference_seed.py [--repo-root PATH] [--out-dir PATH]
@@ -55,15 +63,6 @@ VALID_CATEGORIES = {
     "Education",
 }
 
-# Retailer source -> the shop name that appears on its receipts.
-# Only sources actually present in db-data/ are listed.
-SOURCE_TO_SHOP = {
-    "makro-pro": "Makro",
-    "bigc": "Big C",
-    "watsons-th": "Watsons",
-    "7-eleven-allonline": "7-Eleven",
-}
-
 
 def pg_array(values) -> str:
     """Render a Python list as a Postgres array literal for CSV import."""
@@ -81,7 +80,7 @@ def clean(value) -> str | None:
     Normalize a string field; empty/whitespace-only becomes None.
 
     Collapses ALL whitespace — newlines, tabs and non-breaking spaces
-    included — to single spaces. Two reasons this matters, both real:
+    included — to single spaces. Two reasons, both real:
 
       * 5 names in the 7-Eleven scrape contain literal newlines (the site
         wraps long titles). A newline inside a CSV field is legal but many
@@ -95,7 +94,7 @@ def clean(value) -> str | None:
     """
     if value is None:
         return None
-    s = str(value).replace(" ", " ")
+    s = str(value).replace("\xa0", " ")
     s = " ".join(s.split())          # collapses \n, \r, \t and runs of spaces
     return s or None
 
@@ -112,7 +111,7 @@ def to_number(value):
 
 
 def load_products(repo_root: pathlib.Path, stats: collections.Counter) -> list[dict]:
-    """Read both product files and normalize into the §5 Product shape."""
+    """Read the two product files named by §7 and normalize into §5's shape."""
     files = [
         repo_root / "db-data" / "MyCents Product Data" / "products.json",
         repo_root / "db-data" / "7-eleven" / "7eleven_products_full.json",
@@ -181,7 +180,7 @@ def load_products(repo_root: pathlib.Path, stats: collections.Counter) -> list[d
                     "name_alt": name_alt,
                     "brand": brand,
                     "category": category,
-                    "subcategory": None,  # db_plan.md §7: null until backfilled
+                    "subcategory": None,  # db_plan.md §7 step 2: null until backfilled
                     "price_thb": price,
                     "source": source,
                     "product_ref": product_ref,
@@ -189,58 +188,6 @@ def load_products(repo_root: pathlib.Path, stats: collections.Counter) -> list[d
                 }
             )
 
-    return rows
-
-
-def derive_brands(products: list[dict], stats: collections.Counter) -> list[dict]:
-    """
-    Aggregate distinct product brands into the §5 Brand shape.
-
-    Grouped case-insensitively, because brands(lower(name)) is unique and the
-    scrapes disagree on casing for the same brand (e.g. "BABYLOVE" from
-    makro-pro vs "BabyLove" from 7-eleven-allonline). The display name kept is
-    the most frequent original spelling.
-
-    A brand's category is the one it appears under most often. Ties break on
-    category name so the output is deterministic across runs. Provenance is
-    the source that contributed the most rows for that brand.
-    """
-    by_category: dict[str, collections.Counter] = collections.defaultdict(collections.Counter)
-    by_source: dict[str, collections.Counter] = collections.defaultdict(collections.Counter)
-    by_spelling: dict[str, collections.Counter] = collections.defaultdict(collections.Counter)
-
-    for p in products:
-        if not p["brand"]:
-            continue
-        key = p["brand"].casefold()
-        by_category[key][p["category"]] += 1
-        by_source[key][p["source"]] += 1
-        by_spelling[key][p["brand"]] += 1
-
-    rows = []
-    for key, cats in sorted(by_category.items()):
-        total = sum(cats.values())
-        category, top = sorted(cats.items(), key=lambda kv: (-kv[1], kv[0]))[0]
-        if len(cats) > 1:
-            stats["brands_ambiguous_category"] += 1
-            if top / total < 0.6:
-                stats["brands_weak_majority"] += 1
-
-        spellings = by_spelling[key]
-        if len(spellings) > 1:
-            stats["brands_case_variants_merged"] += len(spellings) - 1
-        name, _ = sorted(spellings.items(), key=lambda kv: (-kv[1], kv[0]))[0]
-
-        source, _ = sorted(by_source[key].items(), key=lambda kv: (-kv[1], kv[0]))[0]
-        rows.append(
-            {
-                "name": name,
-                "category": category,
-                "subcategory": None,
-                "aliases": pg_array(sorted(s for s in spellings if s != name)),
-                "source": source,
-            }
-        )
     return rows
 
 
@@ -277,39 +224,6 @@ def load_merchants(repo_root: pathlib.Path, stats: collections.Counter) -> list[
     return rows
 
 
-def derive_shops(products: list[dict], stats: collections.Counter) -> list[dict]:
-    """
-    Build the shops table from the retailers that actually appear in db-data/.
-
-    default_category is the dominant category of that retailer's own catalog.
-    That is honest to the data but not necessarily right for receipt matching —
-    see the note printed at the end of the run.
-    """
-    by_source: dict[str, collections.Counter] = collections.defaultdict(collections.Counter)
-    for p in products:
-        by_source[p["source"]][p["category"]] += 1
-
-    rows = []
-    for source, cats in sorted(by_source.items()):
-        shop_name = SOURCE_TO_SHOP.get(source)
-        if not shop_name:
-            stats["skipped:unknown_source_for_shop"] += 1
-            continue
-        category, top = sorted(cats.items(), key=lambda kv: (-kv[1], kv[0]))[0]
-        total = sum(cats.values())
-        rows.append(
-            {
-                "name": shop_name,
-                "name_th": None,  # not present in db-data/
-                "aliases": pg_array([]),  # not present in db-data/
-                "default_category": category,
-                "source": "curated",
-                "_share": f"{top}/{total}",
-            }
-        )
-    return rows
-
-
 def write_csv(path: pathlib.Path, rows: list[dict], columns: list[str]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8", newline="") as fh:
@@ -341,9 +255,7 @@ def main() -> None:
     stats: collections.Counter = collections.Counter()
 
     products = load_products(args.repo_root, stats)
-    brands = derive_brands(products, stats)
     merchants = load_merchants(args.repo_root, stats)
-    shops = derive_shops(products, stats)
 
     print(f"\nwriting CSVs to {args.out_dir}")
     write_csv(
@@ -353,19 +265,9 @@ def main() -> None:
          "price_thb", "source", "product_ref", "url"],
     )
     write_csv(
-        args.out_dir / "brands.csv",
-        brands,
-        ["name", "category", "subcategory", "aliases", "source"],
-    )
-    write_csv(
         args.out_dir / "merchants.csv",
         merchants,
         ["name_en", "name_th", "category", "type", "keywords", "source"],
-    )
-    write_csv(
-        args.out_dir / "shops.csv",
-        shops,
-        ["name", "name_th", "aliases", "default_category", "source"],
     )
 
     print("\nstats")
@@ -376,18 +278,11 @@ def main() -> None:
     for cat, n in collections.Counter(p["category"] for p in products).most_common():
         print(f"  {cat:20} {n}")
 
-    print("\nshops default_category, and how dominant it is in that retailer's catalog")
-    for s in shops:
-        print(f"  {s['name']:10} -> {s['default_category']:18} ({s['_share']} of its products)")
     print(
-        "\n  NOTE: these are derived from catalog composition, not from receipt\n"
-        "  behaviour. 7-Eleven lands on Shopping only because the scrape covered\n"
-        "  the supermarket landing page (kitchenware/appliances/gift). A real\n"
-        "  7-Eleven receipt is overwhelmingly Food & Dining — review this row\n"
-        "  before the step-0 fast path relies on it.\n"
-        "  shops.name_th and shops.aliases are empty because db-data/ has no\n"
-        "  Thai shop names or aliases; step 0 needs them filled in to match\n"
-        "  Thai receipt headers."
+        "\nnot produced, per db_plan.md:\n"
+        "  brands   — §4 seed source is test/mycents-data/brand_db, not in this repo\n"
+        "  keywords — §4 seed source is test/mycents-data/keyword_db, not in this repo\n"
+        "  shops    — §5 defines no such table (thesis §3.5 does; the plan does not)"
     )
 
 

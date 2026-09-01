@@ -1,9 +1,9 @@
 -- =====================================================================
 -- MyCents — initial schema (Supabase / PostgreSQL 15+)
 -- =====================================================================
--- Implements server/docs/db_plan.md §5 "Reconciled schema", unioned with
--- the fields that exist only in `db schema 2.pdf`. Where the two disagree,
--- db_plan.md §5 wins; PDF-only fields are carried as NULLable columns.
+-- Implements server/docs/db_plan.md §5 "Reconciled schema" strictly.
+-- Columns that appear only in `db schema 2.pdf` and are not listed by §5 are
+-- NOT carried. §5 is the authority throughout.
 --
 -- Deliberate departures from `db schema 2.pdf`, all documented in db_plan.md:
 --   * bill_split_members + bill_split_items  ->  one `assignments` table,
@@ -14,6 +14,8 @@
 --   * expense_items.subcategory added.                                       (§3.2)
 --   * notifications carry denormalized merchant/item/amount.                 (§3.5)
 --   * merchants added (Transport/Bills/Entertainment have no retail SKU).    (§4)
+--   * NO shops table — thesis §3.5 describes one but §5 does not define it,
+--     so the step-0 shop-name fast path is not implemented.
 --   * products.confidence DROPPED — confidence is a pipeline-stage concept,
 --     not a property of reference data.                                      (§4)
 --
@@ -24,8 +26,9 @@
 --   * rag_insights.context_json     -> jsonb  (was `text`)
 --   * expense_items.quantity ADDED  -> nullable; the extraction step produces
 --     it (backend_plan.md §2 `Item.quantity`) and neither the PDF nor §5 has it.
---   * notifications.related_friendship_id kept from the PDF's ref_friendship_id
---     — §5 dropped it, but friendRequest notifications need it.
+--   * §3.5 restructured notifications away from the ERD's thin ref_* pointers
+--     toward denormalized fields; actor_user_id identifies a friendRequest's
+--     sender, so no friendship pointer is kept.
 --
 -- Enum value spelling follows db_plan.md §5 / the Flutter enums verbatim
 -- (e.g. 'rejectedOnce', not 'rejected_once') so no mapping layer is needed
@@ -196,16 +199,11 @@ create table receipts (
   total_amount numeric(12,2) check (total_amount is null or total_amount >= 0),
   currency     text not null default 'THB',
   ocr_engine   text,
-  ocr_raw_text text,          -- PDF-only field; per-image text lives on receipt_images
   status       receipt_status not null default 'capturing',
   mode         receipt_mode   not null default 'short',
   created_at   timestamptz not null default now(),
   updated_at   timestamptz not null default now()
 );
-
-comment on column receipts.ocr_raw_text is
-  'Kept from db schema 2.pdf for compatibility. Prefer receipt_images.ocr_raw_text '
-  '(per-image) — db_plan.md §5 moved OCR text there so long receipts keep page provenance.';
 
 create index receipts_user_date_idx on receipts (user_id, receipt_date desc);
 create index receipts_user_status_idx on receipts (user_id, status);
@@ -241,7 +239,7 @@ create table expense_items (
   currency            text not null default 'THB',
   category            expense_category not null,
   subcategory         text,
-  pipeline_step       smallint check (pipeline_step between 0 and 6),
+  pipeline_step       smallint check (pipeline_step between 1 and 6),
   pipeline_confidence numeric(5,4) check (pipeline_confidence between 0 and 1),
   matched_on          text,
   is_manual           boolean not null default false,
@@ -251,8 +249,9 @@ create table expense_items (
 );
 
 comment on column expense_items.pipeline_step is
-  '0 = shop-name fast path, 1 = product exact, 2 = fuzzy, 3 = brand, '
-  '4 = keyword, 5 = ML (RandomForest), 6 = manual review.';
+  '1 = product exact, 2 = fuzzy, 3 = brand, 4 = keyword, 5 = ML '
+  '(RandomForest), 6 = manual review. Step 0 (shop-name fast path) is not '
+  'implemented — it needs a shops table, which db_plan.md §5 does not define.';
 comment on column expense_items.subcategory is
   'Free text rather than an enum — the subcategory lists live in the Flutter '
   'models/category.dart and are still in flux.';
@@ -291,12 +290,7 @@ create table bill_splits (
   id           uuid primary key default gen_random_uuid(),
   receipt_id   uuid references receipts(id) on delete cascade,
   created_by   text not null references users(id) on delete cascade,
-  title        text,                    -- PDF-only
-  total_amount numeric(12,2),
-  currency     text not null default 'THB',
-  split_method text,                    -- PDF-only
   status       split_status not null default 'draft',
-  due_date     date,                    -- PDF-only
   created_at   timestamptz not null default now(),
   updated_at   timestamptz not null default now()
 );
@@ -340,9 +334,6 @@ create table notifications (
   actor_user_id         text references users(id) on delete set null,
   related_receipt_id    uuid references receipts(id)    on delete cascade,
   related_assignment_id uuid references assignments(id) on delete cascade,
-  related_friendship_id uuid references friendships(id) on delete cascade,     -- PDF's ref_friendship_id
-  title                 text,          -- PDF-only
-  body                  text,          -- PDF-only
   merchant_name         text,          -- denormalized
   item_summary          text,          -- denormalized
   amount                numeric(12,2), -- denormalized
@@ -404,9 +395,9 @@ create table brands (
 );
 
 comment on table brands is
-  'Stage 3 (brand lookup). Seeded by aggregating distinct products.brand -> '
-  'dominant category, since the hand-curated test/mycents-data/brand_db is not '
-  'in this repo.';
+  'Stage 3 (brand lookup). Empty by design: db_plan.md §4 names '
+  'test/mycents-data/brand_db/brands.json as the seed source, which is not in '
+  'this repo. Deriving rows from products.brand is not part of the plan.';
 
 create unique index brands_name_lower_uniq on brands (lower(name));
 create index brands_name_trgm_idx on brands using gin (name gin_trgm_ops);
@@ -452,25 +443,6 @@ create index merchants_keywords_idx on merchants using gin (keywords);
 create index merchants_category_idx on merchants (category);
 
 
-create table shops (
-  id               uuid primary key default gen_random_uuid(),
-  name             text not null,
-  name_th          text,
-  aliases          text[] not null default '{}',
-  default_category expense_category not null,
-  source           data_source not null default 'curated',
-  created_at       timestamptz not null default now()
-);
-
-comment on table shops is
-  'Maps a receipt header / shop name to a default category. Drives the step-0 '
-  'shop-name fast path and the step-6 shop-name fallback described in thesis '
-  '§3.5. Present in neither db schema 2.pdf nor db_plan.md §5 — added here so '
-  'the schema matches the report.';
-
-create unique index shops_name_lower_uniq on shops (lower(name));
-create index shops_aliases_idx on shops using gin (aliases);
-create index shops_name_trgm_idx on shops using gin (name gin_trgm_ops);
 
 -- =====================================================================
 -- Row Level Security
@@ -493,6 +465,5 @@ alter table products       enable row level security;
 alter table brands         enable row level security;
 alter table keywords       enable row level security;
 alter table merchants      enable row level security;
-alter table shops          enable row level security;
 
 commit;

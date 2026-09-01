@@ -83,7 +83,7 @@ Firebase Auth remains the identity provider. **Supabase Auth is not used.**
 `users.id` *is* the Firebase UID, and the backend verifies the Firebase ID
 token on every request.
 
-Because of that, **RLS is enabled on all 15 tables with zero policies.**
+Because of that, **RLS is enabled on every table with zero policies.**
 `service_role` (FastAPI) bypasses RLS and enforces per-user access in
 application code; the `anon` key therefore reads nothing at all, even if it
 leaks out of the Flutter app.
@@ -96,19 +96,24 @@ this with `auth.uid()`-based policies.
 
 ## 5. What is in the database
 
-14 application/reference tables + 8 enum types + 48 indexes.
+13 application/reference tables + 8 enum types. The schema follows
+`db_plan.md` §5 strictly — columns present only in `db schema 2.pdf` are not
+carried, and there is no `shops` table (thesis §3.5 describes one; §5 does
+not define it, so the step-0 shop-name fast path is not implemented).
 
 ### Reference data — feeds the categorization pipeline
 
 | Table | Rows | Source | Pipeline stage |
 |---|---|---|---|
-| `products` | 5,184 *(pending upload — see §7)* | `db-data/` scrapes | 1 exact, 2 fuzzy |
-| `brands` | 1,143 *(derived from products)* | aggregation | 3 brand lookup |
-| `merchants` | **47 ✓ loaded** | `merchants.json` | 3–4 services |
-| `shops` | **4 ✓ loaded** | the scraped retailers | 0 fast path, 6 fallback |
-| `keywords` | 0 | **no keyword data exists in `db-data/`** | 4 keyword match |
+| `products` | **5,184 ✓ loaded** | the two product files §7 names | 1 exact, 2 fuzzy |
+| `merchants` | **47 ✓ loaded** | `merchants.json` | 3–4, services |
+| `brands` | **0 by design** | §4 names `test/mycents-data/brand_db`, not in this repo | 3 brand lookup |
+| `keywords` | **0 by design** | §4 names `test/mycents-data/keyword_db`, not in this repo | 4 keyword match |
 
-`products` breakdown once loaded: 7-Eleven 3,934 · Makro 861 · Big C 240 ·
+**Stages 3 and 4 are inert** until `test/mycents-data` is added. Stages 1 and
+2 work off the 5,184 products.
+
+`products` breakdown: 7-Eleven 3,934 · Makro 861 · Big C 240 ·
 Watsons 149. By category: Food & Dining 1,775 · Shopping 1,548 ·
 Health & Wellness 1,125 · Groceries 627 · Education 109.
 
@@ -141,22 +146,24 @@ Or schema-qualify: `extensions.similarity(name, $1)`.
 
 ## 7. Current state and what's left
 
-**Done:** schema applied (migration `init_mycents_schema`), `merchants` and
-`shops` loaded, `set_updated_at` hardened against search_path hijacking.
+**The reference data is loaded.** `products` (5,184) and `merchants` (47)
+are in, the schema conforms strictly to §5, and `set_updated_at` is hardened
+against search_path hijacking. Verified against the live database: row counts
+per source, `subcategory` null on all 5,184 (§7 step 2), and both working
+pipeline stages — stage-1 exact match hits, stage-2 fuzzy ranks an
+OCR-mangled Thai name correctly at 0.804 similarity.
 
-**Remaining — the products load.** A `products_import` staging table (all
-text columns, so the CSV importer can't fail on type coercion) is already
-created and waiting:
+`products` was loaded with `server/db/load_products.ps1`, which posts the CSV
+to PostgREST in batches. Re-run it with `-Truncate` to reload. The
+`products_import` staging table that the dashboard-upload path needed has been
+dropped.
 
-1. Table Editor → `products_import` → **Insert → Import data from CSV** →
-   `server/db/seed/products.csv`
-2. SQL Editor → run `server/db/load_products_from_staging.sql`
+**What's left is not a data task:** `brands` and `keywords` are empty by
+design (§5), so pipeline stages 3 and 4 are inert until `test/mycents-data`
+is added to the repo.
 
-That script casts staging into `products`, derives all 1,143 `brands`,
-refuses to commit if the row counts are wrong, and drops the staging table.
-
-Then run `server/db/verify_install.sql` and check the output — it smoke-tests
-all four pipeline stages including Thai fuzzy matching.
+Run `server/db/verify_install.sql` any time to re-check — 14 checks including
+a live Thai fuzzy-match smoke test.
 
 ## 8. Free plan limits
 

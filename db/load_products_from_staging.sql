@@ -9,9 +9,12 @@
 -- price cell or the `category` enum can make it fail opaquely. Staging as
 -- text moves the casting here, where it is explicit and testable.
 --
--- Then derives `brands` from the loaded products (see derive_brands.sql for
--- the same logic standalone) and drops the staging table once the row count
--- checks out.
+-- Drops the staging table once the row count checks out.
+--
+-- This does NOT populate `brands`. db_plan.md §4 names
+-- test/mycents-data/brand_db/brands.json as that table's seed source, which
+-- is not in this repo; deriving rows from products.brand is an extension §7
+-- never asks for. `brands` and `keywords` stay empty by design.
 -- =====================================================================
 
 \set ON_ERROR_STOP on
@@ -37,60 +40,16 @@ where nullif(btrim(name), '') is not null;
 
 analyze products;
 
--- ---- derive brands from what just landed (identical to derive_brands.sql)
-truncate table brands;
-
-with b as (
-  select lower(brand) as key, brand, category, source
-  from products where brand is not null
-),
-cat as (
-  select key, category,
-         row_number() over (partition by key
-                            order by count(*) desc, category::text asc) as rn
-  from b group by key, category
-),
-spell as (
-  select key, brand,
-         row_number() over (partition by key
-                            order by count(*) desc, brand asc) as rn
-  from b group by key, brand
-),
-src as (
-  select key, source,
-         row_number() over (partition by key
-                            order by count(*) desc, source::text asc) as rn
-  from b group by key, source
-)
-insert into brands (name, category, subcategory, aliases, source)
-select
-  s.brand, c.category, null,
-  coalesce((select array_agg(s2.brand order by s2.brand)
-              from spell s2
-             where s2.key = s.key and s2.brand <> s.brand), '{}'::text[]),
-  sr.source
-from spell s
-join cat c  on c.key  = s.key and c.rn  = 1
-join src sr on sr.key = s.key and sr.rn = 1
-where s.rn = 1;
-
-analyze brands;
-
 -- ---- guard: refuse to finish quietly if the load came up short
 do $$
 declare
   n_products int;
-  n_brands   int;
 begin
   select count(*) into n_products from products;
-  select count(*) into n_brands   from brands;
   if n_products <> 5184 then
     raise exception 'expected 5184 products, got % — staging load looks incomplete', n_products;
   end if;
-  if n_brands <> 1143 then
-    raise exception 'expected 1143 brands, got %', n_brands;
-  end if;
-  raise notice 'products=% brands=% — OK', n_products, n_brands;
+  raise notice 'products=% — OK', n_products;
 end $$;
 
 commit;
@@ -99,8 +58,7 @@ commit;
 drop table if exists products_import;
 
 select 'products'  as table_name, count(*) from products
-union all select 'brands',    count(*) from brands
 union all select 'merchants', count(*) from merchants
-union all select 'shops',     count(*) from shops
+union all select 'brands',    count(*) from brands
 union all select 'keywords',  count(*) from keywords
 order by table_name;

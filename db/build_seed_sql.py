@@ -23,12 +23,12 @@ import csv
 import pathlib
 
 # Column order per table, matching 0001_init.sql.
+# Only the two tables db_plan.md §7 seeds. `brands` and `keywords` have no
+# seed source in this repo, and §5 defines no `shops` table.
 TABLES = {
-    "products": ["name", "name_alt", "brand", "category", "subcategory",
-                 "price_thb", "source", "product_ref", "url"],
-    "brands":    ["name", "category", "subcategory", "aliases", "source"],
+    "products":  ["name", "name_alt", "brand", "category", "subcategory",
+                  "price_thb", "source", "product_ref", "url"],
     "merchants": ["name_en", "name_th", "category", "type", "keywords", "source"],
-    "shops":     ["name", "name_th", "aliases", "default_category", "source"],
 }
 
 # Columns that are numeric in the schema — emitted unquoted.
@@ -63,7 +63,7 @@ def main() -> None:
     truncate.write_text(
         "-- Run this FIRST, once, before the numbered files below.\n"
         "-- Safe to re-run: it only clears the reference tables.\n"
-        "truncate table products, brands, merchants, shops;\n",
+        "truncate table products, merchants;\n",
         encoding="utf-8",
     )
     print(f"  {truncate.name}")
@@ -102,11 +102,10 @@ def main() -> None:
     # A verification query to run last.
     check = args.out_dir / "99_verify.sql"
     check.write_text(
-        "-- Expected: products 5184, brands 1143, merchants 47, shops 4, keywords 0\n"
+        "-- Expected: products 5184, merchants 47, brands 0, keywords 0\n"
         "select 'products' as table_name, count(*) from products\n"
-        "union all select 'brands',    count(*) from brands\n"
         "union all select 'merchants', count(*) from merchants\n"
-        "union all select 'shops',     count(*) from shops\n"
+        "union all select 'brands',    count(*) from brands\n"
         "union all select 'keywords',  count(*) from keywords\n"
         "order by table_name;\n",
         encoding="utf-8",

@@ -1,0 +1,32 @@
+# --- secrets ---------------------------------------------------------------
+# NEVER commit these. .env holds the Supabase service_role key and database
+# password; both grant full access to the database. See db/DATABASE.md.
+.env
+.env.*
+!.env.example
+*-service-account.json
+serviceAccountKey.json
+google-services.json
+GoogleService-Info.plist
+
+# --- generated -------------------------------------------------------------
+# 1.75 MB of SQL derived from db/seed/*.csv. Regenerate with:
+#     cd db && python3 build_seed_sql.py
+db/seed_sql/
+
+# --- python ----------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# --- os / editor -----------------------------------------------------------
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.claude/

@@ -19,21 +19,21 @@ Thai Airways,การบินไทย,Transport,airline,"{""thai airways"",""
 AirAsia,แอร์เอเชีย,Transport,airline,"{""airasia"",""แอร์เอเชีย""}",curated
 Nok Air,นกแอร์,Transport,airline,"{""nok air"",""นกแอร์""}",curated
 Thai Vietjet Air,ไทยเวียตเจ็ท,Transport,airline,"{""vietjet"",""เวียตเจ็ท""}",curated
-AIS,เอไอเอส,Bills,mobile-internet,"{""ais"",""เอไอเอส"",""advanced info service""}",curated
-True Corporation / TrueMove H,ทรู,Bills,mobile-internet,"{""true"",""truemove"",""ทรู"",""true online"",""true corporation""}",curated
-dtac,ดีแทค,Bills,mobile-internet,"{""dtac"",""ดีแทค""}",curated
-3BB,ทรีบีบี,Bills,internet,"{""3bb"",""ทรีบีบี""}",curated
-NT (National Telecom / TOT-CAT),เอ็นที,Bills,internet-phone,"{""tot"",""cat"",""national telecom"",""nt""}",curated
-Metropolitan Electricity Authority (MEA),การไฟฟ้านครหลวง,Bills,electricity,"{""mea"",""การไฟฟ้านครหลวง"",""ค่าไฟ""}",curated
-Provincial Electricity Authority (PEA),การไฟฟ้าส่วนภูมิภาค,Bills,electricity,"{""pea"",""การไฟฟ้าส่วนภูมิภาค""}",curated
-Metropolitan Waterworks Authority (MWA),การประปานครหลวง,Bills,water,"{""mwa"",""การประปานครหลวง"",""ค่าน้ำ""}",curated
-Provincial Waterworks Authority (PWA),การประปาส่วนภูมิภาค,Bills,water,"{""pwa"",""การประปาส่วนภูมิภาค""}",curated
-AIA,เอไอเอ,Bills,insurance,"{""aia"",""เอไอเอ""}",curated
-Muang Thai Insurance,เมืองไทยประกันภัย,Bills,insurance,"{""muang thai"",""เมืองไทยประกัน""}",curated
-FWD Insurance,เอฟดับบลิวดี,Bills,insurance,"{""fwd""}",curated
-Condo/Apartment Management Fee,ค่าส่วนกลาง,Bills,housing,"{""ค่าส่วนกลาง"",""management fee"",""condo fee""}",curated
-Home Loan / Mortgage Payment,ผ่อนบ้าน,Bills,loan,"{""mortgage"",""ผ่อนบ้าน"",""สินเชื่อบ้าน""}",curated
-Car Loan Payment,ผ่อนรถ,Bills,loan,"{""car loan"",""ผ่อนรถ"",""สินเชื่อรถ""}",curated
+AIS,เอไอเอส,Bills & Utilities,mobile-internet,"{""ais"",""เอไอเอส"",""advanced info service""}",curated
+True Corporation / TrueMove H,ทรู,Bills & Utilities,mobile-internet,"{""true"",""truemove"",""ทรู"",""true online"",""true corporation""}",curated
+dtac,ดีแทค,Bills & Utilities,mobile-internet,"{""dtac"",""ดีแทค""}",curated
+3BB,ทรีบีบี,Bills & Utilities,internet,"{""3bb"",""ทรีบีบี""}",curated
+NT (National Telecom / TOT-CAT),เอ็นที,Bills & Utilities,internet-phone,"{""tot"",""cat"",""national telecom"",""nt""}",curated
+Metropolitan Electricity Authority (MEA),การไฟฟ้านครหลวง,Bills & Utilities,electricity,"{""mea"",""การไฟฟ้านครหลวง"",""ค่าไฟ""}",curated
+Provincial Electricity Authority (PEA),การไฟฟ้าส่วนภูมิภาค,Bills & Utilities,electricity,"{""pea"",""การไฟฟ้าส่วนภูมิภาค""}",curated
+Metropolitan Waterworks Authority (MWA),การประปานครหลวง,Bills & Utilities,water,"{""mwa"",""การประปานครหลวง"",""ค่าน้ำ""}",curated
+Provincial Waterworks Authority (PWA),การประปาส่วนภูมิภาค,Bills & Utilities,water,"{""pwa"",""การประปาส่วนภูมิภาค""}",curated
+AIA,เอไอเอ,Bills & Utilities,insurance,"{""aia"",""เอไอเอ""}",curated
+Muang Thai Insurance,เมืองไทยประกันภัย,Bills & Utilities,insurance,"{""muang thai"",""เมืองไทยประกัน""}",curated
+FWD Insurance,เอฟดับบลิวดี,Bills & Utilities,insurance,"{""fwd""}",curated
+Condo/Apartment Management Fee,ค่าส่วนกลาง,Bills & Utilities,housing,"{""ค่าส่วนกลาง"",""management fee"",""condo fee""}",curated
+Home Loan / Mortgage Payment,ผ่อนบ้าน,Bills & Utilities,loan,"{""mortgage"",""ผ่อนบ้าน"",""สินเชื่อบ้าน""}",curated
+Car Loan Payment,ผ่อนรถ,Bills & Utilities,loan,"{""car loan"",""ผ่อนรถ"",""สินเชื่อรถ""}",curated
 Netflix,เน็ตฟลิกซ์,Entertainment,streaming-video,"{""netflix"",""เน็ตฟลิกซ์""}",curated
 Disney+ Hotstar,ดิสนีย์พลัส ฮอตสตาร์,Entertainment,streaming-video,"{""disney+"",""hotstar"",""disney plus""}",curated
 Viu,วิว,Entertainment,streaming-video,"{""viu""}",curated

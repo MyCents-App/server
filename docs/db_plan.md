@@ -1,7 +1,9 @@
 # MyCents Database Plan — Cross-Check & Schema
 
-Status: not started (same as `backend_plan.md`, which this file supplements —
-read that one first for the API surface, auth, and build-order context). This
+Status: **implemented and live** on Supabase Postgres. This file remains the
+schema's rationale; §5 below is annotated with what migrations 0002-0006
+changed and why. Read `backend_plan.md` first for API surface and auth
+context, and `../db/HANDOVER.md` for the operational history. This
 document exists specifically to cross-check the two pre-existing ER diagrams
 at the repo root (`db schema.pdf`, `db schema 2.pdf`) against (a) the app as
 actually built in `App/mycents_app` and (b) the real product/merchant data
@@ -169,7 +171,21 @@ Receipt
   ocr_engine
   status                            -- capturing | extracting | extraction_review
                                      -- | categorizing | categorization_review | confirmed
+                                     -- In practice a scanned receipt is created
+                                     -- directly as 'categorization_review' and
+                                     -- moves to 'confirmed'; the earlier values
+                                     -- are unused because the extraction draft
+                                     -- lives in the app until the user confirms it.
   mode                              -- short | long          [NEW]
+  tax_amount                        -- [0002] VAT lifted out of items[]. The
+                                     -- engine emits tax as an item
+                                     -- (engine/task.md rule 3); leaving it there
+                                     -- would file tax under a spending category
+                                     -- and corrupt every analytics total.
+  basket_discount                   -- [0002] as printed, BEFORE the engine
+                                     -- spread it across item prices. Without it
+                                     -- that transform is lossy and the receipt
+                                     -- no longer matches the paper.
   created_at
 
 ReceiptImage                        -- [NEW — neither PDF has this]
@@ -184,11 +200,22 @@ ExpenseItem
   user_id
   receipt_id
   name
-  price
+  quantity                          -- nullable; the engine emits line totals,
+                                     -- not unit prices, so this is usually null
+  price                             -- LINE TOTAL, matching engine/task.md rule 5
   currency
-  category
+  category                          -- [0004] NULLABLE. Null means "awaiting user
+                                     -- review" (pipeline stage 6). ~45% of real
+                                     -- items reach that state, and a placeholder
+                                     -- category would lose the distinction
+                                     -- between "the pipeline chose this" and
+                                     -- "nobody has chosen yet" — which is exactly
+                                     -- what the review screen is built on.
+                                     -- A receipt cannot be confirmed while any
+                                     -- item is null.
   subcategory                       -- [NEW]
-  pipeline_step
+  pipeline_step                     -- [0005] now 0..6, not 1..6. 0 = shop-name
+                                     -- context (receipt-level fallback).
   pipeline_confidence
   matched_on
   is_manual
@@ -271,9 +298,30 @@ Keyword
   keyword
   category
   confidence_weight
-  source
+  source                            -- [0003] enum widened with 'wikidata' and
+                                     -- 'google-taxonomy' so the provenance of
+                                     -- the seeded brand/keyword data survives
+                                     -- import. Needed for triage: the 2,087
+                                     -- Google-taxonomy keywords are noisy and
+                                     -- must stay filterable.
   language
   created_at
+
+-- VIEW (not a table) --
+
+user_expense_lines                  -- [0006] THE source for history and
+                                     -- analytics. Nets accepted bill-split
+                                     -- shares out of whoever paid and into
+                                     -- whoever accepted, so a ฿600 receipt
+                                     -- shared ฿400/฿200 shows ฿200 and ฿400,
+                                     -- not ฿600 and ฿400. Also applies the
+                                     -- visibility rule (manual entries always
+                                     -- count; scanned items only once the
+                                     -- receipt is 'confirmed'; a null category
+                                     -- never counts).
+                                     -- Query this, never expense_items directly,
+                                     -- or the two halves of the app will
+                                     -- disagree about what a month cost.
 
 Merchant                            -- [NEW — for Transport/Bills/
   id                                -- Entertainment, no retail SKU exists]
@@ -284,7 +332,17 @@ Merchant                            -- [NEW — for Transport/Bills/
   keywords                          -- list
 ```
 
-## 6. Storage recommendation (unchanged from `backend_plan.md` §2, reaffirmed)
+## 6. Storage — DECIDED: single Postgres (Supabase)
+
+> This section's original recommendation (below) leaned toward Mongo/Firestore
+> for the reference data. **That is not what was built.** Everything lives in
+> one Supabase Postgres, because `pg_trgm` puts stage-2 fuzzy matching in the
+> database and the split state machine benefits from real foreign keys and
+> enums. §6 explicitly permitted this ("no requirement that the whole app
+> share one database engine"); see `../db/HANDOVER.md` §2 for the full
+> argument and the report sections it invalidates.
+
+### Original recommendation, kept for the record
 
 The real reference data (`Product`/`Brand`/`Keyword`/`Merchant`) is already
 JSON-document-shaped straight out of the scrapers — Mongo (or Firestore) is

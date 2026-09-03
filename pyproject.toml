@@ -1,0 +1,38 @@
+[project]
+name = "mycents-server"
+version = "0.1.0"
+description = "MyCents backend — auth, receipts, categorization pipeline (stages 1-6)"
+readme = "docs/backend_plan.md"
+requires-python = ">=3.12,<3.14"
+
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    # Raw asyncpg, no ORM. The schema is already defined and versioned as
+    # hand-written SQL under db/migrations, and the categorization pipeline is
+    # mostly pg_trgm similarity queries that read far better as SQL than as
+    # ORM expressions. Adding SQLAlchemy + Alembic on top would duplicate the
+    # migration story we already have working against Supabase.
+    "asyncpg>=0.30",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    # Identity provider. Verifies the Firebase ID token the Flutter app sends;
+    # users.id IS the Firebase UID (db/README.md).
+    "firebase-admin>=6.5",
+    "httpx>=0.27",           # calls out to the extraction engine
+    "python-multipart>=0.0.9",  # multipart uploads (receipt images)
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "anyio>=4.6",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+
+[tool.uv]
+package = false

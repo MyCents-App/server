@@ -105,13 +105,21 @@ not define it, so the step-0 shop-name fast path is not implemented).
 
 | Table | Rows | Source | Pipeline stage |
 |---|---|---|---|
-| `products` | **5,184 ✓ loaded** | the two product files §7 names | 1 exact, 2 fuzzy |
-| `merchants` | **47 ✓ loaded** | `merchants.json` | 3–4, services |
-| `brands` | **0 by design** | §4 names `test/mycents-data/brand_db`, not in this repo | 3 brand lookup |
-| `keywords` | **0 by design** | §4 names `test/mycents-data/keyword_db`, not in this repo | 4 keyword match |
+| `products` | **5,184 ✓** | the two product files §7 names | 1 exact, 2 fuzzy |
+| `merchants` | **47 ✓** | `merchants.json` | 0 shop context, 3 brand lookup |
+| `brands` | **189 ✓** | `test/mycents-data/brand_db/brands.json` | 0 shop context, 3 brand lookup |
+| `keywords` | **2,313 ✓** | `test/mycents-data/keyword_db/keywords.json` + `seed/keywords_gap_fill.json` | 4 keyword match |
 
-**Stages 3 and 4 are inert** until `test/mycents-data` is added. Stages 1 and
-2 work off the 5,184 products.
+**All stages now have data.** An earlier revision of this file recorded
+`brands` and `keywords` as "empty by design" because their seed source lives
+in `test/mycents-data`, outside the server repo. That folder is present in the
+wider capstone working tree, so `seed/build_categorization_seed.py` reads it
+from there via `--data-root`.
+
+Stage 4 (keywords) is the pipeline's biggest contributor by a wide margin —
+it resolves ~39% of real gold items on its own, against ~2.5% for the 5,184
+scraped products. Receipts print short POS names while the catalog holds full
+e-commerce titles, so stages 1-2 rarely fire; see `docs/backend_plan.md` §7.
 
 `products` breakdown: 7-Eleven 3,934 · Makro 861 · Big C 240 ·
 Watsons 149. By category: Food & Dining 1,775 · Shopping 1,548 ·
@@ -120,7 +128,12 @@ Health & Wellness 1,125 · Groceries 627 · Education 109.
 ### Application tables — empty, waiting on the backend
 
 `users`, `friendships`, `receipts`, `receipt_images`, `expense_items`,
-`rag_insights`, `bill_splits`, `assignments`, `notifications`.
+`rag_insights`, `bill_splits`, `assignments`, `notifications` — empty until
+real users sign in, but all of them are now written by the running backend.
+
+There is also one **view**, `user_expense_lines` (migration 0006), which is
+what history and analytics read. It nets accepted bill-split shares out of
+the payer and into the assignee. Query it rather than `expense_items`.
 
 Note `assignments` replaces the old ERD's `bill_split_members` +
 `bill_split_items`, and carries no payment columns. See `HANDOVER.md` §4.
@@ -158,9 +171,10 @@ to PostgREST in batches. Re-run it with `-Truncate` to reload. The
 `products_import` staging table that the dashboard-upload path needed has been
 dropped.
 
-**What's left is not a data task:** `brands` and `keywords` are empty by
-design (§5), so pipeline stages 3 and 4 are inert until `test/mycents-data`
-is added to the repo.
+**Reference data is complete.** `brands` (189) and `keywords` (2,313) are
+loaded, so every pipeline stage has something to match against. Load them with
+`seed/load_categorization_seed.sql` after running
+`seed/build_categorization_seed.py`.
 
 Run `server/db/verify_install.sql` any time to re-check — 14 checks including
 a live Thai fuzzy-match smoke test.

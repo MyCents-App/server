@@ -1,0 +1,128 @@
+"""Receipt schemas.
+
+The request shape mirrors what the extraction engine returns
+(engine/task.md §2) after the user has confirmed it in the app, with the
+field names camelCased for the Flutter client.
+
+Money is carried as Decimal, never float. Item prices are LINE TOTALS, not
+unit prices — engine/task.md rule 5 — and expense_items.price is defined the
+same way, so no conversion happens anywhere in between.
+"""
+
+from __future__ import annotations
+
+from datetime import date, datetime
+from decimal import Decimal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class DraftItemIn(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    name: str = Field(min_length=1, max_length=500)
+    price: Decimal = Field(ge=0)
+    quantity: Decimal | None = Field(default=None, gt=0)
+
+
+class CategorizeRequest(BaseModel):
+    """The user-confirmed extraction draft."""
+
+    model_config = ConfigDict(populate_by_name=True)
+
+    shop_name: str | None = Field(default=None, alias="shopName", max_length=500)
+    receipt_date: date | None = Field(default=None, alias="receiptDate")
+    currency: str = Field(default="THB", max_length=3)
+    mode: str = Field(default="short", pattern="^(short|long)$")
+    total_amount: Decimal | None = Field(default=None, alias="totalAmount", ge=0)
+
+    # Lifted out of items[] and stored on the receipt (migration 0002). If the
+    # engine leaves this null but emits a "vat"/"tax" row in items, the server
+    # lifts it — see receipts.create_and_categorize.
+    tax_amount: Decimal | None = Field(default=None, alias="taxAmount", ge=0)
+
+    # As printed, before the engine spread it across item prices. Item prices
+    # already carry the discount; this is kept for display and audit.
+    basket_discount: Decimal | None = Field(default=None, alias="basketDiscount", ge=0)
+
+    items: list[DraftItemIn] = Field(default_factory=list)
+
+    # One entry per captured page, in capture order. Stored on receipt_images
+    # so a misread can be traced back to the page it came from without
+    # re-running OCR.
+    ocr_texts: list[str] = Field(default_factory=list, alias="ocrTexts")
+
+    ocr_engine: str | None = Field(default="surya", alias="ocrEngine", max_length=50)
+
+
+class CategorizedItemOut(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    id: str
+    name: str
+    price: Decimal
+    quantity: Decimal | None = None
+    category: str | None = None
+    subcategory: str | None = None
+    # 1..6; 6 means the user must choose (or it was excluded as a tax line).
+    pipeline_step: int | None = Field(default=None, serialization_alias="pipelineStep")
+    pipeline_confidence: Decimal | None = Field(
+        default=None, serialization_alias="pipelineConfidence"
+    )
+    matched_on: str | None = Field(default=None, serialization_alias="matchedOn")
+    needs_review: bool = Field(default=False, serialization_alias="needsReview")
+    is_user_corrected: bool = Field(default=False, serialization_alias="isUserCorrected")
+
+
+class ReceiptOut(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    id: str
+    shop_name: str | None = Field(default=None, serialization_alias="shopName")
+    receipt_date: date | None = Field(default=None, serialization_alias="receiptDate")
+    total_amount: Decimal | None = Field(default=None, serialization_alias="totalAmount")
+    tax_amount: Decimal | None = Field(default=None, serialization_alias="taxAmount")
+    basket_discount: Decimal | None = Field(
+        default=None, serialization_alias="basketDiscount"
+    )
+    currency: str = "THB"
+    status: str
+    mode: str
+    created_at: datetime = Field(serialization_alias="createdAt")
+    items: list[CategorizedItemOut] = Field(default_factory=list)
+
+    # Convenience for the review screen: how many items still need a choice.
+    items_needing_review: int = Field(
+        default=0, serialization_alias="itemsNeedingReview"
+    )
+    # Σ(item prices) + tax − discount vs total_amount. Surfaces the same
+    # mismatch the engine's reconcile() flags, after the user's edits.
+    reconciles: bool | None = None
+
+
+class ItemPatch(BaseModel):
+    """A user override on the review screen."""
+
+    model_config = ConfigDict(populate_by_name=True)
+
+    category: str | None = None
+    subcategory: str | None = None
+    name: str | None = Field(default=None, min_length=1, max_length=500)
+    price: Decimal | None = Field(default=None, ge=0)
+
+
+class ConfirmRequest(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    # Whether the user's manual category picks are written back to the
+    # products table, so the same item is a stage-1 exact hit next time.
+    # Default on: this learning loop is the main mechanism that reduces the
+    # ~54% review rate over time.
+    learn: bool = True
+
+
+class ConfirmResponse(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    receipt: ReceiptOut
+    products_learned: int = Field(default=0, serialization_alias="productsLearned")

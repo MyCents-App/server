@@ -1,0 +1,235 @@
+"""The MyCents categorization pipeline — 6 sequential stages, first hit wins.
+
+Ported from test/backend/categorizer.py. The stage order, the confidence
+values and the needs_review semantics are unchanged; what changed is where
+the reference data comes from (Postgres, not JSON files on disk) and, for
+stages 1-2, where the matching happens (SQL, not Python).
+
+  1  product exact match      0.95   indexed lookup on lower(name)/lower(name_alt)
+  2  product fuzzy match      0.80   pg_trgm similarity, threshold below
+  3  brand / merchant lookup  0.80   in-memory, Thai-aware substring
+  4  keyword match          weight   in-memory, weight >= 0.70
+  5  ML classifier             --    STUB, always defers (see below)
+  6  user review               --    the fallback; the user's pick is written
+                                     back as a product, so the same item is a
+                                     stage-1 hit next time (the learning loop)
+
+Stage 5 is deliberately still a stub. test/SESSION_PROGRESS.md defers the ML
+classifier for lack of labelled data, and inventing one here would be scope
+this port has no mandate for. Items reaching it fall through to stage 6.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, asdict
+
+from app.core.config import get_settings
+from app.db import session
+from app.services.categorization import reference, shop_context
+from app.services.categorization.matcher import (
+    contains_token,
+    is_tax_line,
+    normalize,
+)
+
+CATEGORIES = [
+    "Food & Dining",
+    "Groceries",
+    "Transport",
+    "Shopping",
+    "Health & Wellness",
+    "Bills & Utilities",
+    "Entertainment",
+    "Education",
+]
+
+STEP_EXACT, STEP_FUZZY, STEP_BRAND, STEP_KEYWORD, STEP_ML, STEP_REVIEW = 1, 2, 3, 4, 5, 6
+# Receipt-level signal. Numbered 0 (the thesis's name for it) but APPLIED
+# LAST, as a fallback — see categorize_one.
+STEP_SHOP = 0
+
+
+@dataclass
+class Match:
+    item_name: str
+    category: str | None
+    subcategory: str | None
+    confidence: float
+    step: int
+    method: str
+    matched_on: str | None
+    needs_review: bool
+
+    def as_dict(self) -> dict:
+        return asdict(self)
+
+
+_EXACT_SQL = """
+select name, category, subcategory
+  from products
+ where lower(name) = $1 or lower(name_alt) = $1
+ limit 1;
+"""
+
+# `name % $1` uses the trigram GIN index; similarity() then ranks. The
+# threshold is applied in Python against the returned score rather than by
+# `%` alone, because pg_trgm.similarity_threshold is session state and this
+# keeps the decision explicit and testable.
+_FUZZY_SQL = """
+select name, category, subcategory, similarity(name, $1) as sim
+  from products
+ where name % $1
+ order by sim desc
+ limit 1;
+"""
+
+
+async def _exact(name: str) -> Match | None:
+    row = await session.fetch_one(_EXACT_SQL, name)
+    if not row:
+        return None
+    return Match(
+        item_name=name,
+        category=row["category"],
+        subcategory=row["subcategory"],
+        confidence=0.95,
+        step=STEP_EXACT,
+        method="product_exact",
+        matched_on=row["name"],
+        needs_review=False,
+    )
+
+
+async def _fuzzy(name: str) -> Match | None:
+    threshold = get_settings().fuzzy_min_similarity
+    row = await session.fetch_one(_FUZZY_SQL, name)
+    if not row or float(row["sim"]) < threshold:
+        return None
+    return Match(
+        item_name=name,
+        category=row["category"],
+        subcategory=row["subcategory"],
+        confidence=0.80,
+        step=STEP_FUZZY,
+        method="product_fuzzy",
+        matched_on=f"{row['name']} ({float(row['sim']):.2f})",
+        needs_review=False,
+    )
+
+
+def _brand(name: str) -> Match | None:
+    cache = reference.get()
+    best_token: str | None = None
+    for token in cache.brand_tokens:
+        if contains_token(name, token):
+            # Longest matching token wins: "café amazon" beats "amazon".
+            if best_token is None or len(token) > len(best_token):
+                best_token = token
+    if best_token is None:
+        return None
+    brand = cache.brand_tokens[best_token]
+    return Match(
+        item_name=name,
+        category=brand.category,
+        subcategory=brand.subcategory,
+        confidence=0.80,
+        step=STEP_BRAND,
+        method="brand_match",
+        matched_on=brand.name,
+        needs_review=False,
+    )
+
+
+def _keyword(name: str) -> Match | None:
+    cache = reference.get()
+    # Pre-sorted by (weight desc, length desc), so the first hit is already
+    # the strongest and most specific.
+    for kw in cache.keywords:
+        if kw.weight < reference.KEYWORD_MIN_CONFIDENCE:
+            break  # sorted, so everything after is weaker too
+        if contains_token(name, kw.keyword):
+            return Match(
+                item_name=name,
+                category=kw.category,
+                subcategory=None,
+                confidence=kw.weight,
+                step=STEP_KEYWORD,
+                method="keyword_match",
+                matched_on=kw.keyword,
+                needs_review=False,
+            )
+    return None
+
+
+async def categorize_one(
+    raw_name: str,
+    shop: shop_context.ShopContext | None = None,
+) -> Match:
+    """Run the stages in order and return the first confident hit.
+
+    `shop` is the receipt-level context from the shop name, when the merchant
+    is one that sells a single category (KFC, a cinema, a transit operator).
+    It is consulted ONLY after every item-level stage has failed, so it can
+    rescue items no catalog would ever contain without ever overwriting a
+    correct item-level match.
+    """
+    name = normalize(raw_name)
+
+    if not name:
+        return Match(raw_name, None, None, 0.0, STEP_REVIEW,
+                     "empty_name", None, True)
+
+    # Not a purchase: the engine's tax row. Never categorized — the amount
+    # belongs on receipts.tax_amount (migration 0002).
+    if is_tax_line(name):
+        return Match(raw_name, None, None, 0.0, STEP_REVIEW,
+                     "tax_line_excluded", None, False)
+
+    for hit in (await _exact(name), await _fuzzy(name)):
+        if hit:
+            hit.item_name = raw_name
+            return hit
+
+    for fn in (_brand, _keyword):
+        hit = fn(name)
+        if hit:
+            hit.item_name = raw_name
+            return hit
+
+    # Stage 5 (ML) is a stub.
+
+    # Step 0 — receipt-level fallback. Only reached when nothing item-level
+    # matched, and only populated for unambiguous single-category merchants
+    # (shop_context.SINGLE_CATEGORY_SUBCATEGORIES). Confidence 0.75: below a
+    # brand hit, because it reasons from the receipt rather than the item,
+    # but comfortably above the review threshold.
+    if shop is not None:
+        return Match(
+            item_name=raw_name,
+            category=shop.category,
+            subcategory=shop.subcategory,
+            confidence=0.75,
+            step=STEP_SHOP,
+            method="shop_context",
+            matched_on=shop.matched_on,
+            needs_review=False,
+        )
+
+    return Match(
+        item_name=raw_name,
+        category=None,
+        subcategory=None,
+        confidence=0.0,
+        step=STEP_REVIEW,
+        method="needs_user_review",
+        matched_on=None,
+        needs_review=True,
+    )
+
+
+async def categorize_items(
+    names: list[str], shop_name: str | None = None
+) -> list[Match]:
+    await reference.ensure_loaded()
+    shop = shop_context.resolve(shop_name)
+    return [await categorize_one(n, shop) for n in names]

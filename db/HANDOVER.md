@@ -16,7 +16,8 @@ MongoDB + Firestore, and it's live in Singapore.
 
 - Full schema from `docs/db_plan.md` §5: 13 tables, 8 enums
 - `products` (5,184) and `merchants` (47) loaded and verified live
-- `brands` and `keywords` **empty by design** — see §6
+- `brands` (**189**, was 158) and `keywords` (2,313) **now loaded too** —
+  this line originally read "empty by design"; see §7.1, §8 and §9
 - Everything reproducible from SQL and scripts committed under `server/db/`
 
 **The schema follows `db_plan.md` §5 strictly.** Columns that exist only in
@@ -174,12 +175,12 @@ products load and read the output.
 
 ## 6. Data caveats — please don't "fix" these silently
 
-1. **`brands` and `keywords` are empty by design.** §4 names
-   `test/mycents-data/{brand_db,keyword_db}` as their seed sources, and that
-   folder is not in this repo. **Pipeline stages 3 and 4 are therefore inert.**
-   An earlier draft derived `brands` from `products.brand`; that was removed
-   because §7 never asks for it. If you want stage 3 working, the right fix is
-   to add `test/mycents-data`, not to re-derive.
+1. ~~**`brands` and `keywords` are empty by design.**~~ **NO LONGER TRUE.**
+   Both are loaded (158 / 2,313) and stages 3-4 are live. `test/mycents-data`
+   was never missing — it sits in the capstone working tree, outside this
+   repo, and `seed/build_categorization_seed.py` reads it via `--data-root`.
+   The original instinct here was right, though: `brands` is seeded from the
+   curated `brand_db`, **not** re-derived from `products.brand`.
 2. **149 Watsons products have no Thai name.** The Watsons dumps are
    English-only, so `name` falls back to `name_en`. They will never match
    Thai OCR at stage 1.
@@ -203,16 +204,179 @@ data problem. If you re-run the ETL, don't remove the normalization in
 
 ## 7. What's left
 
-The reference data is in. In rough order from here:
+**Items 1 and 2 below are now DONE** — see §8 for what changed since this
+document was first written.
 
-1. **Add `test/mycents-data` to the repo** so `brands` and `keywords` can be
-   seeded and stages 3–4 come alive. This is the highest-value next move —
-   right now half the categorization pipeline has nothing to match against.
-2. Decide whether the thesis's `shops` / step-0 fast path stays in the design.
-   If it does, §5 needs a `shops` table; if not, §3.5 needs editing.
-3. Build `RestApiRepository` against the schema — `backend_plan.md` §8's
-   build order still applies, just against Postgres instead of
-   Mongo + Firestore. **Set `search_path` on connect** (`DATABASE.md` §6).
-4. Backfill `subcategory` — either from `makro_leaf_category`, or let
-   `categorizer.py`'s existing manual-feedback loop fill it over time.
-5. Update the thesis sections listed in §2.
+1. ~~Add `test/mycents-data` so `brands`/`keywords` can be seeded~~ **DONE.**
+   158 brands and 2,313 keywords are loaded; stages 3-4 are live. The folder
+   was never missing, only outside the server repo — the seed builder reads it
+   from the capstone working tree via `--data-root`.
+2. ~~Decide whether the thesis's `shops` / step-0 fast path stays~~
+   **DONE — it stays, and it needs NO `shops` table.** The signal it wanted is
+   already in `brands` (158 rows, with Thai aliases) and `merchants` (47).
+   **Thesis §3.5 still needs editing** to say the fast path reads
+   brands/merchants rather than a `shops` collection.
+3. Build `RestApiRepository` against the API — `backend_plan.md` §3 lists the
+   30 endpoints. Still outstanding; the Flutter app runs on mocks.
+4. Backfill `subcategory` — either from `makro_leaf_category`, or let the
+   learning loop fill it over time.
+5. Update the thesis sections listed in §2. **Now also §3.5** (the `shops`
+   claim) and anything describing the split accounting, which changed —
+   see §8.
+
+## 8. Changes since this document was written
+
+Migrations `0002`-`0006`, all applied to the live project and all verified on
+a throwaway Postgres 17 first.
+
+| | |
+|---|---|
+| `0002` | `'Bills'` → `'Bills & Utilities'`, matching every other layer. Catalog-only rename, no rows rewritten. Adds `receipts.tax_amount` and `basket_discount`. |
+| `0003` | `data_source` += `wikidata`, `google-taxonomy` — keeps the provenance of the brand/keyword seed, which matters because the Google-taxonomy keywords are noisy and must stay filterable. |
+| `0004` | `expense_items.category` nullable. Null = awaiting user review; ~45% of real items land there, and a placeholder would destroy the distinction the review screen depends on. |
+| `0005` | `pipeline_step` widened to 0..6 for the shop-context step. |
+| `0006` | `user_expense_lines` view — nets accepted bill-split shares out of the payer and into the assignee. |
+
+**A repo-reproducibility bug was fixed along the way.** `merchants.csv` held 15
+rows spelled `'Bills'`, so after `0002` a rebuild from scratch would fail on
+the enum cast. `build_reference_seed.py` now normalizes on import. Separately,
+`seed/load_reference_seed.sql` was already broken before any of this work — it
+truncated a `shops` table that does not exist and loaded a `brands.csv` that
+the builder never generates, so it would have failed on its first statement.
+Both are fixed.
+
+**Two data corrections**, recorded in `seed/keywords_gap_fill.json`:
+`detergent` and `tissue` were filed under Food & Dining despite being
+non-edible household goods — on a real receipt, laundry detergent counted as
+dining. Their Thai equivalents were already filed correctly.
+
+**Please don't "fix" these either:** the 48 gap-fill keywords come from the
+project's own written spec (`MyCents_Data_Collection_Guide.md` §1.3), of which
+69 of 137 had never been entered. Ambiguous words were deliberately left out
+with reasons in the file — notably `ticket`, which the guide lists under both
+Transport and Entertainment, so a bare match would silently favour whichever
+weight was higher.
+
+---
+
+## 9. Thai chains added to `brands` — 2026-09-03
+
+`brands` went **158 → 189**. The problem was that Thai chains people actually
+buy from — Kamu Kamu, MIXUE, Suki Teenoi — were not in the table at all, so
+step 0 could not fire and every line on those receipts fell through to keyword
+matching or user review.
+
+**31 chains added**, all `source='manual'`, each with English, uppercase-POS
+and Thai aliases: 8 bubble-tea/cafe chains (MIXUE, Kamu Kamu, KOI The,
+Bearhouse, Fire Tiger, Punthai, Class Cafe, Dakasi), 12 suki/hotpot/sit-down
+(Suki Teenoi, Mo-Mo-Paradise, Sukishi, Shabu Indy, Hachiban, Ootoya, Katsuya,
+Zen, Sizzler, Santa Fe, Coca Suki, Laem Charoen), 5 fast food (Texas Chicken,
+Popeyes, Dairy Queen, Auntie Anne's, A&W) and 6 bakery/dessert (Swensen's,
+Dunkin', Krispy Kreme, Baskin-Robbins, Puff & Pie, Daddy Dough).
+
+**14 existing rows had their subcategory corrected.** This is the part worth
+knowing about. The wikidata-sourced rows were filed under generic `Retail` or
+`Food & Beverage`, and *neither is in* `SINGLE_CATEGORY_SUBCATEGORIES` — so
+Bar-B-Q Plaza, Din Tai Fung, The Pizza Company, Chester's, Black Canyon,
+ChaTraMue, Mikucha, Ochaya, Tiger Sugar, D'Oro and กรีนบีนส์ were present in
+the table and contributed exactly as much as an unknown merchant. They are now
+`Food & Dining` with a real subcategory. Only unambiguous single-category
+eateries were touched: `tops market`, `tops food hall`, `jiffy`, `108 shop`
+and `virgin active` were deliberately left generic.
+
+Net effect: brands that can drive step 0 went **38 → 83**; match tokens
+(names + aliases) went **419 → 541**.
+
+**Measured, and it is a small number on this corpus — say so in the report.**
+An A/B over the 237 distinct gold item names (same pipeline, brand set
+reconstructed in memory for the "before" arm) moved auto-categorization
+**54.9% → 55.3%: exactly one item**, `'น้ำมะนาวแช่เย็น Fresh Lemonade'` on a
+MIXUE receipt, 6 → 0.
+
+That is not the change under-delivering, it is the corpus not measuring it:
+
+- 60 of the receipts are 7-Eleven, where step 0 *correctly* declines.
+- Step 0 already fired 21 times before this work, via the trade-word patterns
+  in `SHOP_TYPE_PATTERNS` — `ร้านอาหารสุกี้ตี๋น้อย` matched on `ร้านอาหาร`
+  long before Suki Teenoi was a brand row. The brand row makes it robust
+  (`ตี๋น้อย สาขาบางมด` has no trade word) rather than newly-possible.
+- The measurement dedupes by **distinct item name**, so 16 MIXUE receipts
+  collapse to a handful of drink names, most of which stage 4 already caught
+  on words like ชา and นม.
+
+The gain this change actually buys is **per receipt from a chain the corpus
+barely contains** — and it is a floor, not a lift: it stops a Kamu Kamu or
+Sizzler receipt from arriving at the review screen with every line blank.
+Worth re-measuring after task B, on receipts scanned from these chains.
+
+**Aliases were chosen against the matcher, not for completeness.** Latin
+tokens get word-boundary checks, but a **Thai token is a plain substring
+match** (`matcher.contains_token`), so a short Thai alias inside a common
+product name would misfile it. `ชา` (tea) is exactly the alias not to add.
+Bare `zen`, `dq`, `koi` and `coca` were left out for the Latin equivalent of
+the same reason — `coca` would have collided with Coca-Cola.
+
+**Verification.** `tests/test_brand_seed.py` (new, 56 cases) asserts against
+the generated `seed/brands.csv`: every listed chain resolves to an allowlisted
+subcategory, no mixed basket has drifted *into* the allowlist, and brand-token
+collisions are limited to the three audited in `KNOWN_TOKEN_COLLISIONS`
+(`tops market`, `fuji`, `chatramue` — all benign, reasons in the file). The
+whole set was also run through the real `shop_context.resolve()` against the
+rebuilt CSV: 56 shop names resolve, 12 mixed baskets still decline.
+
+**Loaded with asyncpg, not psql.** There is no `psql` on the dev Mac. The
+effect is identical to `seed/load_categorization_seed.sql` — truncate
+`brands` + `keywords`, `copy` both CSVs, `analyze`, one transaction. That SQL
+script remains the reference procedure; its expected-count `\echo` lines were
+stale (`brands 158, keywords 2265`, and `manual 178`) and now read 189 / 2313
+/ 226.
+
+
+---
+
+## 10. Migration 0007 — shares that belong to nobody · 3 Sep 2026
+
+Applied live and verified: `response_status` has 6 values, `assignee_user_id`
+is nullable, both new objects exist, the view rebuilt.
+
+**What it adds.** A `discarded` state, and a nullable `assignee_user_id` so a
+share can belong to nobody. `user_expense_lines` nets discarded shares out of
+the payer and adds them to **no one**.
+
+**Why.** Every satang used to end up in somebody's history — accepted shares
+moved to the assignee (`0006`), everything else stayed with the payer,
+`rejectedTwice` included. That fails in two ordinary cases: the assignee
+rejects and the payer is sure it is not theirs either, or the other person does
+not use MyCents at all. In both, the payer's only escape was deleting the whole
+line, which throws away the part of the item that genuinely IS theirs.
+
+**The accounting cost, stated plainly.** Discarding **breaks conservation**:
+pay ฿30, discard ฿20, and MyCents records ฿10 across all users while ฿30 left
+the wallet. `0006` was deliberately conservative, so this is a departure, not
+an oversight. It follows the rule `0006` set — "an expense is what a person
+SPENT, not what their card was charged" — and the receipt is still shown in
+full, because `GET /receipts` reads `expense_items` and never this view.
+
+**Three details that are easy to get wrong:**
+
+1. **`NULL <> ei.user_id` is NULL, not true.** Rule 2 of the view (ignore a
+   share the payer assigned to themselves) had to be rewritten as
+   `(a.assignee_user_id is null or a.assignee_user_id <> ei.user_id)`, or every
+   nobody-share is silently skipped and the whole feature does nothing.
+2. **A NULL assignee makes the unique constraint toothless.** Postgres treats
+   NULLs as distinct, so `(split, item, NULL)` could repeat without limit and
+   each copy would subtract again. Hence the partial index
+   `assignments_unique_nobody_share`.
+3. **`assignments_nobody_is_discarded`** enforces that an unassigned row is
+   always `discarded`. This is a real guard, not decoration — it caught a bug
+   the same day, where an amount edit set `'pending'` first and corrected
+   nobody-shares in a second statement. The status must be chosen inside the
+   UPDATE.
+
+**Two transactions.** A new enum value cannot be used in the transaction that
+adds it, so the file commits between them. `psql -f` handles this naturally;
+anything that wraps the whole file in one transaction will fail.
+
+**Applied without psql.** There is none on the dev Mac. The asyncpg script
+splits the file on the `commit;` / `begin;` boundary and sends each half
+separately — the same approach used for the categorization seed in §9.

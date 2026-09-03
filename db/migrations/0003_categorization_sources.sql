@@ -1,0 +1,37 @@
+-- =====================================================================
+-- MyCents — 0003: data_source values for the stage 3-4 seed
+-- =====================================================================
+-- Prerequisite for loading brands + keywords from test/mycents-data.
+-- That data carries two provenances the enum does not yet have:
+--
+--   brands.json    65 'manual'  +  93 'wikidata'
+--   keywords.json 178 'manual'  + 2087 'google_taxonomy'
+--
+-- Why extend the enum rather than fold both into the existing 'curated':
+-- data_source exists to record where a reference row came from, and these
+-- two origins have materially different trust levels. db/HANDOVER.md §6 and
+-- SESSION_PROGRESS.md both flag the Google-taxonomy keywords as noisy
+-- generic entries kept deliberately ("may produce occasional false
+-- positives... revisit if real receipts show miscategorization"). Revisiting
+-- means being able to write
+--
+--     delete from keywords where source = 'google-taxonomy' and ...
+--     select * from keywords where source = 'manual'          -- the trusted set
+--
+-- Collapsing them into 'curated' would erase precisely the distinction that
+-- triage needs, and it cannot be reconstructed afterwards.
+--
+-- Naming follows the hyphenated style already in the enum ('makro-pro',
+-- 'watsons-th', '7-eleven-allonline'), so the source JSON's underscore
+-- spelling 'google_taxonomy' is mapped to 'google-taxonomy' on import by
+-- build_categorization_seed.py.
+--
+-- No transaction wrapper: ALTER TYPE ... ADD VALUE is allowed inside one on
+-- PostgreSQL 12+, but the new value cannot be USED until that transaction
+-- commits. Keeping these as standalone statements avoids the footgun of a
+-- later migration in the same transaction trying to insert with the value.
+-- IF NOT EXISTS makes the whole file safely re-runnable.
+-- =====================================================================
+
+alter type data_source add value if not exists 'wikidata';
+alter type data_source add value if not exists 'google-taxonomy';

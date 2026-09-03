@@ -1,0 +1,190 @@
+name,category,subcategory,aliases,source
+McDonald's,Food & Dining,Fast food,"{""MCD"",""MCDONALDS"",""mcdonald's"",""MC DONALD"",""แมคโดนัลด์"",""แมค""}",manual
+KFC,Food & Dining,Fast food,"{""kfc"",""kentucky fried chicken"",""KFC THAILAND"",""เคเอฟซี"",""ไก่ทอดเคเอฟซี""}",manual
+Pizza Hut,Food & Dining,Fast food,"{""PIZZA HUT"",""PHT"",""pzz hut""}",manual
+Burger King,Food & Dining,Fast food,"{""BK"",""burger king"",""BRGR KNG""}",manual
+Subway,Food & Dining,Fast food,"{""subway"",""SUBWY""}",manual
+Bonchon,Food & Dining,Fast food,"{""bonchon"",""BON CHON""}",manual
+MK Restaurant,Food & Dining,Restaurants,"{""MK"",""MK SUKI"",""MK RESTAURANTS""}",manual
+Shabushi,Food & Dining,Restaurants,"{""shabushi"",""SHA BUSHI""}",manual
+Yayoi,Food & Dining,Restaurants,"{""yayoi"",""ยาโยอิ""}",manual
+Fuji Restaurant,Food & Dining,Restaurants,"{""fuji"",""FUJI RESTAURANT""}",manual
+S&P,Food & Dining,Bakery & desserts,"{""s&p"",""S AND P"",""SNP""}",manual
+After You,Food & Dining,Bakery & desserts,"{""after you"",""AFTERYOU""}",manual
+Mister Donut,Food & Dining,Bakery & desserts,"{""mister donut"",""MR DONUT"",""MRDONUT""}",manual
+Starbucks,Food & Dining,Coffee & cafe,"{""SBX"",""STARBUCKS"",""STBKS"",""สตาร์บัคส์""}",manual
+Cafe Amazon,Food & Dining,Coffee & cafe,"{""cafe amazon"",""AMAZON"",""amazon cafe"",""AMZN"",""คาเฟ่อเมซอน"",""อเมซอน""}",manual
+Inthanin,Food & Dining,Coffee & cafe,"{""inthanin"",""อินทนิล""}",manual
+True Coffee,Food & Dining,Coffee & cafe,"{""true coffee"",""TRUECOFFEE""}",manual
+CP,Food & Dining,Meat & seafood,"{""cp foods"",""c.p."",""charoen pokphand""}",manual
+Betagro,Food & Dining,Meat & seafood,"{""betagro"",""BTGRO""}",manual
+Mama,Food & Dining,Instant & frozen,"{""mama"",""มาม่า"",""มามา""}",manual
+Wai Wai,Food & Dining,Instant & frozen,"{""wai wai"",""WAIWAI"",""ไวไว""}",manual
+Dutch Mill,Food & Dining,Dairy & eggs,"{""dutch mill"",""DM"",""DCHML""}",manual
+Meiji,Food & Dining,Dairy & eggs,"{""meiji"",""明治""}",manual
+Oishi,Food & Dining,Drinks & beverages,"{""oishi"",""โออิชิ""}",manual
+Singha,Food & Dining,Drinks & beverages,"{""singha"",""สิงห์""}",manual
+Chang,Food & Dining,Drinks & beverages,"{""chang"",""ช้าง""}",manual
+Tipco,Food & Dining,Drinks & beverages,"{""tipco"",""ทิปโก้""}",manual
+Grab,Transport,Ride-hailing,"{""grab"",""GRAB RIDE"",""GRABTAXI"",""แกร็บ""}",manual
+Bolt,Transport,Ride-hailing,"{""bolt"",""bolt taxi""}",manual
+BTS,Transport,Public transit,"{""bts"",""BTS SKYTRAIN"",""BTS GROUP"",""สายสีเขียว"",""รถไฟฟ้า bts""}",manual
+MRT,Transport,Public transit,"{""mrt"",""MRT BANGKOK"",""mrta"",""รถไฟฟ้า mrt"",""รถไฟใต้ดิน""}",manual
+ARL,Transport,Public transit,"{""arl"",""airport rail link"",""สุวรรณภูมิ arl""}",manual
+PTT,Transport,Fuel & parking,"{""ptt"",""PTT STATION"",""ปตท""}",manual
+AIS,Bills & Utilities,Internet & phone,"{""ais"",""AIS MOBILE"",""ADVANCED INFO SERVICE"",""เอไอเอส""}",manual
+True Move H,Bills & Utilities,Internet & phone,"{""true"",""true move"",""TRUE MOVE H"",""truemove"",""ทรู""}",manual
+DTAC,Bills & Utilities,Internet & phone,"{""dtac"",""DTAC NETWORK"",""total access""}",manual
+3BB,Bills & Utilities,Internet & phone,"{""3bb"",""3BB BROADBAND"",""triple t broadband""}",manual
+MEA,Bills & Utilities,Electricity,"{""mea"",""MEA ELECTRIC"",""metropolitan electricity authority"",""การไฟฟ้านครหลวง""}",manual
+MWA,Bills & Utilities,Water,"{""mwa"",""MWA WATER"",""metropolitan waterworks authority"",""การประปานครหลวง""}",manual
+Netflix,Entertainment,Streaming services,"{""netflix"",""NFLX""}",manual
+Spotify,Entertainment,Streaming services,"{""spotify"",""SPTFY""}",manual
+YouTube Premium,Entertainment,Streaming services,"{""youtube premium"",""YT PREMIUM"",""youtube""}",manual
+Disney+,Entertainment,Streaming services,"{""disney+"",""disney plus"",""DISNEYPLUS""}",manual
+Major Cineplex,Entertainment,Movies & cinema,"{""major"",""major cineplex"",""MAJR""}",manual
+SF Cinema,Entertainment,Movies & cinema,"{""sf cinema"",""SF"",""SFC""}",manual
+Uniqlo,Shopping,Clothing & shoes,"{""uniqlo"",""UQL""}",manual
+Nike,Shopping,Clothing & shoes,"{""nike"",""NIKE THAILAND""}",manual
+Adidas,Shopping,Clothing & shoes,"{""adidas"",""ADI""}",manual
+Innisfree,Shopping,Beauty & cosmetics,"{""innisfree"",""INNIS""}",manual
+Nivea,Health & Wellness,Personal care,"{""nivea"",""NIVIA""}",manual
+Panadol,Health & Wellness,Pharmacy & medicine,"{""panadol"",""pnl""}",manual
+Colgate,Health & Wellness,Personal care,"{""colgate"",""COLGAT""}",manual
+Sensodyne,Health & Wellness,Personal care,"{""sensodyne"",""SNSDY""}",manual
+Biore,Health & Wellness,Personal care,"{""biore"",""biore uv""}",manual
+Dettol,Health & Wellness,Personal care,"{""dettol"",""DETOL""}",manual
+Boots,Health & Wellness,Pharmacy & personal care,"{""boots"",""boots pharmacy"",""บู๊ทส์""}",manual
+Watsons,Health & Wellness,Pharmacy & personal care,"{""watsons"",""watson"",""วัตสัน""}",manual
+Big C,Food & Dining,Hypermarket,"{""big c"",""BIGC"",""บิ๊กซี""}",manual
+Lotus's,Food & Dining,Hypermarket,"{""lotus's"",""lotus"",""TESCO LOTUS"",""โลตัส""}",manual
+Tops,Food & Dining,Supermarket,"{""tops"",""tops market"",""ท็อปส์""}",manual
+7-Eleven,Food & Dining,Convenience store,"{""7-eleven"",""7 ELEVEN"",""7eleven"",""7-11"",""เซเว่น"",""เซเว่นอีเลฟเว่น""}",manual
+Makro,Food & Dining,Wholesale,"{""makro"",""siam makro"",""แมคโคร""}",manual
+FamilyMart,Food & Dining,Convenience store,"{""familymart"",""family mart"",""FM"",""แฟมิลี่มาร์ท""}",manual
+Tao Kae Noi,Food & Dining,Snacks & sweets,"{""tao kae noi"",""TKNOI"",""เถ้าแก่น้อย""}",manual
+Coca-Cola,Food & Dining,Drinks & beverages,"{""coca-cola"",""coca cola"",""Coke"",""โค้ก"",""โคคา-โคล่า""}",manual
+centara hotels & resorts,Entertainment,Travel & Hospitality,"{""centarahotels&resorts""}",wikidata
+tyreplus,Transport,Automotive,{},wikidata
+robinson lifestyle center,Shopping,Retail,"{""robinsonlifestylecenter""}",wikidata
+avani hotels & resorts,Entertainment,Travel & Hospitality,"{""avanihotels&resorts""}",wikidata
+six senses hotels resorts spas,Entertainment,Travel & Hospitality,"{""sixsenseshotelsresortsspas""}",wikidata
+icheck inn,Entertainment,Travel & Hospitality,"{""icheckinn""}",wikidata
+hitman jazz,Shopping,Retail,"{""hitmanjazz""}",wikidata
+jib,Shopping,Retail,{},wikidata
+tops wine cellar,Shopping,Retail,"{""topswinecellar""}",wikidata
+din tai fung,Food & Dining,Restaurants,"{""dintaifung""}",wikidata
+gmm grammy,Entertainment,Entertainment,"{""gmmgrammy""}",wikidata
+tops food hall,Food & Dining,Food & Beverage,"{""topsfoodhall""}",wikidata
+tops market,Shopping,Retail,"{""topsmarket""}",wikidata
+tops fine food,Food & Dining,Food & Beverage,"{""topsfinefood""}",wikidata
+central group,Entertainment,Travel & Hospitality,"{""centralgroup""}",wikidata
+kamikaze,Shopping,Retail,{},wikidata
+bakery music,Food & Dining,Food & Beverage,"{""bakerymusic""}",wikidata
+sf group,Shopping,Retail,"{""sfgroup""}",wikidata
+fuji,Shopping,Retail,{},wikidata
+chaixi bameekiao,Food & Dining,Restaurants,"{""chaixibameekiao""}",wikidata
+chester's,Food & Dining,Fast food,{},wikidata
+o'briens cafe,Food & Dining,Coffee & cafe,"{""o'brienscafe""}",wikidata
+the pizza company,Food & Dining,Fast food,"{""thepizzacompany""}",wikidata
+rod fai don tri,Shopping,Retail,"{""rodfaidontri""}",wikidata
+rs public company limited,Shopping,Retail,"{""rspubliccompanylimited""}",wikidata
+love is,Shopping,Retail,"{""loveis""}",wikidata
+bar-b-q plaza,Food & Dining,Restaurants,"{""bar-b-qplaza""}",wikidata
+virgin active,Shopping,Retail,"{""virginactive""}",wikidata
+pure pharmacy,Shopping,Retail,"{""purepharmacy""}",wikidata
+bangkok local museum,Shopping,Retail,"{""bangkoklocalmuseum""}",wikidata
+oriental princess,Shopping,Retail,"{""orientalprincess""}",wikidata
+rajamangala university of technology,Shopping,Retail,"{""rajamangalauniversityoftechnology""}",wikidata
+rajabhat university system,Shopping,Retail,"{""rajabhatuniversitysystem""}",wikidata
+asia books,Shopping,Retail,"{""asiabooks""}",wikidata
+homepro,Shopping,Retail,{},wikidata
+กรีนบีนส์,Food & Dining,Coffee & cafe,{},wikidata
+gmm grammy international,Shopping,Retail,"{""gmmgrammyinternational""}",wikidata
+d-day entertainment,Shopping,Retail,"{""d-dayentertainment""}",wikidata
+nititad promotion,Shopping,Retail,"{""nititadpromotion""}",wikidata
+sanamluang music,Shopping,Retail,"{""sanamluangmusic""}",wikidata
+maker head,Shopping,Retail,"{""makerhead""}",wikidata
+exact (thai limited company),Entertainment,Entertainment,"{""exact(thailimitedcompany)""}",wikidata
+grammy gold,Shopping,Retail,"{""grammygold""}",wikidata
+four-s,Shopping,Retail,{},wikidata
+หัวลำโพงริดดิม,Shopping,Retail,{},wikidata
+smallroom,Shopping,Retail,{},wikidata
+riser music,Entertainment,Entertainment,"{""risermusic""}",wikidata
+onemusic,Shopping,Retail,{},wikidata
+spicy disc,Shopping,Retail,"{""spicydisc""}",wikidata
+gmmtv records,Entertainment,Entertainment,"{""gmmtvrecords""}",wikidata
+genie records,Shopping,Retail,"{""genierecords""}",wikidata
+true fantasia,Shopping,Retail,"{""truefantasia""}",wikidata
+108 shop,Shopping,Retail,"{""108shop""}",wikidata
+white music,Shopping,Retail,"{""whitemusic""}",wikidata
+mbo teen entertainment community,Shopping,Retail,"{""mboteenentertainmentcommunity""}",wikidata
+do a dot.,Shopping,Retail,"{""doadot.""}",wikidata
+chao doi,Shopping,Retail,"{""chaodoi""}",wikidata
+mikucha,Food & Dining,Coffee & cafe,{},wikidata
+ochaya,Food & Dining,Coffee & cafe,{},wikidata
+d'oro,Food & Dining,Coffee & cafe,{},wikidata
+chatramue,Food & Dining,Coffee & cafe,{},wikidata
+black canyon,Food & Dining,Coffee & cafe,"{""blackcanyon""}",wikidata
+jiffy,Shopping,Retail,{},wikidata
+independent artist management,Entertainment,Entertainment,"{""independentartistmanagement""}",wikidata
+tops daily,Shopping,Retail,"{""topsdaily""}",wikidata
+onpa stereo,Shopping,Retail,"{""onpastereo""}",wikidata
+yupp! entertainment,Shopping,Retail,"{""yupp!entertainment""}",wikidata
+gene lab,Shopping,Retail,"{""genelab""}",wikidata
+xoxo entertainment,Shopping,Retail,"{""xoxoentertainment""}",wikidata
+"yg""mm",Entertainment,Entertainment,{},wikidata
+peacock stereo,Shopping,Retail,"{""peacockstereo""}",wikidata
+azona,Shopping,Retail,{},wikidata
+knc,Shopping,Retail,{},wikidata
+tada entertainment,Shopping,Retail,"{""tadaentertainment""}",wikidata
+boxing sound,Shopping,Retail,"{""boxingsound""}",wikidata
+bec music,Entertainment,Entertainment,"{""becmusic""}",wikidata
+ic45 entertainment,Entertainment,Entertainment,"{""ic45entertainment""}",wikidata
+mga,Shopping,Retail,{},wikidata
+what the duck,Shopping,Retail,"{""whattheduck""}",wikidata
+เอื้ออารีย์เจ้าเก่า,Shopping,Retail,{},wikidata
+metro records,Shopping,Retail,"{""metrorecords""}",wikidata
+more music,Shopping,Retail,"{""moremusic""}",wikidata
+parrot botanicals,Shopping,Retail,"{""parrotbotanicals""}",wikidata
+phufa,Shopping,Retail,{},wikidata
+nanyang,Shopping,Retail,{},wikidata
+lactasoy,Shopping,Retail,{},wikidata
+tiger sugar,Food & Dining,Coffee & cafe,"{""tigersugar""}",wikidata
+cha tra mue,Food & Dining,Coffee & cafe,"{""chatramue""}",wikidata
+photo eminency,Entertainment,Entertainment,"{""photoeminency""}",wikidata
+aerosoft,Shopping,Retail,{},wikidata
+thai nexus,Transport,Transport,"{""thainexus""}",wikidata
+thai nexus point,Shopping,Retail,"{""thainexuspoint""}",wikidata
+flynow,Shopping,Retail,{},wikidata
+MIXUE,Food & Dining,Coffee & cafe,"{""mixue"",""มิกซ์ชู"",""มี่เสวี่ย"",""มีเสวี่ย""}",manual
+Kamu Kamu,Food & Dining,Coffee & cafe,"{""kamu"",""kamu kamu"",""kamu tea"",""คามุ"",""คามุคามุ""}",manual
+KOI The,Food & Dining,Coffee & cafe,"{""koi the"",""koi thé"",""koi tea"",""โคอิ เตะ"",""โคอิเตะ""}",manual
+Bearhouse,Food & Dining,Coffee & cafe,"{""bearhouse"",""bear house"",""แบร์เฮาส์""}",manual
+Fire Tiger,Food & Dining,Coffee & cafe,"{""fire tiger"",""ไฟร์ไทเกอร์""}",manual
+Punthai Coffee,Food & Dining,Coffee & cafe,"{""punthai"",""pun thai"",""พันธุ์ไทย"",""กาแฟพันธุ์ไทย""}",manual
+Class Cafe,Food & Dining,Coffee & cafe,"{""class cafe"",""คลาสคาเฟ่""}",manual
+Dakasi,Food & Dining,Coffee & cafe,"{""dakasi"",""ดาคาสิ""}",manual
+Suki Teenoi,Food & Dining,Restaurants,"{""suki teenoi"",""teenoi"",""สุกี้ตี๋น้อย"",""ตี๋น้อย""}",manual
+Mo-Mo-Paradise,Food & Dining,Restaurants,"{""mo-mo-paradise"",""momo paradise"",""mo mo paradise"",""โมโม่พาราไดซ์""}",manual
+Sukishi,Food & Dining,Restaurants,"{""sukishi"",""ซูกิชิ""}",manual
+Shabu Indy,Food & Dining,Restaurants,"{""shabu indy"",""ชาบูอินดี้""}",manual
+Hachiban Ramen,Food & Dining,Restaurants,"{""hachiban"",""hachiban ramen"",""ฮะจิบัง"",""ฮาจิบัง""}",manual
+Ootoya,Food & Dining,Restaurants,"{""ootoya"",""โอโตยะ""}",manual
+Katsuya,Food & Dining,Restaurants,"{""katsuya"",""คัตสึยะ""}",manual
+Zen Restaurant,Food & Dining,Restaurants,"{""zen restaurant"",""เซ็นเรสโตรองต์""}",manual
+Sizzler,Food & Dining,Restaurants,"{""sizzler"",""ซิซซ์เล่อร์""}",manual
+Santa Fe Steak,Food & Dining,Restaurants,"{""santa fe"",""santa fe steak"",""ซานตาเฟ่""}",manual
+Coca Suki,Food & Dining,Restaurants,"{""coca suki"",""โคคาสุกี้""}",manual
+Laem Charoen Seafood,Food & Dining,Restaurants,"{""laem charoen"",""แหลมเจริญ"",""แหลมเจริญซีฟู้ด""}",manual
+Texas Chicken,Food & Dining,Fast food,"{""texas chicken"",""เท็กซัสชิคเก้น"",""เท็กซัส ชิคเก้น""}",manual
+Popeyes,Food & Dining,Fast food,"{""popeyes"",""ป๊อปอายส์""}",manual
+Dairy Queen,Food & Dining,Fast food,"{""dairy queen"",""แดรี่ควีน""}",manual
+Auntie Anne's,Food & Dining,Fast food,"{""auntie anne"",""auntie annes"",""AUNTIE ANNE'S"",""อานตี้แอนส์""}",manual
+A&W,Food & Dining,Fast food,"{""a&w"",""a and w"",""เอแอนด์ดับบลิว""}",manual
+Swensen's,Food & Dining,Bakery & desserts,"{""swensens"",""swensen's"",""สเวนเซ่นส์""}",manual
+Dunkin',Food & Dining,Bakery & desserts,"{""dunkin"",""dunkin donuts"",""dunkin' donuts"",""ดังกิ้น"",""ดังกิ้นโดนัท""}",manual
+Krispy Kreme,Food & Dining,Bakery & desserts,"{""krispy kreme"",""คริสปี้ครีม""}",manual
+Baskin-Robbins,Food & Dining,Bakery & desserts,"{""baskin robbins"",""baskin-robbins"",""บาสกิ้นร็อบบิ้นส์""}",manual
+Puff & Pie,Food & Dining,Bakery & desserts,"{""puff & pie"",""puff and pie"",""พัฟแอนด์พาย""}",manual
+Daddy Dough,Food & Dining,Bakery & desserts,"{""daddy dough"",""แดดดี้โด""}",manual

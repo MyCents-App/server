@@ -1,0 +1,2314 @@
+keyword,category,confidence_weight,source,language
+restaurant,Food & Dining,0.900,manual,en
+buffet,Food & Dining,0.920,manual,en
+burger,Food & Dining,0.880,manual,en
+pizza,Food & Dining,0.900,manual,en
+noodle,Food & Dining,0.800,manual,en
+fried rice,Food & Dining,0.880,manual,en
+pad thai,Food & Dining,0.950,manual,en
+green curry,Food & Dining,0.920,manual,en
+tom yum,Food & Dining,0.930,manual,en
+iced latte,Food & Dining,0.870,manual,en
+americano,Food & Dining,0.880,manual,en
+frappe,Food & Dining,0.870,manual,en
+dessert,Food & Dining,0.820,manual,en
+set meal,Food & Dining,0.850,manual,en
+delivery fee,Food & Dining,0.780,manual,en
+honey toast,Food & Dining,0.900,manual,en
+sukiyaki,Food & Dining,0.940,manual,en
+shabu,Food & Dining,0.930,manual,en
+instant noodle,Food & Dining,0.850,manual,en
+yogurt,Food & Dining,0.820,manual,en
+fresh milk,Food & Dining,0.850,manual,en
+egg,Food & Dining,0.750,manual,en
+cooking oil,Food & Dining,0.880,manual,en
+fish sauce,Food & Dining,0.900,manual,en
+oyster sauce,Food & Dining,0.900,manual,en
+jasmine rice,Food & Dining,0.930,manual,en
+potato chips,Food & Dining,0.830,manual,en
+snack,Food & Dining,0.720,manual,en
+frozen,Food & Dining,0.750,manual,en
+fresh produce,Food & Dining,0.820,manual,en
+detergent,Groceries,0.850,manual,en
+tissue,Groceries,0.770,manual,en
+fare,Transport,0.820,manual,en
+ride,Transport,0.780,manual,en
+taxi,Transport,0.900,manual,en
+toll,Transport,0.880,manual,en
+expressway,Transport,0.920,manual,en
+petrol,Transport,0.920,manual,en
+fuel,Transport,0.880,manual,en
+parking,Transport,0.880,manual,en
+train ticket,Transport,0.880,manual,en
+top-up transit,Transport,0.850,manual,en
+shirt,Shopping,0.800,manual,en
+shoes,Shopping,0.820,manual,en
+pants,Shopping,0.800,manual,en
+dress,Shopping,0.820,manual,en
+jacket,Shopping,0.820,manual,en
+cosmetic,Shopping,0.850,manual,en
+lipstick,Shopping,0.880,manual,en
+foundation,Shopping,0.830,manual,en
+serum,Shopping,0.800,manual,en
+perfume,Shopping,0.850,manual,en
+electronics,Shopping,0.820,manual,en
+medicine,Health & Wellness,0.880,manual,en
+pharmacy,Health & Wellness,0.950,manual,en
+tablet,Health & Wellness,0.780,manual,en
+vitamin,Health & Wellness,0.880,manual,en
+supplement,Health & Wellness,0.850,manual,en
+toothpaste,Health & Wellness,0.880,manual,en
+shampoo,Health & Wellness,0.850,manual,en
+sunscreen,Health & Wellness,0.870,manual,en
+sanitizer,Health & Wellness,0.850,manual,en
+clinic,Health & Wellness,0.920,manual,en
+hospital,Health & Wellness,0.950,manual,en
+dental,Health & Wellness,0.950,manual,en
+gym,Health & Wellness,0.900,manual,en
+fitness,Health & Wellness,0.880,manual,en
+electric bill,Bills & Utilities,0.970,manual,en
+electricity,Bills & Utilities,0.950,manual,en
+water bill,Bills & Utilities,0.970,manual,en
+internet,Bills & Utilities,0.850,manual,en
+broadband,Bills & Utilities,0.900,manual,en
+fiber,Bills & Utilities,0.850,manual,en
+mobile package,Bills & Utilities,0.880,manual,en
+top-up,Bills & Utilities,0.800,manual,en
+subscription,Bills & Utilities,0.750,manual,en
+rent,Bills & Utilities,0.850,manual,en
+insurance premium,Bills & Utilities,0.920,manual,en
+cinema,Entertainment,0.970,manual,en
+movie ticket,Entertainment,0.970,manual,en
+concert,Entertainment,0.930,manual,en
+karaoke,Entertainment,0.950,manual,en
+bowling,Entertainment,0.930,manual,en
+arcade,Entertainment,0.920,manual,en
+streaming,Entertainment,0.820,manual,en
+game,Entertainment,0.750,manual,en
+tuition,Education,0.950,manual,en
+course fee,Education,0.920,manual,en
+textbook,Education,0.880,manual,en
+workshop,Education,0.850,manual,en
+software license,Education,0.800,manual,en
+enrollment fee,Education,0.920,manual,en
+ข้าว,Food & Dining,0.650,manual,th
+กาแฟ,Food & Dining,0.850,manual,th
+ชา,Food & Dining,0.800,manual,th
+อาหาร,Food & Dining,0.850,manual,th
+ผัด,Food & Dining,0.800,manual,th
+แกง,Food & Dining,0.820,manual,th
+น้ำ,Food & Dining,0.600,manual,th
+นม,Food & Dining,0.850,manual,th
+ไข่,Food & Dining,0.850,manual,th
+ขนม,Food & Dining,0.750,manual,th
+ผัก,Food & Dining,0.800,manual,th
+ยา,Health & Wellness,0.850,manual,th
+แปรงสีฟัน,Health & Wellness,0.950,manual,th
+สบู่,Health & Wellness,0.850,manual,th
+ครีม,Health & Wellness,0.720,manual,th
+วิตามิน,Health & Wellness,0.880,manual,th
+ตั๋ว,Transport,0.650,manual,th
+ค่าโดยสาร,Transport,0.950,manual,th
+รถไฟฟ้า,Transport,0.920,manual,th
+ค่าเดินทาง,Transport,0.880,manual,th
+เติมเงิน,Bills & Utilities,0.800,manual,th
+ค่าไฟ,Bills & Utilities,0.950,manual,th
+ค่าน้ำ,Bills & Utilities,0.950,manual,th
+อินเทอร์เน็ต,Bills & Utilities,0.900,manual,th
+ค่าโทรศัพท์,Bills & Utilities,0.900,manual,th
+ภาพยนตร์,Entertainment,0.950,manual,th
+คาราโอเกะ,Entertainment,0.950,manual,th
+บันเทิง,Entertainment,0.820,manual,th
+ค่าเรียน,Education,0.950,manual,th
+หนังสือ,Education,0.800,manual,th
+กล้วย,Food & Dining,0.850,manual,th
+แซนด์วิช,Food & Dining,0.900,manual,th
+ทูน่า,Food & Dining,0.800,manual,th
+ขนมปัง,Food & Dining,0.900,manual,th
+ลูกอม,Food & Dining,0.900,manual,th
+ช็อกโกแลต,Food & Dining,0.900,manual,th
+ไอศกรีม,Food & Dining,0.900,manual,th
+เบเกอรี่,Food & Dining,0.850,manual,th
+ผลไม้,Food & Dining,0.900,manual,th
+เนื้อ,Food & Dining,0.750,manual,th
+ไก่,Food & Dining,0.700,manual,th
+หมู,Food & Dining,0.750,manual,th
+ปลา,Food & Dining,0.750,manual,th
+เครื่องดื่ม,Food & Dining,0.850,manual,th
+ข้าวกล่อง,Food & Dining,0.950,manual,th
+ซาลาเปา,Food & Dining,0.950,manual,th
+ไส้กรอก,Food & Dining,0.850,manual,th
+น้ำแข็ง,Food & Dining,0.750,manual,th
+น้าแข็ง,Food & Dining,0.700,manual,th
+หมูกระทะ,Food & Dining,0.950,manual,th
+ชาบู,Food & Dining,0.950,manual,th
+บุฟเฟ่ต์,Food & Dining,0.950,manual,th
+เนื้อย่าง,Food & Dining,0.900,manual,th
+หมูสไลซ์,Food & Dining,0.900,manual,th
+หมูล้วน,Food & Dining,0.850,manual,th
+หมูลัวน,Food & Dining,0.750,manual,th
+เนื้อวัว,Food & Dining,0.800,manual,th
+กุ้ง,Food & Dining,0.780,manual,th
+ปูอัด,Food & Dining,0.820,manual,th
+ลูกชิ้นปลา,Food & Dining,0.850,manual,th
+ข้าวผัด,Food & Dining,0.900,manual,th
+ก๋วยเตี๋ยว,Food & Dining,0.880,manual,th
+น้ำอัดลม,Food & Dining,0.850,manual,th
+เบียร์,Food & Dining,0.880,manual,th
+เหล้า,Food & Dining,0.880,manual,th
+เครื่องดื่มชูกำลัง,Food & Dining,0.850,manual,th
+เซรั่ม,Health & Wellness,0.780,manual,th
+ยาแก้ปวด,Health & Wellness,0.900,manual,th
+ยาแก้แพ้,Health & Wellness,0.900,manual,th
+ยาหยอดตา,Health & Wellness,0.900,manual,th
+โลชั่น,Health & Wellness,0.750,manual,th
+ผงซักฟอก,Groceries,0.880,manual,th
+น้ำยาล้างจาน,Groceries,0.900,manual,th
+น้ำยาถูพื้น,Groceries,0.900,manual,th
+กระดาษชำระ,Groceries,0.880,manual,th
+soft drink,Food & Dining,0.820,manual,en
+beer,Food & Dining,0.880,manual,en
+energy drink,Food & Dining,0.850,manual,en
+shrimp,Food & Dining,0.780,manual,en
+crab stick,Food & Dining,0.820,manual,en
+fish ball,Food & Dining,0.820,manual,en
+dish soap,Groceries,0.880,manual,en
+floor cleaner,Groceries,0.880,manual,en
+toilet paper,Groceries,0.880,manual,en
+antihistamine,Health & Wellness,0.920,manual,en
+painkiller,Health & Wellness,0.900,manual,en
+clothing,Shopping,0.700,google-taxonomy,en
+activewear,Shopping,0.700,google-taxonomy,en
+bicycle activewear,Shopping,0.700,google-taxonomy,en
+bicycle shorts & briefs,Shopping,0.700,google-taxonomy,en
+hunting clothing,Shopping,0.700,google-taxonomy,en
+ghillie suits,Shopping,0.700,google-taxonomy,en
+hunting & fishing vests,Shopping,0.700,google-taxonomy,en
+hunting & tactical pants,Shopping,0.700,google-taxonomy,en
+martial arts shorts,Shopping,0.700,google-taxonomy,en
+motorcycle protective clothing,Shopping,0.700,google-taxonomy,en
+motorcycle jackets,Shopping,0.700,google-taxonomy,en
+motorcycle pants,Shopping,0.700,google-taxonomy,en
+motorcycle suits,Shopping,0.700,google-taxonomy,en
+paintball clothing,Shopping,0.700,google-taxonomy,en
+baby & toddler clothing,Shopping,0.700,google-taxonomy,en
+baby & toddler bottoms,Shopping,0.700,google-taxonomy,en
+baby & toddler dresses,Shopping,0.700,google-taxonomy,en
+baby & toddler outerwear,Shopping,0.700,google-taxonomy,en
+baby & toddler outfits,Shopping,0.700,google-taxonomy,en
+baby & toddler sleepwear,Shopping,0.700,google-taxonomy,en
+baby & toddler swimwear,Shopping,0.700,google-taxonomy,en
+baby & toddler tops,Shopping,0.700,google-taxonomy,en
+baby one-pieces,Shopping,0.700,google-taxonomy,en
+toddler underwear,Shopping,0.700,google-taxonomy,en
+dresses,Shopping,0.700,google-taxonomy,en
+one-pieces,Shopping,0.700,google-taxonomy,en
+jumpsuits & rompers,Shopping,0.700,google-taxonomy,en
+leotards & unitards,Shopping,0.700,google-taxonomy,en
+overalls,Shopping,0.700,google-taxonomy,en
+outerwear,Shopping,0.700,google-taxonomy,en
+chaps,Shopping,0.700,google-taxonomy,en
+coats & jackets,Shopping,0.700,google-taxonomy,en
+rain pants,Shopping,0.700,google-taxonomy,en
+rain suits,Shopping,0.700,google-taxonomy,en
+snow pants & suits,Shopping,0.700,google-taxonomy,en
+vests,Shopping,0.700,google-taxonomy,en
+outfit sets,Shopping,0.700,google-taxonomy,en
+shirts & tops,Shopping,0.700,google-taxonomy,en
+shorts,Shopping,0.700,google-taxonomy,en
+skirts,Shopping,0.700,google-taxonomy,en
+knee-length skirts,Shopping,0.700,google-taxonomy,en
+long skirts,Shopping,0.700,google-taxonomy,en
+mini skirts,Shopping,0.700,google-taxonomy,en
+skorts,Shopping,0.700,google-taxonomy,en
+sleepwear & loungewear,Shopping,0.700,google-taxonomy,en
+loungewear,Shopping,0.700,google-taxonomy,en
+nightgowns,Shopping,0.700,google-taxonomy,en
+pajamas,Shopping,0.700,google-taxonomy,en
+robes,Shopping,0.700,google-taxonomy,en
+suits,Shopping,0.700,google-taxonomy,en
+pant suits,Shopping,0.700,google-taxonomy,en
+skirt suits,Shopping,0.700,google-taxonomy,en
+tuxedos,Shopping,0.700,google-taxonomy,en
+swimwear,Shopping,0.700,google-taxonomy,en
+traditional & ceremonial clothing,Shopping,0.700,google-taxonomy,en
+dirndls,Shopping,0.700,google-taxonomy,en
+hakama trousers,Shopping,0.700,google-taxonomy,en
+japanese black formal wear,Shopping,0.700,google-taxonomy,en
+kimono outerwear,Shopping,0.700,google-taxonomy,en
+haori jackets,Shopping,0.700,google-taxonomy,en
+kimono coats,Shopping,0.700,google-taxonomy,en
+kimonos,Shopping,0.700,google-taxonomy,en
+bridal kimonos,Shopping,0.700,google-taxonomy,en
+casual kimonos,Shopping,0.700,google-taxonomy,en
+furisode kimonos,Shopping,0.700,google-taxonomy,en
+iromuji kimonos,Shopping,0.700,google-taxonomy,en
+komon kimonos,Shopping,0.700,google-taxonomy,en
+tomesode & houmongi kimonos,Shopping,0.700,google-taxonomy,en
+religious ceremonial clothing,Shopping,0.700,google-taxonomy,en
+baptism & communion dresses,Shopping,0.700,google-taxonomy,en
+saris & lehengas,Shopping,0.700,google-taxonomy,en
+traditional leather pants,Shopping,0.700,google-taxonomy,en
+yukata,Shopping,0.700,google-taxonomy,en
+underwear & socks,Shopping,0.700,google-taxonomy,en
+bra accessories,Shopping,0.700,google-taxonomy,en
+bra strap pads,Shopping,0.700,google-taxonomy,en
+bra straps & extenders,Shopping,0.700,google-taxonomy,en
+breast enhancing inserts,Shopping,0.700,google-taxonomy,en
+breast petals & concealers,Shopping,0.700,google-taxonomy,en
+bras,Shopping,0.700,google-taxonomy,en
+hosiery,Shopping,0.700,google-taxonomy,en
+jock straps,Shopping,0.700,google-taxonomy,en
+lingerie,Shopping,0.700,google-taxonomy,en
+lingerie accessories,Shopping,0.700,google-taxonomy,en
+garter belts,Shopping,0.700,google-taxonomy,en
+garters,Shopping,0.700,google-taxonomy,en
+long johns,Shopping,0.700,google-taxonomy,en
+petticoats & pettipants,Shopping,0.700,google-taxonomy,en
+shapewear,Shopping,0.700,google-taxonomy,en
+socks,Shopping,0.700,google-taxonomy,en
+undershirts,Shopping,0.700,google-taxonomy,en
+underwear,Shopping,0.700,google-taxonomy,en
+underwear slips,Shopping,0.700,google-taxonomy,en
+uniforms,Shopping,0.700,google-taxonomy,en
+contractor pants & coveralls,Shopping,0.700,google-taxonomy,en
+flight suits,Shopping,0.700,google-taxonomy,en
+food service uniforms,Shopping,0.700,google-taxonomy,en
+chef's hats,Shopping,0.700,google-taxonomy,en
+chef's jackets,Shopping,0.700,google-taxonomy,en
+chef's pants,Shopping,0.700,google-taxonomy,en
+military uniforms,Shopping,0.700,google-taxonomy,en
+school uniforms,Shopping,0.700,google-taxonomy,en
+security uniforms,Shopping,0.700,google-taxonomy,en
+sports uniforms,Shopping,0.700,google-taxonomy,en
+baseball uniforms,Shopping,0.700,google-taxonomy,en
+basketball uniforms,Shopping,0.700,google-taxonomy,en
+cheerleading uniforms,Shopping,0.700,google-taxonomy,en
+hockey uniforms,Shopping,0.700,google-taxonomy,en
+martial arts uniforms,Shopping,0.700,google-taxonomy,en
+officiating uniforms,Shopping,0.700,google-taxonomy,en
+soccer uniforms,Shopping,0.700,google-taxonomy,en
+wrestling uniforms,Shopping,0.700,google-taxonomy,en
+white coats,Shopping,0.700,google-taxonomy,en
+bridal party dresses,Shopping,0.700,google-taxonomy,en
+wedding dresses,Shopping,0.700,google-taxonomy,en
+clothing accessories,Shopping,0.700,google-taxonomy,en
+arm warmers & sleeves,Shopping,0.700,google-taxonomy,en
+baby & toddler belts,Shopping,0.700,google-taxonomy,en
+baby & toddler hats,Shopping,0.700,google-taxonomy,en
+baby protective wear,Shopping,0.700,google-taxonomy,en
+balaclavas,Shopping,0.700,google-taxonomy,en
+bandanas & headties,Shopping,0.700,google-taxonomy,en
+bandanas,Shopping,0.700,google-taxonomy,en
+hair care wraps,Shopping,0.700,google-taxonomy,en
+belt buckles,Shopping,0.700,google-taxonomy,en
+belts,Shopping,0.700,google-taxonomy,en
+bridal accessories,Shopping,0.700,google-taxonomy,en
+bridal veils,Shopping,0.700,google-taxonomy,en
+button studs,Shopping,0.700,google-taxonomy,en
+collar stays,Shopping,0.700,google-taxonomy,en
+cufflinks,Shopping,0.700,google-taxonomy,en
+decorative fans,Shopping,0.700,google-taxonomy,en
+earmuffs,Shopping,0.700,google-taxonomy,en
+gloves & mittens,Shopping,0.700,google-taxonomy,en
+hair accessories,Shopping,0.700,google-taxonomy,en
+hair combs,Shopping,0.700,google-taxonomy,en
+hair extensions,Shopping,0.700,google-taxonomy,en
+hair forks & sticks,Shopping,0.700,google-taxonomy,en
+hair nets,Shopping,0.700,google-taxonomy,en
+barrettes,Shopping,0.700,google-taxonomy,en
+hair claws & clips,Shopping,0.700,google-taxonomy,en
+hair pins,Shopping,0.700,google-taxonomy,en
+hair wreaths,Shopping,0.700,google-taxonomy,en
+headbands,Shopping,0.700,google-taxonomy,en
+ponytail holders,Shopping,0.700,google-taxonomy,en
+tiaras,Shopping,0.700,google-taxonomy,en
+wig accessories,Shopping,0.700,google-taxonomy,en
+wig caps,Shopping,0.700,google-taxonomy,en
+wig glue & tape,Shopping,0.700,google-taxonomy,en
+wigs,Shopping,0.700,google-taxonomy,en
+hand muffs,Shopping,0.700,google-taxonomy,en
+handkerchiefs,Shopping,0.700,google-taxonomy,en
+hats,Shopping,0.700,google-taxonomy,en
+headwear,Shopping,0.700,google-taxonomy,en
+fascinators,Shopping,0.700,google-taxonomy,en
+headdresses,Shopping,0.700,google-taxonomy,en
+turbans,Shopping,0.700,google-taxonomy,en
+leg warmers,Shopping,0.700,google-taxonomy,en
+leis,Shopping,0.700,google-taxonomy,en
+neck gaiters,Shopping,0.700,google-taxonomy,en
+neckties,Shopping,0.700,google-taxonomy,en
+pinback buttons,Shopping,0.700,google-taxonomy,en
+sashes,Shopping,0.700,google-taxonomy,en
+scarves & shawls,Shopping,0.700,google-taxonomy,en
+scarves,Shopping,0.700,google-taxonomy,en
+shawls,Shopping,0.700,google-taxonomy,en
+sunglasses,Shopping,0.700,google-taxonomy,en
+suspenders,Shopping,0.700,google-taxonomy,en
+tie clips,Shopping,0.700,google-taxonomy,en
+traditional clothing accessories,Shopping,0.700,google-taxonomy,en
+kimono underclothes,Shopping,0.700,google-taxonomy,en
+obi accessories,Shopping,0.700,google-taxonomy,en
+obis,Shopping,0.700,google-taxonomy,en
+tabi socks,Shopping,0.700,google-taxonomy,en
+wristbands,Shopping,0.700,google-taxonomy,en
+"handbags, wallets & cases",Shopping,0.700,google-taxonomy,en
+badge & pass holders,Shopping,0.700,google-taxonomy,en
+business card cases,Shopping,0.700,google-taxonomy,en
+handbags,Shopping,0.700,google-taxonomy,en
+wallets & money clips,Shopping,0.700,google-taxonomy,en
+jewelry,Shopping,0.700,google-taxonomy,en
+anklets,Shopping,0.700,google-taxonomy,en
+body jewelry,Shopping,0.700,google-taxonomy,en
+bracelets,Shopping,0.700,google-taxonomy,en
+brooches & lapel pins,Shopping,0.700,google-taxonomy,en
+charms & pendants,Shopping,0.700,google-taxonomy,en
+earrings,Shopping,0.700,google-taxonomy,en
+jewelry sets,Shopping,0.700,google-taxonomy,en
+necklaces,Shopping,0.700,google-taxonomy,en
+rings,Shopping,0.700,google-taxonomy,en
+watch accessories,Shopping,0.700,google-taxonomy,en
+watch bands,Shopping,0.700,google-taxonomy,en
+watch stickers & decals,Shopping,0.700,google-taxonomy,en
+watch winders,Shopping,0.700,google-taxonomy,en
+watches,Shopping,0.700,google-taxonomy,en
+audio,Entertainment,0.700,google-taxonomy,en
+audio accessories,Entertainment,0.700,google-taxonomy,en
+headphone & headset accessories,Entertainment,0.700,google-taxonomy,en
+headphone cushions & tips,Entertainment,0.700,google-taxonomy,en
+karaoke system accessories,Entertainment,0.700,google-taxonomy,en
+karaoke chips,Entertainment,0.700,google-taxonomy,en
+mp3 player accessories,Entertainment,0.700,google-taxonomy,en
+mp3 player cases,Entertainment,0.700,google-taxonomy,en
+microphone accessories,Entertainment,0.700,google-taxonomy,en
+microphone stands,Entertainment,0.700,google-taxonomy,en
+satellite radio accessories,Entertainment,0.700,google-taxonomy,en
+speaker accessories,Entertainment,0.700,google-taxonomy,en
+speaker components & kits,Entertainment,0.700,google-taxonomy,en
+speaker stand bags,Entertainment,0.700,google-taxonomy,en
+speaker stands & mounts,Entertainment,0.700,google-taxonomy,en
+tactile transducers,Entertainment,0.700,google-taxonomy,en
+turntable accessories,Entertainment,0.700,google-taxonomy,en
+audio components,Entertainment,0.700,google-taxonomy,en
+audio & video receivers,Entertainment,0.700,google-taxonomy,en
+audio amplifiers,Entertainment,0.700,google-taxonomy,en
+headphone amplifiers,Entertainment,0.700,google-taxonomy,en
+power amplifiers,Entertainment,0.700,google-taxonomy,en
+audio mixers,Entertainment,0.700,google-taxonomy,en
+audio transmitters,Entertainment,0.700,google-taxonomy,en
+bluetooth transmitters,Entertainment,0.700,google-taxonomy,en
+fm transmitters,Entertainment,0.700,google-taxonomy,en
+channel strips,Entertainment,0.700,google-taxonomy,en
+direct boxes,Entertainment,0.700,google-taxonomy,en
+headphones & headsets,Entertainment,0.700,google-taxonomy,en
+headphones,Entertainment,0.700,google-taxonomy,en
+headsets,Entertainment,0.700,google-taxonomy,en
+microphones,Entertainment,0.700,google-taxonomy,en
+signal processors,Entertainment,0.700,google-taxonomy,en
+crossovers,Entertainment,0.700,google-taxonomy,en
+effects processors,Entertainment,0.700,google-taxonomy,en
+equalizers,Entertainment,0.700,google-taxonomy,en
+loudspeaker management systems,Entertainment,0.700,google-taxonomy,en
+microphone preamps,Entertainment,0.700,google-taxonomy,en
+noise gates & compressors,Entertainment,0.700,google-taxonomy,en
+phono preamps,Entertainment,0.700,google-taxonomy,en
+speakers,Entertainment,0.700,google-taxonomy,en
+studio recording bundles,Entertainment,0.700,google-taxonomy,en
+audio players & recorders,Entertainment,0.700,google-taxonomy,en
+boomboxes,Entertainment,0.700,google-taxonomy,en
+cd players & recorders,Entertainment,0.700,google-taxonomy,en
+cassette players & recorders,Entertainment,0.700,google-taxonomy,en
+home theater systems,Entertainment,0.700,google-taxonomy,en
+jukeboxes,Entertainment,0.700,google-taxonomy,en
+karaoke systems,Entertainment,0.700,google-taxonomy,en
+mp3 players,Entertainment,0.700,google-taxonomy,en
+minidisc players & recorders,Entertainment,0.700,google-taxonomy,en
+multitrack recorders,Entertainment,0.700,google-taxonomy,en
+radios,Entertainment,0.700,google-taxonomy,en
+stereo systems,Entertainment,0.700,google-taxonomy,en
+turntables & record players,Entertainment,0.700,google-taxonomy,en
+voice recorders,Entertainment,0.700,google-taxonomy,en
+bullhorns,Entertainment,0.700,google-taxonomy,en
+dj & specialty audio,Entertainment,0.700,google-taxonomy,en
+dj cd players,Entertainment,0.700,google-taxonomy,en
+dj systems,Entertainment,0.700,google-taxonomy,en
+public address systems,Entertainment,0.700,google-taxonomy,en
+stage equipment,Entertainment,0.700,google-taxonomy,en
+wireless transmitters,Entertainment,0.700,google-taxonomy,en
+communications,Bills & Utilities,0.700,google-taxonomy,en
+answering machines,Bills & Utilities,0.700,google-taxonomy,en
+caller ids,Bills & Utilities,0.700,google-taxonomy,en
+communication radio accessories,Bills & Utilities,0.700,google-taxonomy,en
+communication radios,Bills & Utilities,0.700,google-taxonomy,en
+cb radios,Bills & Utilities,0.700,google-taxonomy,en
+radio scanners,Bills & Utilities,0.700,google-taxonomy,en
+two-way radios,Bills & Utilities,0.700,google-taxonomy,en
+intercom accessories,Bills & Utilities,0.700,google-taxonomy,en
+intercoms,Bills & Utilities,0.700,google-taxonomy,en
+pagers,Bills & Utilities,0.700,google-taxonomy,en
+telephony,Bills & Utilities,0.700,google-taxonomy,en
+conference phones,Bills & Utilities,0.700,google-taxonomy,en
+corded phones,Bills & Utilities,0.700,google-taxonomy,en
+cordless phones,Bills & Utilities,0.700,google-taxonomy,en
+mobile phone accessories,Bills & Utilities,0.700,google-taxonomy,en
+mobile phone camera accessories,Bills & Utilities,0.700,google-taxonomy,en
+mobile phone cases,Bills & Utilities,0.700,google-taxonomy,en
+mobile phone pre-paid cards,Bills & Utilities,0.700,google-taxonomy,en
+sim cards,Bills & Utilities,0.700,google-taxonomy,en
+mobile phone replacement parts,Bills & Utilities,0.700,google-taxonomy,en
+mobile phone stands,Bills & Utilities,0.700,google-taxonomy,en
+sim card ejection tools,Bills & Utilities,0.700,google-taxonomy,en
+mobile phones,Bills & Utilities,0.700,google-taxonomy,en
+contract mobile phones,Bills & Utilities,0.700,google-taxonomy,en
+pre-paid mobile phones,Bills & Utilities,0.700,google-taxonomy,en
+unlocked mobile phones,Bills & Utilities,0.700,google-taxonomy,en
+satellite phones,Bills & Utilities,0.700,google-taxonomy,en
+telephone accessories,Bills & Utilities,0.700,google-taxonomy,en
+phone cards,Bills & Utilities,0.700,google-taxonomy,en
+video conferencing,Entertainment,0.700,google-taxonomy,en
+video,Entertainment,0.700,google-taxonomy,en
+computer monitors,Entertainment,0.700,google-taxonomy,en
+projectors,Entertainment,0.700,google-taxonomy,en
+multimedia projectors,Entertainment,0.700,google-taxonomy,en
+overhead projectors,Entertainment,0.700,google-taxonomy,en
+slide projectors,Entertainment,0.700,google-taxonomy,en
+satellite & cable tv,Entertainment,0.700,google-taxonomy,en
+cable tv receivers,Entertainment,0.700,google-taxonomy,en
+satellite receivers,Entertainment,0.700,google-taxonomy,en
+televisions,Entertainment,0.700,google-taxonomy,en
+video accessories,Entertainment,0.700,google-taxonomy,en
+3d glasses,Entertainment,0.700,google-taxonomy,en
+computer monitor accessories,Entertainment,0.700,google-taxonomy,en
+color calibrators,Entertainment,0.700,google-taxonomy,en
+projector accessories,Entertainment,0.700,google-taxonomy,en
+projection & tripod skirts,Entertainment,0.700,google-taxonomy,en
+projection screen stands,Entertainment,0.700,google-taxonomy,en
+projection screens,Entertainment,0.700,google-taxonomy,en
+projector mounts,Entertainment,0.700,google-taxonomy,en
+projector replacement lamps,Entertainment,0.700,google-taxonomy,en
+rewinders,Entertainment,0.700,google-taxonomy,en
+television parts & accessories,Entertainment,0.700,google-taxonomy,en
+tv & monitor mounts,Entertainment,0.700,google-taxonomy,en
+tv converter boxes,Entertainment,0.700,google-taxonomy,en
+tv replacement lamps,Entertainment,0.700,google-taxonomy,en
+tv replacement speakers,Entertainment,0.700,google-taxonomy,en
+video multiplexers,Entertainment,0.700,google-taxonomy,en
+video players & recorders,Entertainment,0.700,google-taxonomy,en
+dvd & blu-ray players,Entertainment,0.700,google-taxonomy,en
+dvd recorders,Entertainment,0.700,google-taxonomy,en
+digital video recorders,Entertainment,0.700,google-taxonomy,en
+vcrs,Entertainment,0.700,google-taxonomy,en
+video servers,Entertainment,0.700,google-taxonomy,en
+video transmitters,Entertainment,0.700,google-taxonomy,en
+video game console accessories,Entertainment,0.700,google-taxonomy,en
+home game console accessories,Entertainment,0.700,google-taxonomy,en
+portable game console accessories,Entertainment,0.700,google-taxonomy,en
+video game consoles,Entertainment,0.700,google-taxonomy,en
+beverages,Food & Dining,0.700,google-taxonomy,en
+alcoholic beverages,Food & Dining,0.700,google-taxonomy,en
+bitters,Food & Dining,0.700,google-taxonomy,en
+cocktail mixes,Food & Dining,0.700,google-taxonomy,en
+frozen cocktail mixes,Food & Dining,0.700,google-taxonomy,en
+shelf-stable cocktail mixes,Food & Dining,0.700,google-taxonomy,en
+flavored alcoholic beverages,Food & Dining,0.700,google-taxonomy,en
+hard cider,Food & Dining,0.700,google-taxonomy,en
+liquor & spirits,Food & Dining,0.700,google-taxonomy,en
+absinthe,Food & Dining,0.700,google-taxonomy,en
+brandy,Food & Dining,0.700,google-taxonomy,en
+gin,Food & Dining,0.700,google-taxonomy,en
+liqueurs,Food & Dining,0.700,google-taxonomy,en
+rum,Food & Dining,0.700,google-taxonomy,en
+shochu & soju,Food & Dining,0.700,google-taxonomy,en
+shochu,Food & Dining,0.700,google-taxonomy,en
+soju,Food & Dining,0.700,google-taxonomy,en
+tequila,Food & Dining,0.700,google-taxonomy,en
+vodka,Food & Dining,0.700,google-taxonomy,en
+whiskey,Food & Dining,0.700,google-taxonomy,en
+wine,Food & Dining,0.700,google-taxonomy,en
+buttermilk,Food & Dining,0.700,google-taxonomy,en
+coffee,Food & Dining,0.700,google-taxonomy,en
+eggnog,Food & Dining,0.700,google-taxonomy,en
+fruit flavored drinks,Food & Dining,0.700,google-taxonomy,en
+hot chocolate,Food & Dining,0.700,google-taxonomy,en
+juice,Food & Dining,0.700,google-taxonomy,en
+milk,Food & Dining,0.700,google-taxonomy,en
+non-dairy milk,Food & Dining,0.700,google-taxonomy,en
+powdered beverage mixes,Food & Dining,0.700,google-taxonomy,en
+soda,Food & Dining,0.700,google-taxonomy,en
+sports & energy drinks,Food & Dining,0.700,google-taxonomy,en
+tea & infusions,Food & Dining,0.700,google-taxonomy,en
+vinegar drinks,Food & Dining,0.700,google-taxonomy,en
+water,Food & Dining,0.700,google-taxonomy,en
+carbonated water,Food & Dining,0.700,google-taxonomy,en
+flavored carbonated water,Food & Dining,0.700,google-taxonomy,en
+unflavored carbonated water,Food & Dining,0.700,google-taxonomy,en
+distilled water,Food & Dining,0.700,google-taxonomy,en
+flat mineral water,Food & Dining,0.700,google-taxonomy,en
+spring water,Food & Dining,0.700,google-taxonomy,en
+food items,Food & Dining,0.700,google-taxonomy,en
+bakery,Food & Dining,0.700,google-taxonomy,en
+bagels,Food & Dining,0.700,google-taxonomy,en
+bakery assortments,Food & Dining,0.700,google-taxonomy,en
+breads & buns,Food & Dining,0.700,google-taxonomy,en
+cakes & dessert bars,Food & Dining,0.700,google-taxonomy,en
+coffee cakes,Food & Dining,0.700,google-taxonomy,en
+cookies,Food & Dining,0.700,google-taxonomy,en
+cupcakes,Food & Dining,0.700,google-taxonomy,en
+donuts,Food & Dining,0.700,google-taxonomy,en
+fudge,Food & Dining,0.700,google-taxonomy,en
+ice cream cones,Food & Dining,0.700,google-taxonomy,en
+muffins,Food & Dining,0.700,google-taxonomy,en
+pastries & scones,Food & Dining,0.700,google-taxonomy,en
+pies & tarts,Food & Dining,0.700,google-taxonomy,en
+taco shells & tostadas,Food & Dining,0.700,google-taxonomy,en
+tortillas & wraps,Food & Dining,0.700,google-taxonomy,en
+candy & chocolate,Food & Dining,0.700,google-taxonomy,en
+condiments & sauces,Food & Dining,0.700,google-taxonomy,en
+cocktail sauce,Food & Dining,0.700,google-taxonomy,en
+curry sauce,Food & Dining,0.700,google-taxonomy,en
+dessert toppings,Food & Dining,0.700,google-taxonomy,en
+fruit toppings,Food & Dining,0.700,google-taxonomy,en
+ice cream syrup,Food & Dining,0.700,google-taxonomy,en
+gravy,Food & Dining,0.700,google-taxonomy,en
+honey,Food & Dining,0.700,google-taxonomy,en
+horseradish sauce,Food & Dining,0.700,google-taxonomy,en
+hot sauce,Food & Dining,0.700,google-taxonomy,en
+ketchup,Food & Dining,0.700,google-taxonomy,en
+marinades & grilling sauces,Food & Dining,0.700,google-taxonomy,en
+mayonnaise,Food & Dining,0.700,google-taxonomy,en
+mustard,Food & Dining,0.700,google-taxonomy,en
+olives & capers,Food & Dining,0.700,google-taxonomy,en
+pasta sauce,Food & Dining,0.700,google-taxonomy,en
+pickled fruits & vegetables,Food & Dining,0.700,google-taxonomy,en
+pizza sauce,Food & Dining,0.700,google-taxonomy,en
+relish & chutney,Food & Dining,0.700,google-taxonomy,en
+salad dressing,Food & Dining,0.700,google-taxonomy,en
+satay sauce,Food & Dining,0.700,google-taxonomy,en
+soy sauce,Food & Dining,0.700,google-taxonomy,en
+sweet and sour sauces,Food & Dining,0.700,google-taxonomy,en
+syrup,Food & Dining,0.700,google-taxonomy,en
+tahini,Food & Dining,0.700,google-taxonomy,en
+tartar sauce,Food & Dining,0.700,google-taxonomy,en
+white & cream sauces,Food & Dining,0.700,google-taxonomy,en
+worcestershire sauce,Food & Dining,0.700,google-taxonomy,en
+cooking & baking ingredients,Food & Dining,0.700,google-taxonomy,en
+baking chips,Food & Dining,0.700,google-taxonomy,en
+baking chocolate,Food & Dining,0.700,google-taxonomy,en
+baking flavors & extracts,Food & Dining,0.700,google-taxonomy,en
+baking mixes,Food & Dining,0.700,google-taxonomy,en
+baking powder,Food & Dining,0.700,google-taxonomy,en
+baking soda,Food & Dining,0.700,google-taxonomy,en
+batter & coating mixes,Food & Dining,0.700,google-taxonomy,en
+bean paste,Food & Dining,0.700,google-taxonomy,en
+bread crumbs,Food & Dining,0.700,google-taxonomy,en
+canned & dry milk,Food & Dining,0.700,google-taxonomy,en
+cookie decorating kits,Food & Dining,0.700,google-taxonomy,en
+cooking oils,Food & Dining,0.700,google-taxonomy,en
+cooking starch,Food & Dining,0.700,google-taxonomy,en
+cooking wine,Food & Dining,0.700,google-taxonomy,en
+corn syrup,Food & Dining,0.700,google-taxonomy,en
+dough,Food & Dining,0.700,google-taxonomy,en
+bread & pastry dough,Food & Dining,0.700,google-taxonomy,en
+cookie & brownie dough,Food & Dining,0.700,google-taxonomy,en
+pie crusts,Food & Dining,0.700,google-taxonomy,en
+edible baking decorations,Food & Dining,0.700,google-taxonomy,en
+egg replacers,Food & Dining,0.700,google-taxonomy,en
+floss sugar,Food & Dining,0.700,google-taxonomy,en
+flour,Food & Dining,0.700,google-taxonomy,en
+food coloring,Food & Dining,0.700,google-taxonomy,en
+frosting & icing,Food & Dining,0.700,google-taxonomy,en
+lemon & lime juice,Food & Dining,0.700,google-taxonomy,en
+marshmallows,Food & Dining,0.700,google-taxonomy,en
+meal,Food & Dining,0.700,google-taxonomy,en
+molasses,Food & Dining,0.700,google-taxonomy,en
+pie & pastry fillings,Food & Dining,0.700,google-taxonomy,en
+shortening & lard,Food & Dining,0.700,google-taxonomy,en
+starter cultures,Food & Dining,0.700,google-taxonomy,en
+sugar & sweeteners,Food & Dining,0.700,google-taxonomy,en
+tapioca pearls,Food & Dining,0.700,google-taxonomy,en
+tomato paste,Food & Dining,0.700,google-taxonomy,en
+unflavored gelatin,Food & Dining,0.700,google-taxonomy,en
+vinegar,Food & Dining,0.700,google-taxonomy,en
+waffle & pancake mixes,Food & Dining,0.700,google-taxonomy,en
+yeast,Food & Dining,0.700,google-taxonomy,en
+dairy products,Food & Dining,0.700,google-taxonomy,en
+butter & margarine,Food & Dining,0.700,google-taxonomy,en
+cheese,Food & Dining,0.700,google-taxonomy,en
+coffee creamer,Food & Dining,0.700,google-taxonomy,en
+cottage cheese,Food & Dining,0.700,google-taxonomy,en
+cream,Food & Dining,0.700,google-taxonomy,en
+sour cream,Food & Dining,0.700,google-taxonomy,en
+whipped cream,Food & Dining,0.700,google-taxonomy,en
+dips & spreads,Food & Dining,0.700,google-taxonomy,en
+apple butter,Food & Dining,0.700,google-taxonomy,en
+cheese dips & spreads,Food & Dining,0.700,google-taxonomy,en
+cream cheese,Food & Dining,0.700,google-taxonomy,en
+guacamole,Food & Dining,0.700,google-taxonomy,en
+hummus,Food & Dining,0.700,google-taxonomy,en
+jams & jellies,Food & Dining,0.700,google-taxonomy,en
+nut butters,Food & Dining,0.700,google-taxonomy,en
+salsa,Food & Dining,0.700,google-taxonomy,en
+tapenade,Food & Dining,0.700,google-taxonomy,en
+vegetable dip,Food & Dining,0.700,google-taxonomy,en
+food gift baskets,Food & Dining,0.700,google-taxonomy,en
+frozen desserts & novelties,Food & Dining,0.700,google-taxonomy,en
+ice cream novelties,Food & Dining,0.700,google-taxonomy,en
+ice pops,Food & Dining,0.700,google-taxonomy,en
+fruits & vegetables,Food & Dining,0.700,google-taxonomy,en
+canned & jarred fruits,Food & Dining,0.700,google-taxonomy,en
+canned & jarred vegetables,Food & Dining,0.700,google-taxonomy,en
+canned & prepared beans,Food & Dining,0.700,google-taxonomy,en
+dried fruits,Food & Dining,0.700,google-taxonomy,en
+dried vegetables,Food & Dining,0.700,google-taxonomy,en
+dry beans,Food & Dining,0.700,google-taxonomy,en
+fresh & frozen fruits,Food & Dining,0.700,google-taxonomy,en
+apples,Food & Dining,0.700,google-taxonomy,en
+atemoyas,Food & Dining,0.700,google-taxonomy,en
+avocados,Food & Dining,0.700,google-taxonomy,en
+babacos,Food & Dining,0.700,google-taxonomy,en
+bananas,Food & Dining,0.700,google-taxonomy,en
+berries,Food & Dining,0.700,google-taxonomy,en
+breadfruit,Food & Dining,0.700,google-taxonomy,en
+cactus pears,Food & Dining,0.700,google-taxonomy,en
+cherimoyas,Food & Dining,0.700,google-taxonomy,en
+citrus fruits,Food & Dining,0.700,google-taxonomy,en
+grapefruits,Food & Dining,0.700,google-taxonomy,en
+kumquats,Food & Dining,0.700,google-taxonomy,en
+lemons,Food & Dining,0.700,google-taxonomy,en
+limequats,Food & Dining,0.700,google-taxonomy,en
+limes,Food & Dining,0.700,google-taxonomy,en
+oranges,Food & Dining,0.700,google-taxonomy,en
+tangelos,Food & Dining,0.700,google-taxonomy,en
+coconuts,Food & Dining,0.700,google-taxonomy,en
+dates,Food & Dining,0.700,google-taxonomy,en
+feijoas,Food & Dining,0.700,google-taxonomy,en
+figs,Food & Dining,0.700,google-taxonomy,en
+fruit mixes,Food & Dining,0.700,google-taxonomy,en
+grapes,Food & Dining,0.700,google-taxonomy,en
+guavas,Food & Dining,0.700,google-taxonomy,en
+homely fruits,Food & Dining,0.700,google-taxonomy,en
+kiwis,Food & Dining,0.700,google-taxonomy,en
+longan,Food & Dining,0.700,google-taxonomy,en
+loquats,Food & Dining,0.700,google-taxonomy,en
+lychees,Food & Dining,0.700,google-taxonomy,en
+madroño,Food & Dining,0.700,google-taxonomy,en
+mamey,Food & Dining,0.700,google-taxonomy,en
+mangosteens,Food & Dining,0.700,google-taxonomy,en
+melons,Food & Dining,0.700,google-taxonomy,en
+papayas,Food & Dining,0.700,google-taxonomy,en
+passion fruit,Food & Dining,0.700,google-taxonomy,en
+pears,Food & Dining,0.700,google-taxonomy,en
+persimmons,Food & Dining,0.700,google-taxonomy,en
+physalis,Food & Dining,0.700,google-taxonomy,en
+pineapples,Food & Dining,0.700,google-taxonomy,en
+pitahayas,Food & Dining,0.700,google-taxonomy,en
+pomegranates,Food & Dining,0.700,google-taxonomy,en
+quince,Food & Dining,0.700,google-taxonomy,en
+rambutans,Food & Dining,0.700,google-taxonomy,en
+sapodillo,Food & Dining,0.700,google-taxonomy,en
+sapote,Food & Dining,0.700,google-taxonomy,en
+soursops,Food & Dining,0.700,google-taxonomy,en
+starfruits,Food & Dining,0.700,google-taxonomy,en
+stone fruits,Food & Dining,0.700,google-taxonomy,en
+apricots,Food & Dining,0.700,google-taxonomy,en
+cherries,Food & Dining,0.700,google-taxonomy,en
+mangoes,Food & Dining,0.700,google-taxonomy,en
+peaches & nectarines,Food & Dining,0.700,google-taxonomy,en
+plumcots,Food & Dining,0.700,google-taxonomy,en
+plums,Food & Dining,0.700,google-taxonomy,en
+sugar apples,Food & Dining,0.700,google-taxonomy,en
+tamarindo,Food & Dining,0.700,google-taxonomy,en
+fresh & frozen vegetables,Food & Dining,0.700,google-taxonomy,en
+arracachas,Food & Dining,0.700,google-taxonomy,en
+artichokes,Food & Dining,0.700,google-taxonomy,en
+asparagus,Food & Dining,0.700,google-taxonomy,en
+beans,Food & Dining,0.700,google-taxonomy,en
+beets,Food & Dining,0.700,google-taxonomy,en
+borage,Food & Dining,0.700,google-taxonomy,en
+broccoli,Food & Dining,0.700,google-taxonomy,en
+brussel sprouts,Food & Dining,0.700,google-taxonomy,en
+cabbage,Food & Dining,0.700,google-taxonomy,en
+cactus leaves,Food & Dining,0.700,google-taxonomy,en
+cardoon,Food & Dining,0.700,google-taxonomy,en
+carrots,Food & Dining,0.700,google-taxonomy,en
+cauliflower,Food & Dining,0.700,google-taxonomy,en
+celery,Food & Dining,0.700,google-taxonomy,en
+celery roots,Food & Dining,0.700,google-taxonomy,en
+corn,Food & Dining,0.700,google-taxonomy,en
+cucumbers,Food & Dining,0.700,google-taxonomy,en
+eggplants,Food & Dining,0.700,google-taxonomy,en
+fennel bulbs,Food & Dining,0.700,google-taxonomy,en
+fiddlehead ferns,Food & Dining,0.700,google-taxonomy,en
+gai choy,Food & Dining,0.700,google-taxonomy,en
+gai lan,Food & Dining,0.700,google-taxonomy,en
+garlic,Food & Dining,0.700,google-taxonomy,en
+ginger root,Food & Dining,0.700,google-taxonomy,en
+gobo root,Food & Dining,0.700,google-taxonomy,en
+greens,Food & Dining,0.700,google-taxonomy,en
+arugula,Food & Dining,0.700,google-taxonomy,en
+beet greens,Food & Dining,0.700,google-taxonomy,en
+bok choy,Food & Dining,0.700,google-taxonomy,en
+chard,Food & Dining,0.700,google-taxonomy,en
+chicory,Food & Dining,0.700,google-taxonomy,en
+choy sum,Food & Dining,0.700,google-taxonomy,en
+kale,Food & Dining,0.700,google-taxonomy,en
+lettuce,Food & Dining,0.700,google-taxonomy,en
+on choy,Food & Dining,0.700,google-taxonomy,en
+salad mixes,Food & Dining,0.700,google-taxonomy,en
+spinach,Food & Dining,0.700,google-taxonomy,en
+yu choy,Food & Dining,0.700,google-taxonomy,en
+horseradish root,Food & Dining,0.700,google-taxonomy,en
+jicama,Food & Dining,0.700,google-taxonomy,en
+kohlrabi,Food & Dining,0.700,google-taxonomy,en
+leeks,Food & Dining,0.700,google-taxonomy,en
+lotus roots,Food & Dining,0.700,google-taxonomy,en
+malangas,Food & Dining,0.700,google-taxonomy,en
+mushrooms,Food & Dining,0.700,google-taxonomy,en
+okra,Food & Dining,0.700,google-taxonomy,en
+onions,Food & Dining,0.700,google-taxonomy,en
+parsley roots,Food & Dining,0.700,google-taxonomy,en
+parsnips,Food & Dining,0.700,google-taxonomy,en
+peas,Food & Dining,0.700,google-taxonomy,en
+peppers,Food & Dining,0.700,google-taxonomy,en
+potatoes,Food & Dining,0.700,google-taxonomy,en
+radishes,Food & Dining,0.700,google-taxonomy,en
+rhubarb,Food & Dining,0.700,google-taxonomy,en
+shallots,Food & Dining,0.700,google-taxonomy,en
+sprouts,Food & Dining,0.700,google-taxonomy,en
+squashes & gourds,Food & Dining,0.700,google-taxonomy,en
+sugar cane,Food & Dining,0.700,google-taxonomy,en
+sunchokes,Food & Dining,0.700,google-taxonomy,en
+sweet potatoes,Food & Dining,0.700,google-taxonomy,en
+tamarillos,Food & Dining,0.700,google-taxonomy,en
+taro root,Food & Dining,0.700,google-taxonomy,en
+tomatoes,Food & Dining,0.700,google-taxonomy,en
+turnips & rutabagas,Food & Dining,0.700,google-taxonomy,en
+vegetable mixes,Food & Dining,0.700,google-taxonomy,en
+water chestnuts,Food & Dining,0.700,google-taxonomy,en
+watercress,Food & Dining,0.700,google-taxonomy,en
+wheatgrass,Food & Dining,0.700,google-taxonomy,en
+yams,Food & Dining,0.700,google-taxonomy,en
+yuca root,Food & Dining,0.700,google-taxonomy,en
+fruit sauces,Food & Dining,0.700,google-taxonomy,en
+"grains, rice & cereal",Food & Dining,0.700,google-taxonomy,en
+amaranth,Food & Dining,0.700,google-taxonomy,en
+barley,Food & Dining,0.700,google-taxonomy,en
+buckwheat,Food & Dining,0.700,google-taxonomy,en
+cereal & granola,Food & Dining,0.700,google-taxonomy,en
+couscous,Food & Dining,0.700,google-taxonomy,en
+millet,Food & Dining,0.700,google-taxonomy,en
+quinoa,Food & Dining,0.700,google-taxonomy,en
+rice,Food & Dining,0.700,google-taxonomy,en
+rye,Food & Dining,0.700,google-taxonomy,en
+wheat,Food & Dining,0.700,google-taxonomy,en
+"meat, seafood & eggs",Food & Dining,0.700,google-taxonomy,en
+eggs,Food & Dining,0.700,google-taxonomy,en
+egg whites,Food & Dining,0.700,google-taxonomy,en
+liquid & frozen eggs,Food & Dining,0.700,google-taxonomy,en
+prepared eggs,Food & Dining,0.700,google-taxonomy,en
+whole eggs,Food & Dining,0.700,google-taxonomy,en
+meat,Food & Dining,0.700,google-taxonomy,en
+canned meats,Food & Dining,0.700,google-taxonomy,en
+fresh & frozen meats,Food & Dining,0.700,google-taxonomy,en
+lunch & deli meats,Food & Dining,0.700,google-taxonomy,en
+seafood,Food & Dining,0.700,google-taxonomy,en
+canned seafood,Food & Dining,0.700,google-taxonomy,en
+fresh & frozen seafood,Food & Dining,0.700,google-taxonomy,en
+nuts & seeds,Food & Dining,0.700,google-taxonomy,en
+pasta & noodles,Food & Dining,0.700,google-taxonomy,en
+prepared foods,Food & Dining,0.700,google-taxonomy,en
+prepared meals & entrées,Food & Dining,0.700,google-taxonomy,en
+seasonings & spices,Food & Dining,0.700,google-taxonomy,en
+herbs & spices,Food & Dining,0.700,google-taxonomy,en
+msg,Food & Dining,0.700,google-taxonomy,en
+pepper,Food & Dining,0.700,google-taxonomy,en
+salt,Food & Dining,0.700,google-taxonomy,en
+snack foods,Food & Dining,0.700,google-taxonomy,en
+breadsticks,Food & Dining,0.700,google-taxonomy,en
+cereal & granola bars,Food & Dining,0.700,google-taxonomy,en
+cereal bars,Food & Dining,0.700,google-taxonomy,en
+granola bars,Food & Dining,0.700,google-taxonomy,en
+cheese puffs,Food & Dining,0.700,google-taxonomy,en
+chips,Food & Dining,0.700,google-taxonomy,en
+crackers,Food & Dining,0.700,google-taxonomy,en
+croutons,Food & Dining,0.700,google-taxonomy,en
+fruit snacks,Food & Dining,0.700,google-taxonomy,en
+jerky,Food & Dining,0.700,google-taxonomy,en
+popcorn,Food & Dining,0.700,google-taxonomy,en
+pork rinds,Food & Dining,0.700,google-taxonomy,en
+pretzels,Food & Dining,0.700,google-taxonomy,en
+pudding & gelatin snacks,Food & Dining,0.700,google-taxonomy,en
+puffed rice cakes,Food & Dining,0.700,google-taxonomy,en
+salad toppings,Food & Dining,0.700,google-taxonomy,en
+sesame sticks,Food & Dining,0.700,google-taxonomy,en
+snack cakes,Food & Dining,0.700,google-taxonomy,en
+sticky rice cakes,Food & Dining,0.700,google-taxonomy,en
+trail & snack mixes,Food & Dining,0.700,google-taxonomy,en
+soups & broths,Food & Dining,0.700,google-taxonomy,en
+cheese alternatives,Food & Dining,0.700,google-taxonomy,en
+meat alternatives,Food & Dining,0.700,google-taxonomy,en
+seitan,Food & Dining,0.700,google-taxonomy,en
+tempeh,Food & Dining,0.700,google-taxonomy,en
+tofu,Food & Dining,0.700,google-taxonomy,en
+health care,Health & Wellness,0.750,google-taxonomy,en
+acupuncture,Health & Wellness,0.750,google-taxonomy,en
+acupuncture models,Health & Wellness,0.750,google-taxonomy,en
+acupuncture needles,Health & Wellness,0.750,google-taxonomy,en
+bed pans,Health & Wellness,0.750,google-taxonomy,en
+biometric monitor accessories,Health & Wellness,0.750,google-taxonomy,en
+activity monitor accessories,Health & Wellness,0.750,google-taxonomy,en
+blood glucose meter accessories,Health & Wellness,0.750,google-taxonomy,en
+blood glucose control solution,Health & Wellness,0.750,google-taxonomy,en
+blood glucose test strips,Health & Wellness,0.750,google-taxonomy,en
+lancing devices,Health & Wellness,0.750,google-taxonomy,en
+blood pressure monitor accessories,Health & Wellness,0.750,google-taxonomy,en
+blood pressure monitor cuffs,Health & Wellness,0.750,google-taxonomy,en
+body weight scale accessories,Health & Wellness,0.750,google-taxonomy,en
+biometric monitors,Health & Wellness,0.750,google-taxonomy,en
+activity monitors,Health & Wellness,0.750,google-taxonomy,en
+blood glucose meters,Health & Wellness,0.750,google-taxonomy,en
+blood pressure monitors,Health & Wellness,0.750,google-taxonomy,en
+body fat analyzers,Health & Wellness,0.750,google-taxonomy,en
+body weight scales,Health & Wellness,0.750,google-taxonomy,en
+breathalyzers,Health & Wellness,0.750,google-taxonomy,en
+cholesterol analyzers,Health & Wellness,0.750,google-taxonomy,en
+fertility tests & monitors,Health & Wellness,0.750,google-taxonomy,en
+ovulation tests,Health & Wellness,0.750,google-taxonomy,en
+medical thermometers,Health & Wellness,0.750,google-taxonomy,en
+prenatal heart rate monitors,Health & Wellness,0.750,google-taxonomy,en
+pulse oximeters,Health & Wellness,0.750,google-taxonomy,en
+condoms,Health & Wellness,0.750,google-taxonomy,en
+conductivity gels & lotions,Health & Wellness,0.750,google-taxonomy,en
+contraceptive cases,Health & Wellness,0.750,google-taxonomy,en
+first aid,Health & Wellness,0.750,google-taxonomy,en
+antiseptics & cleaning supplies,Health & Wellness,0.750,google-taxonomy,en
+cast & bandage protectors,Health & Wellness,0.750,google-taxonomy,en
+eye wash supplies,Health & Wellness,0.750,google-taxonomy,en
+first aid kits,Health & Wellness,0.750,google-taxonomy,en
+hot & cold therapies,Health & Wellness,0.750,google-taxonomy,en
+heat rubs,Health & Wellness,0.750,google-taxonomy,en
+heating pads,Health & Wellness,0.750,google-taxonomy,en
+ice packs,Health & Wellness,0.750,google-taxonomy,en
+medical tape & bandages,Health & Wellness,0.750,google-taxonomy,en
+fitness & nutrition,Health & Wellness,0.750,google-taxonomy,en
+nutrition bars,Health & Wellness,0.750,google-taxonomy,en
+nutrition drinks & shakes,Health & Wellness,0.750,google-taxonomy,en
+nutrition gels & chews,Health & Wellness,0.750,google-taxonomy,en
+nutritional food purées,Health & Wellness,0.750,google-taxonomy,en
+tube feeding supplements,Health & Wellness,0.750,google-taxonomy,en
+vitamins & supplements,Health & Wellness,0.750,google-taxonomy,en
+hearing aids,Health & Wellness,0.750,google-taxonomy,en
+incontinence aids,Health & Wellness,0.750,google-taxonomy,en
+light therapy lamps,Health & Wellness,0.750,google-taxonomy,en
+medical alarm systems,Health & Wellness,0.750,google-taxonomy,en
+medical tests,Health & Wellness,0.750,google-taxonomy,en
+allergy test kits,Health & Wellness,0.750,google-taxonomy,en
+blood typing test kits,Health & Wellness,0.750,google-taxonomy,en
+drug tests,Health & Wellness,0.750,google-taxonomy,en
+hiv tests,Health & Wellness,0.750,google-taxonomy,en
+pregnancy tests,Health & Wellness,0.750,google-taxonomy,en
+urinary tract infection tests,Health & Wellness,0.750,google-taxonomy,en
+medicine & drugs,Health & Wellness,0.750,google-taxonomy,en
+mobility & accessibility,Health & Wellness,0.750,google-taxonomy,en
+accessibility equipment,Health & Wellness,0.750,google-taxonomy,en
+mobility scooters,Health & Wellness,0.750,google-taxonomy,en
+stair lifts,Health & Wellness,0.750,google-taxonomy,en
+transfer boards & sheets,Health & Wellness,0.750,google-taxonomy,en
+wheelchairs,Health & Wellness,0.750,google-taxonomy,en
+accessibility equipment accessories,Health & Wellness,0.750,google-taxonomy,en
+accessibility furniture & fixtures,Health & Wellness,0.750,google-taxonomy,en
+shower benches & seats,Health & Wellness,0.750,google-taxonomy,en
+walking aid accessories,Health & Wellness,0.750,google-taxonomy,en
+walking aids,Health & Wellness,0.750,google-taxonomy,en
+canes & walking sticks,Health & Wellness,0.750,google-taxonomy,en
+crutches,Health & Wellness,0.750,google-taxonomy,en
+walkers,Health & Wellness,0.750,google-taxonomy,en
+electrical muscle stimulators,Health & Wellness,0.750,google-taxonomy,en
+therapeutic swings,Health & Wellness,0.750,google-taxonomy,en
+pillboxes,Health & Wellness,0.750,google-taxonomy,en
+respiratory care,Health & Wellness,0.750,google-taxonomy,en
+nebulizers,Health & Wellness,0.750,google-taxonomy,en
+oxygen tanks,Health & Wellness,0.750,google-taxonomy,en
+pap machines,Health & Wellness,0.750,google-taxonomy,en
+pap masks,Health & Wellness,0.750,google-taxonomy,en
+steam inhalers,Health & Wellness,0.750,google-taxonomy,en
+specimen cups,Health & Wellness,0.750,google-taxonomy,en
+spermicides,Health & Wellness,0.750,google-taxonomy,en
+stump shrinkers,Health & Wellness,0.750,google-taxonomy,en
+supports & braces,Health & Wellness,0.750,google-taxonomy,en
+surgical lubricants,Health & Wellness,0.750,google-taxonomy,en
+personal care,Health & Wellness,0.750,google-taxonomy,en
+back care,Health & Wellness,0.750,google-taxonomy,en
+cosmetics,Health & Wellness,0.750,google-taxonomy,en
+bath & body,Health & Wellness,0.750,google-taxonomy,en
+adult hygienic wipes,Health & Wellness,0.750,google-taxonomy,en
+bar soap,Health & Wellness,0.750,google-taxonomy,en
+bath additives,Health & Wellness,0.750,google-taxonomy,en
+bath brushes,Health & Wellness,0.750,google-taxonomy,en
+bath sponges & loofahs,Health & Wellness,0.750,google-taxonomy,en
+body wash,Health & Wellness,0.750,google-taxonomy,en
+hand sanitizers & wipes,Health & Wellness,0.750,google-taxonomy,en
+liquid hand soap,Health & Wellness,0.750,google-taxonomy,en
+powdered hand soap,Health & Wellness,0.750,google-taxonomy,en
+shower caps,Health & Wellness,0.750,google-taxonomy,en
+cosmetic sets,Health & Wellness,0.750,google-taxonomy,en
+cosmetic tool cleansers,Health & Wellness,0.750,google-taxonomy,en
+cosmetic tools,Health & Wellness,0.750,google-taxonomy,en
+makeup tools,Health & Wellness,0.750,google-taxonomy,en
+eyebrow stencils,Health & Wellness,0.750,google-taxonomy,en
+eyelash curler refills,Health & Wellness,0.750,google-taxonomy,en
+eyelash curlers,Health & Wellness,0.750,google-taxonomy,en
+face mirrors,Health & Wellness,0.750,google-taxonomy,en
+facial blotting paper,Health & Wellness,0.750,google-taxonomy,en
+false eyelash accessories,Health & Wellness,0.750,google-taxonomy,en
+false eyelash adhesive,Health & Wellness,0.750,google-taxonomy,en
+false eyelash applicators,Health & Wellness,0.750,google-taxonomy,en
+false eyelash remover,Health & Wellness,0.750,google-taxonomy,en
+makeup brushes,Health & Wellness,0.750,google-taxonomy,en
+makeup sponges,Health & Wellness,0.750,google-taxonomy,en
+nail tools,Health & Wellness,0.750,google-taxonomy,en
+cuticle pushers,Health & Wellness,0.750,google-taxonomy,en
+cuticle scissors,Health & Wellness,0.750,google-taxonomy,en
+manicure & pedicure spacers,Health & Wellness,0.750,google-taxonomy,en
+manicure tool sets,Health & Wellness,0.750,google-taxonomy,en
+nail buffers,Health & Wellness,0.750,google-taxonomy,en
+nail clippers,Health & Wellness,0.750,google-taxonomy,en
+nail drill accessories,Health & Wellness,0.750,google-taxonomy,en
+nail drills,Health & Wellness,0.750,google-taxonomy,en
+nail dryers,Health & Wellness,0.750,google-taxonomy,en
+skin care tools,Health & Wellness,0.750,google-taxonomy,en
+facial saunas,Health & Wellness,0.750,google-taxonomy,en
+foot files,Health & Wellness,0.750,google-taxonomy,en
+lotion & sunscreen applicators,Health & Wellness,0.750,google-taxonomy,en
+pumice stones,Health & Wellness,0.750,google-taxonomy,en
+skin care extractors,Health & Wellness,0.750,google-taxonomy,en
+skin care rollers,Health & Wellness,0.750,google-taxonomy,en
+skin cleansing brush heads,Health & Wellness,0.750,google-taxonomy,en
+makeup,Health & Wellness,0.750,google-taxonomy,en
+body makeup,Health & Wellness,0.750,google-taxonomy,en
+body & hair glitter,Health & Wellness,0.750,google-taxonomy,en
+body paint & foundation,Health & Wellness,0.750,google-taxonomy,en
+costume & stage makeup,Health & Wellness,0.750,google-taxonomy,en
+eye makeup,Health & Wellness,0.750,google-taxonomy,en
+eye primer,Health & Wellness,0.750,google-taxonomy,en
+eye shadow,Health & Wellness,0.750,google-taxonomy,en
+eyebrow enhancers,Health & Wellness,0.750,google-taxonomy,en
+eyeliner,Health & Wellness,0.750,google-taxonomy,en
+false eyelashes,Health & Wellness,0.750,google-taxonomy,en
+mascara,Health & Wellness,0.750,google-taxonomy,en
+mascara primer,Health & Wellness,0.750,google-taxonomy,en
+face makeup,Health & Wellness,0.750,google-taxonomy,en
+blushes & bronzers,Health & Wellness,0.750,google-taxonomy,en
+face powder,Health & Wellness,0.750,google-taxonomy,en
+face primer,Health & Wellness,0.750,google-taxonomy,en
+foundations & concealers,Health & Wellness,0.750,google-taxonomy,en
+highlighters & luminizers,Health & Wellness,0.750,google-taxonomy,en
+lip makeup,Health & Wellness,0.750,google-taxonomy,en
+lip & cheek stains,Health & Wellness,0.750,google-taxonomy,en
+lip gloss,Health & Wellness,0.750,google-taxonomy,en
+lip liner,Health & Wellness,0.750,google-taxonomy,en
+lip primer,Health & Wellness,0.750,google-taxonomy,en
+makeup finishing sprays,Health & Wellness,0.750,google-taxonomy,en
+temporary tattoos,Health & Wellness,0.750,google-taxonomy,en
+nail care,Health & Wellness,0.750,google-taxonomy,en
+cuticle cream & oil,Health & Wellness,0.750,google-taxonomy,en
+false nails,Health & Wellness,0.750,google-taxonomy,en
+manicure glue,Health & Wellness,0.750,google-taxonomy,en
+nail polish removers,Health & Wellness,0.750,google-taxonomy,en
+nail polish thinners,Health & Wellness,0.750,google-taxonomy,en
+nail polishes,Health & Wellness,0.750,google-taxonomy,en
+perfume & cologne,Health & Wellness,0.750,google-taxonomy,en
+skin care,Health & Wellness,0.750,google-taxonomy,en
+acne treatments & kits,Health & Wellness,0.750,google-taxonomy,en
+anti-aging skin care kits,Health & Wellness,0.750,google-taxonomy,en
+body oil,Health & Wellness,0.750,google-taxonomy,en
+body powder,Health & Wellness,0.750,google-taxonomy,en
+facial cleansers,Health & Wellness,0.750,google-taxonomy,en
+facial cleansing kits,Health & Wellness,0.750,google-taxonomy,en
+facial pore strips,Health & Wellness,0.750,google-taxonomy,en
+lip balms & treatments,Health & Wellness,0.750,google-taxonomy,en
+lip balms,Health & Wellness,0.750,google-taxonomy,en
+medicated lip treatments,Health & Wellness,0.750,google-taxonomy,en
+lotion & moisturizer,Health & Wellness,0.750,google-taxonomy,en
+makeup removers,Health & Wellness,0.750,google-taxonomy,en
+petroleum jelly,Health & Wellness,0.750,google-taxonomy,en
+skin insect repellent,Health & Wellness,0.750,google-taxonomy,en
+tanning products,Health & Wellness,0.750,google-taxonomy,en
+self tanner,Health & Wellness,0.750,google-taxonomy,en
+tanning oil & lotion,Health & Wellness,0.750,google-taxonomy,en
+toners & astringents,Health & Wellness,0.750,google-taxonomy,en
+astringents,Health & Wellness,0.750,google-taxonomy,en
+toners,Health & Wellness,0.750,google-taxonomy,en
+wart removers,Health & Wellness,0.750,google-taxonomy,en
+cotton balls,Health & Wellness,0.750,google-taxonomy,en
+cotton swabs,Health & Wellness,0.750,google-taxonomy,en
+deodorant & anti-perspirant,Health & Wellness,0.750,google-taxonomy,en
+anti-perspirant,Health & Wellness,0.750,google-taxonomy,en
+deodorant,Health & Wellness,0.750,google-taxonomy,en
+ear care,Health & Wellness,0.750,google-taxonomy,en
+ear candles,Health & Wellness,0.750,google-taxonomy,en
+ear drops,Health & Wellness,0.750,google-taxonomy,en
+ear dryers,Health & Wellness,0.750,google-taxonomy,en
+ear picks & spoons,Health & Wellness,0.750,google-taxonomy,en
+ear syringes,Health & Wellness,0.750,google-taxonomy,en
+ear wax removal kits,Health & Wellness,0.750,google-taxonomy,en
+earplug dispensers,Health & Wellness,0.750,google-taxonomy,en
+earplugs,Health & Wellness,0.750,google-taxonomy,en
+enema kits & supplies,Health & Wellness,0.750,google-taxonomy,en
+feminine sanitary supplies,Health & Wellness,0.750,google-taxonomy,en
+feminine deodorant,Health & Wellness,0.750,google-taxonomy,en
+feminine douches & creams,Health & Wellness,0.750,google-taxonomy,en
+feminine pads & protectors,Health & Wellness,0.750,google-taxonomy,en
+menstrual cups,Health & Wellness,0.750,google-taxonomy,en
+tampons,Health & Wellness,0.750,google-taxonomy,en
+foot care,Health & Wellness,0.750,google-taxonomy,en
+bunion care supplies,Health & Wellness,0.750,google-taxonomy,en
+foot odor removers,Health & Wellness,0.750,google-taxonomy,en
+insoles & inserts,Health & Wellness,0.750,google-taxonomy,en
+toe spacers,Health & Wellness,0.750,google-taxonomy,en
+hair care,Health & Wellness,0.750,google-taxonomy,en
+hair care kits,Health & Wellness,0.750,google-taxonomy,en
+hair color,Health & Wellness,0.750,google-taxonomy,en
+hair color removers,Health & Wellness,0.750,google-taxonomy,en
+hair coloring accessories,Health & Wellness,0.750,google-taxonomy,en
+hair loss concealers,Health & Wellness,0.750,google-taxonomy,en
+hair loss treatments,Health & Wellness,0.750,google-taxonomy,en
+hair permanents & straighteners,Health & Wellness,0.750,google-taxonomy,en
+hair shears,Health & Wellness,0.750,google-taxonomy,en
+hair styling products,Health & Wellness,0.750,google-taxonomy,en
+hair styling tool accessories,Health & Wellness,0.750,google-taxonomy,en
+hair dryer accessories,Health & Wellness,0.750,google-taxonomy,en
+hair iron accessories,Health & Wellness,0.750,google-taxonomy,en
+hair styling tools,Health & Wellness,0.750,google-taxonomy,en
+combs & brushes,Health & Wellness,0.750,google-taxonomy,en
+hair curlers,Health & Wellness,0.750,google-taxonomy,en
+hair dryers,Health & Wellness,0.750,google-taxonomy,en
+hair straighteners,Health & Wellness,0.750,google-taxonomy,en
+hair styling tool sets,Health & Wellness,0.750,google-taxonomy,en
+shampoo & conditioner,Health & Wellness,0.750,google-taxonomy,en
+conditioners,Health & Wellness,0.750,google-taxonomy,en
+shampoo & conditioner sets,Health & Wellness,0.750,google-taxonomy,en
+massage & relaxation,Health & Wellness,0.750,google-taxonomy,en
+back scratchers,Health & Wellness,0.750,google-taxonomy,en
+eye pillows,Health & Wellness,0.750,google-taxonomy,en
+massage chairs,Health & Wellness,0.750,google-taxonomy,en
+massage oil,Health & Wellness,0.750,google-taxonomy,en
+massage stone warmers,Health & Wellness,0.750,google-taxonomy,en
+massage stones,Health & Wellness,0.750,google-taxonomy,en
+massage tables,Health & Wellness,0.750,google-taxonomy,en
+massagers,Health & Wellness,0.750,google-taxonomy,en
+electric massagers,Health & Wellness,0.750,google-taxonomy,en
+manual massage tools,Health & Wellness,0.750,google-taxonomy,en
+massage cushions,Health & Wellness,0.750,google-taxonomy,en
+oral care,Health & Wellness,0.750,google-taxonomy,en
+breath spray,Health & Wellness,0.750,google-taxonomy,en
+dental floss,Health & Wellness,0.750,google-taxonomy,en
+dental mouthguards,Health & Wellness,0.750,google-taxonomy,en
+dental water jets,Health & Wellness,0.750,google-taxonomy,en
+denture adhesives,Health & Wellness,0.750,google-taxonomy,en
+denture cleaners,Health & Wellness,0.750,google-taxonomy,en
+denture repair kits,Health & Wellness,0.750,google-taxonomy,en
+dentures,Health & Wellness,0.750,google-taxonomy,en
+gum stimulators,Health & Wellness,0.750,google-taxonomy,en
+mouthwash,Health & Wellness,0.750,google-taxonomy,en
+orthodontic appliance cases,Health & Wellness,0.750,google-taxonomy,en
+power flossers,Health & Wellness,0.750,google-taxonomy,en
+teeth whiteners,Health & Wellness,0.750,google-taxonomy,en
+tongue scrapers,Health & Wellness,0.750,google-taxonomy,en
+toothbrush accessories,Health & Wellness,0.750,google-taxonomy,en
+toothbrush covers,Health & Wellness,0.750,google-taxonomy,en
+toothbrush replacement heads,Health & Wellness,0.750,google-taxonomy,en
+toothbrush sanitizers,Health & Wellness,0.750,google-taxonomy,en
+toothbrushes,Health & Wellness,0.750,google-taxonomy,en
+toothpaste squeezers & dispensers,Health & Wellness,0.750,google-taxonomy,en
+toothpicks,Health & Wellness,0.750,google-taxonomy,en
+personal lubricants,Health & Wellness,0.750,google-taxonomy,en
+shaving & grooming,Health & Wellness,0.750,google-taxonomy,en
+aftershave,Health & Wellness,0.750,google-taxonomy,en
+electric razor accessories,Health & Wellness,0.750,google-taxonomy,en
+electric razors,Health & Wellness,0.750,google-taxonomy,en
+hair clippers & trimmers,Health & Wellness,0.750,google-taxonomy,en
+hair removal,Health & Wellness,0.750,google-taxonomy,en
+depilatories,Health & Wellness,0.750,google-taxonomy,en
+electrolysis devices,Health & Wellness,0.750,google-taxonomy,en
+epilators,Health & Wellness,0.750,google-taxonomy,en
+hair removal wax warmers,Health & Wellness,0.750,google-taxonomy,en
+waxing kits & supplies,Health & Wellness,0.750,google-taxonomy,en
+razors & razor blades,Health & Wellness,0.750,google-taxonomy,en
+shaving bowls & mugs,Health & Wellness,0.750,google-taxonomy,en
+shaving brushes,Health & Wellness,0.750,google-taxonomy,en
+shaving cream,Health & Wellness,0.750,google-taxonomy,en
+shaving kits,Health & Wellness,0.750,google-taxonomy,en
+styptic pencils,Health & Wellness,0.750,google-taxonomy,en
+sleeping aids,Health & Wellness,0.750,google-taxonomy,en
+eye masks,Health & Wellness,0.750,google-taxonomy,en
+travel pillows,Health & Wellness,0.750,google-taxonomy,en
+white noise machines,Health & Wellness,0.750,google-taxonomy,en
+spray tanning tents,Health & Wellness,0.750,google-taxonomy,en
+tanning beds,Health & Wellness,0.750,google-taxonomy,en
+tweezers,Health & Wellness,0.750,google-taxonomy,en
+vision care,Health & Wellness,0.750,google-taxonomy,en
+contact lens care,Health & Wellness,0.750,google-taxonomy,en
+contact lens care kits,Health & Wellness,0.750,google-taxonomy,en
+contact lens cases,Health & Wellness,0.750,google-taxonomy,en
+contact lens solution,Health & Wellness,0.750,google-taxonomy,en
+contact lenses,Health & Wellness,0.750,google-taxonomy,en
+eye drops & lubricants,Health & Wellness,0.750,google-taxonomy,en
+eyeglass lenses,Health & Wellness,0.750,google-taxonomy,en
+eyeglasses,Health & Wellness,0.750,google-taxonomy,en
+eyewear accessories,Health & Wellness,0.750,google-taxonomy,en
+eyewear cases & holders,Health & Wellness,0.750,google-taxonomy,en
+eyewear lens cleaning solutions,Health & Wellness,0.750,google-taxonomy,en
+eyewear replacement parts,Health & Wellness,0.750,google-taxonomy,en
+eyewear straps & chains,Health & Wellness,0.750,google-taxonomy,en
+sunglass lenses,Health & Wellness,0.750,google-taxonomy,en
+household supplies,Groceries,0.700,google-taxonomy,en
+drawer & shelf liners,Groceries,0.700,google-taxonomy,en
+furniture floor protectors,Groceries,0.700,google-taxonomy,en
+garage floor mats,Groceries,0.700,google-taxonomy,en
+garbage bags,Groceries,0.700,google-taxonomy,en
+household cleaning supplies,Groceries,0.700,google-taxonomy,en
+broom & mop handles,Groceries,0.700,google-taxonomy,en
+broom heads,Groceries,0.700,google-taxonomy,en
+brooms,Groceries,0.700,google-taxonomy,en
+buckets,Groceries,0.700,google-taxonomy,en
+carpet sweepers,Groceries,0.700,google-taxonomy,en
+cleaning gloves,Groceries,0.700,google-taxonomy,en
+duster refills,Groceries,0.700,google-taxonomy,en
+dusters,Groceries,0.700,google-taxonomy,en
+dustpans,Groceries,0.700,google-taxonomy,en
+fabric & upholstery protectors,Groceries,0.700,google-taxonomy,en
+household cleaning products,Groceries,0.700,google-taxonomy,en
+all-purpose cleaners,Groceries,0.700,google-taxonomy,en
+carpet cleaners,Groceries,0.700,google-taxonomy,en
+descalers & decalcifiers,Groceries,0.700,google-taxonomy,en
+dish detergent & soap,Groceries,0.700,google-taxonomy,en
+dishwasher cleaners,Groceries,0.700,google-taxonomy,en
+fabric & upholstery cleaners,Groceries,0.700,google-taxonomy,en
+floor cleaners,Groceries,0.700,google-taxonomy,en
+furniture cleaners & polish,Groceries,0.700,google-taxonomy,en
+glass & surface cleaners,Groceries,0.700,google-taxonomy,en
+glass cleaners,Groceries,0.700,google-taxonomy,en
+muti-surface cleaners,Groceries,0.700,google-taxonomy,en
+household disinfectants,Groceries,0.700,google-taxonomy,en
+oven & grill cleaners,Groceries,0.700,google-taxonomy,en
+rinse aids,Groceries,0.700,google-taxonomy,en
+toilet bowl cleaners,Groceries,0.700,google-taxonomy,en
+tub & tile cleaners,Groceries,0.700,google-taxonomy,en
+washing machine cleaners,Groceries,0.700,google-taxonomy,en
+mop heads & refills,Groceries,0.700,google-taxonomy,en
+mops,Groceries,0.700,google-taxonomy,en
+scrub brushes,Groceries,0.700,google-taxonomy,en
+sponges & scouring pads,Groceries,0.700,google-taxonomy,en
+squeegees,Groceries,0.700,google-taxonomy,en
+household paper products,Groceries,0.700,google-taxonomy,en
+facial tissues,Groceries,0.700,google-taxonomy,en
+paper napkins,Groceries,0.700,google-taxonomy,en
+paper towels,Groceries,0.700,google-taxonomy,en
+household thermometers,Groceries,0.700,google-taxonomy,en
+laundry supplies,Groceries,0.700,google-taxonomy,en
+bleach,Groceries,0.700,google-taxonomy,en
+clothespins,Groceries,0.700,google-taxonomy,en
+dry cleaning kits,Groceries,0.700,google-taxonomy,en
+drying racks & hangers,Groceries,0.700,google-taxonomy,en
+fabric refreshers,Groceries,0.700,google-taxonomy,en
+fabric shavers,Groceries,0.700,google-taxonomy,en
+fabric stain removers,Groceries,0.700,google-taxonomy,en
+fabric starch,Groceries,0.700,google-taxonomy,en
+garment shields,Groceries,0.700,google-taxonomy,en
+iron rests,Groceries,0.700,google-taxonomy,en
+ironing board replacement parts,Groceries,0.700,google-taxonomy,en
+ironing boards,Groceries,0.700,google-taxonomy,en
+laundry balls,Groceries,0.700,google-taxonomy,en
+laundry baskets,Groceries,0.700,google-taxonomy,en
+laundry detergent,Groceries,0.700,google-taxonomy,en
+lint rollers,Groceries,0.700,google-taxonomy,en
+moisture absorbers,Groceries,0.700,google-taxonomy,en
+pest control,Groceries,0.700,google-taxonomy,en
+fly swatters,Groceries,0.700,google-taxonomy,en
+pest control traps,Groceries,0.700,google-taxonomy,en
+pesticides,Groceries,0.700,google-taxonomy,en
+repellents,Groceries,0.700,google-taxonomy,en
+animal & pet repellents,Groceries,0.700,google-taxonomy,en
+household insect repellents,Groceries,0.700,google-taxonomy,en
+rug pads,Groceries,0.700,google-taxonomy,en
+shoe care & tools,Groceries,0.700,google-taxonomy,en
+boot pulls,Groceries,0.700,google-taxonomy,en
+shoe bags,Groceries,0.700,google-taxonomy,en
+shoe brushes,Groceries,0.700,google-taxonomy,en
+shoe care kits,Groceries,0.700,google-taxonomy,en
+shoe dryers,Groceries,0.700,google-taxonomy,en
+shoe polishers,Groceries,0.700,google-taxonomy,en
+shoe polishes & waxes,Groceries,0.700,google-taxonomy,en
+shoe scrapers,Groceries,0.700,google-taxonomy,en
+shoe treatments & dyes,Groceries,0.700,google-taxonomy,en
+shoe trees & shapers,Groceries,0.700,google-taxonomy,en
+stair treads,Groceries,0.700,google-taxonomy,en
+storage & organization,Groceries,0.700,google-taxonomy,en
+clothing & closet storage,Shopping,0.700,google-taxonomy,en
+charging valets,Shopping,0.700,google-taxonomy,en
+clothes valets,Shopping,0.700,google-taxonomy,en
+hangers,Shopping,0.700,google-taxonomy,en
+hat boxes,Shopping,0.700,google-taxonomy,en
+shoe racks & organizers,Shopping,0.700,google-taxonomy,en
+flatware chests,Groceries,0.700,google-taxonomy,en
+household drawer organizer inserts,Groceries,0.700,google-taxonomy,en
+household storage bags,Groceries,0.700,google-taxonomy,en
+household storage caddies,Groceries,0.700,google-taxonomy,en
+household storage containers,Groceries,0.700,google-taxonomy,en
+household storage drawers,Groceries,0.700,google-taxonomy,en
+photo storage,Groceries,0.700,google-taxonomy,en
+photo albums,Groceries,0.700,google-taxonomy,en
+photo storage boxes,Groceries,0.700,google-taxonomy,en
+storage hooks & racks,Groceries,0.700,google-taxonomy,en
+umbrella stands & racks,Groceries,0.700,google-taxonomy,en
+utility hooks,Groceries,0.700,google-taxonomy,en
+trash compactor accessories,Groceries,0.700,google-taxonomy,en
+waste containment,Groceries,0.700,google-taxonomy,en
+dumpsters,Groceries,0.700,google-taxonomy,en
+hazardous waste containers,Groceries,0.700,google-taxonomy,en
+recycling containers,Groceries,0.700,google-taxonomy,en
+trash cans & wastebaskets,Groceries,0.700,google-taxonomy,en
+waste containment accessories,Groceries,0.700,google-taxonomy,en
+waste container carts,Groceries,0.700,google-taxonomy,en
+waste container enclosures,Groceries,0.700,google-taxonomy,en
+waste container lids,Groceries,0.700,google-taxonomy,en
+waste container wheels,Groceries,0.700,google-taxonomy,en
+books,Education,0.700,google-taxonomy,en
+audiobooks,Entertainment,0.700,google-taxonomy,en
+e-books,Education,0.700,google-taxonomy,en
+print books,Education,0.700,google-taxonomy,en
+music & sound recordings,Entertainment,0.700,google-taxonomy,en
+digital music downloads,Entertainment,0.700,google-taxonomy,en
+music cds,Entertainment,0.700,google-taxonomy,en
+music cassette tapes,Entertainment,0.700,google-taxonomy,en
+records & lps,Entertainment,0.700,google-taxonomy,en
+office supplies,Education,0.700,google-taxonomy,en
+book accessories,Education,0.700,google-taxonomy,en
+book covers,Education,0.700,google-taxonomy,en
+book lights,Education,0.700,google-taxonomy,en
+book stands & rests,Education,0.700,google-taxonomy,en
+bookmarks,Education,0.700,google-taxonomy,en
+desk pads & blotters,Education,0.700,google-taxonomy,en
+filing & organization,Education,0.700,google-taxonomy,en
+address books,Education,0.700,google-taxonomy,en
+binding supplies,Education,0.700,google-taxonomy,en
+binder accessories,Education,0.700,google-taxonomy,en
+binder rings,Education,0.700,google-taxonomy,en
+index dividers,Education,0.700,google-taxonomy,en
+sheet protectors,Education,0.700,google-taxonomy,en
+binders,Education,0.700,google-taxonomy,en
+binding combs & spines,Education,0.700,google-taxonomy,en
+binding machines,Education,0.700,google-taxonomy,en
+business card books,Education,0.700,google-taxonomy,en
+business card stands,Education,0.700,google-taxonomy,en
+cd/dvd cases & organizers,Education,0.700,google-taxonomy,en
+"calendars, organizers & planners",Education,0.700,google-taxonomy,en
+card files,Education,0.700,google-taxonomy,en
+card sleeves,Education,0.700,google-taxonomy,en
+cash boxes,Education,0.700,google-taxonomy,en
+desk organizers,Education,0.700,google-taxonomy,en
+file boxes,Education,0.700,google-taxonomy,en
+file folders,Education,0.700,google-taxonomy,en
+folders & report covers,Education,0.700,google-taxonomy,en
+pocket folders,Education,0.700,google-taxonomy,en
+report covers,Education,0.700,google-taxonomy,en
+greeting card organizers,Education,0.700,google-taxonomy,en
+mail sorters,Education,0.700,google-taxonomy,en
+pen & pencil cases,Education,0.700,google-taxonomy,en
+portfolios & padfolios,Education,0.700,google-taxonomy,en
+padfolios,Education,0.700,google-taxonomy,en
+portfolios,Education,0.700,google-taxonomy,en
+recipe card boxes,Education,0.700,google-taxonomy,en
+general office supplies,Education,0.700,google-taxonomy,en
+brass fasteners,Education,0.700,google-taxonomy,en
+correction fluids,Education,0.700,google-taxonomy,en
+correction pens,Education,0.700,google-taxonomy,en
+correction tapes,Education,0.700,google-taxonomy,en
+erasers,Education,0.700,google-taxonomy,en
+labels & tags,Education,0.700,google-taxonomy,en
+address labels,Education,0.700,google-taxonomy,en
+folder tabs,Education,0.700,google-taxonomy,en
+label clips,Education,0.700,google-taxonomy,en
+shipping labels,Education,0.700,google-taxonomy,en
+shipping tags,Education,0.700,google-taxonomy,en
+mounting putty,Education,0.700,google-taxonomy,en
+office tape,Education,0.700,google-taxonomy,en
+paper clips & clamps,Education,0.700,google-taxonomy,en
+binder clips,Education,0.700,google-taxonomy,en
+paper clips,Education,0.700,google-taxonomy,en
+paper products,Education,0.700,google-taxonomy,en
+binder paper,Education,0.700,google-taxonomy,en
+blank id cards,Education,0.700,google-taxonomy,en
+business cards,Education,0.700,google-taxonomy,en
+business forms & receipts,Education,0.700,google-taxonomy,en
+checks,Education,0.700,google-taxonomy,en
+cover paper,Education,0.700,google-taxonomy,en
+envelopes,Education,0.700,google-taxonomy,en
+index cards,Education,0.700,google-taxonomy,en
+notebooks & notepads,Education,0.700,google-taxonomy,en
+post cards,Education,0.700,google-taxonomy,en
+printer & copier paper,Education,0.700,google-taxonomy,en
+stationery,Education,0.700,google-taxonomy,en
+sticky notes,Education,0.700,google-taxonomy,en
+rubber bands,Education,0.700,google-taxonomy,en
+staples,Education,0.700,google-taxonomy,en
+tacks & pushpins,Education,0.700,google-taxonomy,en
+impulse sealers,Education,0.700,google-taxonomy,en
+lap desks,Education,0.700,google-taxonomy,en
+name plates,Education,0.700,google-taxonomy,en
+office & chair mats,Education,0.700,google-taxonomy,en
+anti-fatigue mats,Education,0.700,google-taxonomy,en
+chair mats,Education,0.700,google-taxonomy,en
+office mats,Education,0.700,google-taxonomy,en
+office carts,Education,0.700,google-taxonomy,en
+av carts,Education,0.700,google-taxonomy,en
+book carts,Education,0.700,google-taxonomy,en
+file carts,Education,0.700,google-taxonomy,en
+mail carts,Education,0.700,google-taxonomy,en
+utility carts,Education,0.700,google-taxonomy,en
+office equipment,Education,0.700,google-taxonomy,en
+calculator accessories,Education,0.700,google-taxonomy,en
+calculators,Education,0.700,google-taxonomy,en
+basic calculators,Education,0.700,google-taxonomy,en
+construction calculators,Education,0.700,google-taxonomy,en
+financial calculators,Education,0.700,google-taxonomy,en
+graphing calculators,Education,0.700,google-taxonomy,en
+electronic dictionaries & translators,Education,0.700,google-taxonomy,en
+label makers,Education,0.700,google-taxonomy,en
+laminators,Education,0.700,google-taxonomy,en
+office shredders,Education,0.700,google-taxonomy,en
+postage meters,Education,0.700,google-taxonomy,en
+time & attendance clocks,Education,0.700,google-taxonomy,en
+transcribers & dictation systems,Education,0.700,google-taxonomy,en
+typewriters,Education,0.700,google-taxonomy,en
+office instruments,Education,0.700,google-taxonomy,en
+call bells,Education,0.700,google-taxonomy,en
+clipboards,Education,0.700,google-taxonomy,en
+letter openers,Education,0.700,google-taxonomy,en
+magnifiers,Education,0.700,google-taxonomy,en
+office rubber stamps,Education,0.700,google-taxonomy,en
+pencil sharpeners,Education,0.700,google-taxonomy,en
+staple removers,Education,0.700,google-taxonomy,en
+staplers,Education,0.700,google-taxonomy,en
+tape dispensers,Education,0.700,google-taxonomy,en
+highlighter refills,Education,0.700,google-taxonomy,en
+marker refills,Education,0.700,google-taxonomy,en
+pen ink & refills,Education,0.700,google-taxonomy,en
+pencil lead & refills,Education,0.700,google-taxonomy,en
+writing & drawing instruments,Education,0.700,google-taxonomy,en
+art charcoals,Education,0.700,google-taxonomy,en
+chalk,Education,0.700,google-taxonomy,en
+crayons,Education,0.700,google-taxonomy,en
+markers & highlighters,Education,0.700,google-taxonomy,en
+highlighters,Education,0.700,google-taxonomy,en
+markers,Education,0.700,google-taxonomy,en
+multifunction writing instruments,Education,0.700,google-taxonomy,en
+pastels,Education,0.700,google-taxonomy,en
+pens & pencils,Education,0.700,google-taxonomy,en
+pen & pencil sets,Education,0.700,google-taxonomy,en
+pencils,Education,0.700,google-taxonomy,en
+art pencils,Education,0.700,google-taxonomy,en
+writing pencils,Education,0.700,google-taxonomy,en
+mechanical pencils,Education,0.700,google-taxonomy,en
+wooden pencils,Education,0.700,google-taxonomy,en
+pens,Education,0.700,google-taxonomy,en
+paper handling,Education,0.700,google-taxonomy,en
+fingertip grips,Education,0.700,google-taxonomy,en
+hole punches,Education,0.700,google-taxonomy,en
+paper folding machines,Education,0.700,google-taxonomy,en
+paper joggers,Education,0.700,google-taxonomy,en
+paperweights,Education,0.700,google-taxonomy,en
+pencil boards,Education,0.700,google-taxonomy,en
+presentation supplies,Education,0.700,google-taxonomy,en
+chalkboards,Education,0.700,google-taxonomy,en
+display boards,Education,0.700,google-taxonomy,en
+bulletin board accessories,Education,0.700,google-taxonomy,en
+bulletin board trim,Education,0.700,google-taxonomy,en
+bulletin board trim sets,Education,0.700,google-taxonomy,en
+bulletin boards,Education,0.700,google-taxonomy,en
+foam boards,Education,0.700,google-taxonomy,en
+mounting boards,Education,0.700,google-taxonomy,en
+poster boards,Education,0.700,google-taxonomy,en
+document cameras,Education,0.700,google-taxonomy,en
+dry-erase boards,Education,0.700,google-taxonomy,en
+easel pads,Education,0.700,google-taxonomy,en
+easels,Education,0.700,google-taxonomy,en
+laser pointers,Education,0.700,google-taxonomy,en
+lecterns,Education,0.700,google-taxonomy,en
+transparencies,Education,0.700,google-taxonomy,en
+wireless presenters,Education,0.700,google-taxonomy,en
+shipping supplies,Education,0.700,google-taxonomy,en
+moving & shipping boxes,Education,0.700,google-taxonomy,en
+packing materials,Education,0.700,google-taxonomy,en
+packing tape,Education,0.700,google-taxonomy,en
+sporting goods,Entertainment,0.700,google-taxonomy,en
+athletics,Entertainment,0.700,google-taxonomy,en
+catchers equipment sets,Entertainment,0.700,google-taxonomy,en
+catchers helmets & masks,Entertainment,0.700,google-taxonomy,en
+baseball bats,Entertainment,0.700,google-taxonomy,en
+baseballs,Entertainment,0.700,google-taxonomy,en
+pitching machines,Entertainment,0.700,google-taxonomy,en
+basketball,Entertainment,0.700,google-taxonomy,en
+basketball backboards,Entertainment,0.700,google-taxonomy,en
+basketball hoop padding,Entertainment,0.700,google-taxonomy,en
+basketball hoop posts,Entertainment,0.700,google-taxonomy,en
+basketball nets,Entertainment,0.700,google-taxonomy,en
+basketball rims,Entertainment,0.700,google-taxonomy,en
+basketball hoops,Entertainment,0.700,google-taxonomy,en
+basketball training aids,Entertainment,0.700,google-taxonomy,en
+basketballs,Entertainment,0.700,google-taxonomy,en
+boxing & martial arts,Entertainment,0.700,google-taxonomy,en
+boxing gloves & mitts,Entertainment,0.700,google-taxonomy,en
+mma shin guards,Entertainment,0.700,google-taxonomy,en
+grappling dummies,Entertainment,0.700,google-taxonomy,en
+punching & training bags,Entertainment,0.700,google-taxonomy,en
+strike shields,Entertainment,0.700,google-taxonomy,en
+boxing ring parts,Entertainment,0.700,google-taxonomy,en
+boxing rings,Entertainment,0.700,google-taxonomy,en
+martial arts belts,Entertainment,0.700,google-taxonomy,en
+martial arts weapons,Entertainment,0.700,google-taxonomy,en
+broomball equipment,Entertainment,0.700,google-taxonomy,en
+cheerleading,Entertainment,0.700,google-taxonomy,en
+cheerleading pom poms,Entertainment,0.700,google-taxonomy,en
+coaching & officiating,Entertainment,0.700,google-taxonomy,en
+captains armbands,Entertainment,0.700,google-taxonomy,en
+flip coins & discs,Entertainment,0.700,google-taxonomy,en
+linesman flags,Entertainment,0.700,google-taxonomy,en
+penalty cards & flags,Entertainment,0.700,google-taxonomy,en
+pitch counters,Entertainment,0.700,google-taxonomy,en
+referee stands & chairs,Entertainment,0.700,google-taxonomy,en
+referee wallets,Entertainment,0.700,google-taxonomy,en
+scoreboards,Entertainment,0.700,google-taxonomy,en
+sport & safety whistles,Entertainment,0.700,google-taxonomy,en
+umpire indicators,Entertainment,0.700,google-taxonomy,en
+dancing,Entertainment,0.700,google-taxonomy,en
+ballet barres,Entertainment,0.700,google-taxonomy,en
+fencing,Entertainment,0.700,google-taxonomy,en
+fencing protective gear,Entertainment,0.700,google-taxonomy,en
+fencing gloves & cuffs,Entertainment,0.700,google-taxonomy,en
+fencing jackets & lamés,Entertainment,0.700,google-taxonomy,en
+fencing masks,Entertainment,0.700,google-taxonomy,en
+fencing weapons,Entertainment,0.700,google-taxonomy,en
+figure skating & hockey,Entertainment,0.700,google-taxonomy,en
+hockey balls & pucks,Entertainment,0.700,google-taxonomy,en
+hockey goals,Entertainment,0.700,google-taxonomy,en
+hockey protective gear,Entertainment,0.700,google-taxonomy,en
+hockey elbow pads,Entertainment,0.700,google-taxonomy,en
+hockey gloves,Entertainment,0.700,google-taxonomy,en
+hockey goalie equipment sets,Entertainment,0.700,google-taxonomy,en
+hockey helmets,Entertainment,0.700,google-taxonomy,en
+hockey pants,Entertainment,0.700,google-taxonomy,en
+hockey suspenders & belts,Entertainment,0.700,google-taxonomy,en
+hockey sledges,Entertainment,0.700,google-taxonomy,en
+hockey stick care,Entertainment,0.700,google-taxonomy,en
+hockey stick parts,Entertainment,0.700,google-taxonomy,en
+hockey stick blades,Entertainment,0.700,google-taxonomy,en
+hockey stick shafts,Entertainment,0.700,google-taxonomy,en
+hockey sticks,Entertainment,0.700,google-taxonomy,en
+figure skate boots,Entertainment,0.700,google-taxonomy,en
+ice skate blades,Entertainment,0.700,google-taxonomy,en
+ice skate sharpeners,Entertainment,0.700,google-taxonomy,en
+skate blade guards,Entertainment,0.700,google-taxonomy,en
+skate lace tighteners,Entertainment,0.700,google-taxonomy,en
+ice skates,Entertainment,0.700,google-taxonomy,en
+general purpose athletic equipment,Entertainment,0.700,google-taxonomy,en
+altitude training masks,Entertainment,0.700,google-taxonomy,en
+athletic cups,Entertainment,0.700,google-taxonomy,en
+ball pump accessories,Entertainment,0.700,google-taxonomy,en
+ball pump needles,Entertainment,0.700,google-taxonomy,en
+ball pumps,Entertainment,0.700,google-taxonomy,en
+grip spray & chalk,Entertainment,0.700,google-taxonomy,en
+gym mats,Entertainment,0.700,google-taxonomy,en
+practice nets & screens,Entertainment,0.700,google-taxonomy,en
+sports & agility cones,Entertainment,0.700,google-taxonomy,en
+sports megaphones,Entertainment,0.700,google-taxonomy,en
+sports mouthguards,Entertainment,0.700,google-taxonomy,en
+stadium seats & cushions,Entertainment,0.700,google-taxonomy,en
+gymnastics,Entertainment,0.700,google-taxonomy,en
+gymnastics protective gear,Entertainment,0.700,google-taxonomy,en
+gymnastics grips,Entertainment,0.700,google-taxonomy,en
+gymnastics rings,Entertainment,0.700,google-taxonomy,en
+gymnastics springboards,Entertainment,0.700,google-taxonomy,en
+pommel horses,Entertainment,0.700,google-taxonomy,en
+vaulting horses,Entertainment,0.700,google-taxonomy,en
+squash racquets,Entertainment,0.700,google-taxonomy,en
+rounders,Entertainment,0.700,google-taxonomy,en
+rounders bats,Entertainment,0.700,google-taxonomy,en
+rounders gloves,Entertainment,0.700,google-taxonomy,en
+rugby,Entertainment,0.700,google-taxonomy,en
+rugby balls,Entertainment,0.700,google-taxonomy,en
+rugby gloves,Entertainment,0.700,google-taxonomy,en
+rugby posts,Entertainment,0.700,google-taxonomy,en
+rugby protective gear,Entertainment,0.700,google-taxonomy,en
+rugby headgear,Entertainment,0.700,google-taxonomy,en
+rugby training aids,Entertainment,0.700,google-taxonomy,en
+soccer,Entertainment,0.700,google-taxonomy,en
+soccer balls,Entertainment,0.700,google-taxonomy,en
+soccer corner flags,Entertainment,0.700,google-taxonomy,en
+soccer gloves,Entertainment,0.700,google-taxonomy,en
+soccer goal accessories,Entertainment,0.700,google-taxonomy,en
+soccer goals,Entertainment,0.700,google-taxonomy,en
+soccer protective gear,Entertainment,0.700,google-taxonomy,en
+soccer shin guards,Entertainment,0.700,google-taxonomy,en
+team handball,Entertainment,0.700,google-taxonomy,en
+handballs,Entertainment,0.700,google-taxonomy,en
+tennis,Entertainment,0.700,google-taxonomy,en
+tennis ball machines,Entertainment,0.700,google-taxonomy,en
+tennis ball savers,Entertainment,0.700,google-taxonomy,en
+tennis balls,Entertainment,0.700,google-taxonomy,en
+tennis nets,Entertainment,0.700,google-taxonomy,en
+tennis racquet accessories,Entertainment,0.700,google-taxonomy,en
+racquet vibration dampeners,Entertainment,0.700,google-taxonomy,en
+tennis racquet bags,Entertainment,0.700,google-taxonomy,en
+tennis racquet grommets,Entertainment,0.700,google-taxonomy,en
+tennis racquet string,Entertainment,0.700,google-taxonomy,en
+tennis racquets,Entertainment,0.700,google-taxonomy,en
+track & field,Entertainment,0.700,google-taxonomy,en
+discus,Entertainment,0.700,google-taxonomy,en
+high jump crossbars,Entertainment,0.700,google-taxonomy,en
+high jump pits,Entertainment,0.700,google-taxonomy,en
+javelins,Entertainment,0.700,google-taxonomy,en
+pole vault pits,Entertainment,0.700,google-taxonomy,en
+relay batons,Entertainment,0.700,google-taxonomy,en
+shot puts,Entertainment,0.700,google-taxonomy,en
+starter pistols,Entertainment,0.700,google-taxonomy,en
+throwing hammers,Entertainment,0.700,google-taxonomy,en
+track hurdles,Entertainment,0.700,google-taxonomy,en
+track starting blocks,Entertainment,0.700,google-taxonomy,en
+vaulting poles,Entertainment,0.700,google-taxonomy,en
+volleyball,Entertainment,0.700,google-taxonomy,en
+volleyball nets,Entertainment,0.700,google-taxonomy,en
+volleyball protective gear,Entertainment,0.700,google-taxonomy,en
+volleyball knee pads,Entertainment,0.700,google-taxonomy,en
+volleyball training aids,Entertainment,0.700,google-taxonomy,en
+volleyballs,Entertainment,0.700,google-taxonomy,en
+wallyball equipment,Entertainment,0.700,google-taxonomy,en
+wrestling,Entertainment,0.700,google-taxonomy,en
+wrestling protective gear,Entertainment,0.700,google-taxonomy,en
+wrestling headgear,Entertainment,0.700,google-taxonomy,en
+wrestling knee pads,Entertainment,0.700,google-taxonomy,en
+exercise & fitness,Entertainment,0.700,google-taxonomy,en
+ab wheels & rollers,Entertainment,0.700,google-taxonomy,en
+aerobic steps,Entertainment,0.700,google-taxonomy,en
+balance trainers,Entertainment,0.700,google-taxonomy,en
+cardio,Entertainment,0.700,google-taxonomy,en
+cardio machine accessories,Entertainment,0.700,google-taxonomy,en
+elliptical trainer accessories,Entertainment,0.700,google-taxonomy,en
+exercise bike accessories,Entertainment,0.700,google-taxonomy,en
+rowing machine accessories,Entertainment,0.700,google-taxonomy,en
+treadmill accessories,Entertainment,0.700,google-taxonomy,en
+cardio machines,Entertainment,0.700,google-taxonomy,en
+elliptical trainers,Entertainment,0.700,google-taxonomy,en
+exercise bikes,Entertainment,0.700,google-taxonomy,en
+rowing machines,Entertainment,0.700,google-taxonomy,en
+stair climbers & steppers,Entertainment,0.700,google-taxonomy,en
+stair climbers,Entertainment,0.700,google-taxonomy,en
+stair steppers,Entertainment,0.700,google-taxonomy,en
+treadmills,Entertainment,0.700,google-taxonomy,en
+jump ropes,Entertainment,0.700,google-taxonomy,en
+exercise balls,Entertainment,0.700,google-taxonomy,en
+exercise bands,Entertainment,0.700,google-taxonomy,en
+exercise benches,Entertainment,0.700,google-taxonomy,en
+exercise equipment mats,Entertainment,0.700,google-taxonomy,en
+exercise wedges,Entertainment,0.700,google-taxonomy,en
+foam roller accessories,Entertainment,0.700,google-taxonomy,en
+foam roller storage bags,Entertainment,0.700,google-taxonomy,en
+foam rollers,Entertainment,0.700,google-taxonomy,en
+hand exercisers,Entertainment,0.700,google-taxonomy,en
+inversion tables & systems,Entertainment,0.700,google-taxonomy,en
+medicine balls,Entertainment,0.700,google-taxonomy,en
+power towers,Entertainment,0.700,google-taxonomy,en
+reaction balls,Entertainment,0.700,google-taxonomy,en
+speed & resistance parachutes,Entertainment,0.700,google-taxonomy,en
+stopwatches,Entertainment,0.700,google-taxonomy,en
+suspension trainers,Entertainment,0.700,google-taxonomy,en
+vibration exercise machines,Entertainment,0.700,google-taxonomy,en
+weight lifting,Entertainment,0.700,google-taxonomy,en
+free weight accessories,Entertainment,0.700,google-taxonomy,en
+free weight storage racks,Entertainment,0.700,google-taxonomy,en
+weight bar collars,Entertainment,0.700,google-taxonomy,en
+weight bars,Entertainment,0.700,google-taxonomy,en
+free weights,Entertainment,0.700,google-taxonomy,en
+weight lifting belts,Entertainment,0.700,google-taxonomy,en
+weighted clothing,Shopping,0.700,google-taxonomy,en
+yoga & pilates,Entertainment,0.700,google-taxonomy,en
+pilates machines,Entertainment,0.700,google-taxonomy,en
+yoga & pilates blocks,Entertainment,0.700,google-taxonomy,en
+yoga & pilates mats,Entertainment,0.700,google-taxonomy,en
+yoga & pilates towels,Entertainment,0.700,google-taxonomy,en
+indoor games,Entertainment,0.700,google-taxonomy,en
+air hockey,Entertainment,0.700,google-taxonomy,en
+air hockey equipment,Entertainment,0.700,google-taxonomy,en
+air hockey table parts,Entertainment,0.700,google-taxonomy,en
+air hockey tables,Entertainment,0.700,google-taxonomy,en
+billiards,Entertainment,0.700,google-taxonomy,en
+billiard ball racks,Entertainment,0.700,google-taxonomy,en
+billiard balls,Entertainment,0.700,google-taxonomy,en
+billiard cue accessories,Entertainment,0.700,google-taxonomy,en
+billiard cue cases,Entertainment,0.700,google-taxonomy,en
+billiard cue chalk,Entertainment,0.700,google-taxonomy,en
+billiard cue racks,Entertainment,0.700,google-taxonomy,en
+billiard cues & bridges,Entertainment,0.700,google-taxonomy,en
+billiard gloves,Entertainment,0.700,google-taxonomy,en
+billiard table lights,Entertainment,0.700,google-taxonomy,en
+billiard pockets,Entertainment,0.700,google-taxonomy,en
+billiard table brushes,Entertainment,0.700,google-taxonomy,en
+billiard table cloth,Entertainment,0.700,google-taxonomy,en
+billiard table covers,Entertainment,0.700,google-taxonomy,en
+billiard tables,Entertainment,0.700,google-taxonomy,en
+bowling ball bags,Entertainment,0.700,google-taxonomy,en
+bowling balls,Entertainment,0.700,google-taxonomy,en
+bowling gloves,Entertainment,0.700,google-taxonomy,en
+bowling pins,Entertainment,0.700,google-taxonomy,en
+bowling wrist supports,Entertainment,0.700,google-taxonomy,en
+foosball,Entertainment,0.700,google-taxonomy,en
+foosball balls,Entertainment,0.700,google-taxonomy,en
+foosball tables,Entertainment,0.700,google-taxonomy,en
+multi-game tables,Entertainment,0.700,google-taxonomy,en
+ping pong,Entertainment,0.700,google-taxonomy,en
+ping pong balls,Entertainment,0.700,google-taxonomy,en
+ping pong paddle accessories,Entertainment,0.700,google-taxonomy,en
+ping pong robot accessories,Entertainment,0.700,google-taxonomy,en
+ping pong robots,Entertainment,0.700,google-taxonomy,en
+ping pong tables,Entertainment,0.700,google-taxonomy,en
+table shuffleboard,Entertainment,0.700,google-taxonomy,en
+shuffleboard tables,Entertainment,0.700,google-taxonomy,en
+table shuffleboard powder,Entertainment,0.700,google-taxonomy,en
+table shuffleboard pucks,Entertainment,0.700,google-taxonomy,en
+throwing darts,Entertainment,0.700,google-taxonomy,en
+dart backboards,Entertainment,0.700,google-taxonomy,en
+dart parts,Entertainment,0.700,google-taxonomy,en
+dart flights,Entertainment,0.700,google-taxonomy,en
+dart shafts,Entertainment,0.700,google-taxonomy,en
+dart tips,Entertainment,0.700,google-taxonomy,en
+dartboards,Entertainment,0.700,google-taxonomy,en
+darts,Entertainment,0.700,google-taxonomy,en
+outdoor recreation,Entertainment,0.700,google-taxonomy,en
+boating & water sports,Entertainment,0.700,google-taxonomy,en
+boating & rafting,Entertainment,0.700,google-taxonomy,en
+boating gloves,Entertainment,0.700,google-taxonomy,en
+canoe accessories,Entertainment,0.700,google-taxonomy,en
+canoes,Entertainment,0.700,google-taxonomy,en
+kayak accessories,Entertainment,0.700,google-taxonomy,en
+kayaks,Entertainment,0.700,google-taxonomy,en
+paddle leashes,Entertainment,0.700,google-taxonomy,en
+paddles & oars,Entertainment,0.700,google-taxonomy,en
+pedal boats,Entertainment,0.700,google-taxonomy,en
+row boats,Entertainment,0.700,google-taxonomy,en
+whitewater rafts,Entertainment,0.700,google-taxonomy,en
+drysuits,Shopping,0.700,google-taxonomy,en
+life jacket accessories,Shopping,0.700,google-taxonomy,en
+life jackets,Shopping,0.700,google-taxonomy,en
+water sport helmets,Shopping,0.700,google-taxonomy,en
+wetsuit pieces,Shopping,0.700,google-taxonomy,en
+wetsuit bottoms,Shopping,0.700,google-taxonomy,en
+wetsuit tops,Shopping,0.700,google-taxonomy,en
+wetsuits,Shopping,0.700,google-taxonomy,en
+diving & snorkeling,Entertainment,0.700,google-taxonomy,en
+buoyancy compensators,Entertainment,0.700,google-taxonomy,en
+dive computers,Entertainment,0.700,google-taxonomy,en
+diving & snorkeling fins,Entertainment,0.700,google-taxonomy,en
+diving & snorkeling masks,Entertainment,0.700,google-taxonomy,en
+diving belts,Entertainment,0.700,google-taxonomy,en
+diving knives & shears,Entertainment,0.700,google-taxonomy,en
+diving regulators,Entertainment,0.700,google-taxonomy,en
+snorkels,Entertainment,0.700,google-taxonomy,en
+kitesurfing,Entertainment,0.700,google-taxonomy,en
+kiteboard cases,Entertainment,0.700,google-taxonomy,en
+kiteboard parts,Entertainment,0.700,google-taxonomy,en
+kiteboards,Entertainment,0.700,google-taxonomy,en
+kitesurfing & windsurfing harnesses,Entertainment,0.700,google-taxonomy,en
+kitesurfing kites,Entertainment,0.700,google-taxonomy,en
+surfing,Entertainment,0.700,google-taxonomy,en
+bodyboards,Entertainment,0.700,google-taxonomy,en
+paddleboards,Entertainment,0.700,google-taxonomy,en
+skimboards,Entertainment,0.700,google-taxonomy,en
+surf leashes,Entertainment,0.700,google-taxonomy,en
+surfboard cases & bags,Entertainment,0.700,google-taxonomy,en
+surfboard fins,Entertainment,0.700,google-taxonomy,en
+surfboard wax,Entertainment,0.700,google-taxonomy,en
+surfboards,Entertainment,0.700,google-taxonomy,en
+surfing gloves,Entertainment,0.700,google-taxonomy,en
+surfing tail pads,Entertainment,0.700,google-taxonomy,en
+swimming,Entertainment,0.700,google-taxonomy,en
+child swimming aids,Entertainment,0.700,google-taxonomy,en
+hand paddles,Entertainment,0.700,google-taxonomy,en
+kickboards,Entertainment,0.700,google-taxonomy,en
+pull buoys,Entertainment,0.700,google-taxonomy,en
+swim belts,Entertainment,0.700,google-taxonomy,en
+swim caps,Entertainment,0.700,google-taxonomy,en
+swim gloves,Entertainment,0.700,google-taxonomy,en
+swim goggles & masks,Entertainment,0.700,google-taxonomy,en
+swim weights,Entertainment,0.700,google-taxonomy,en
+swimming fins,Entertainment,0.700,google-taxonomy,en
+monofins,Entertainment,0.700,google-taxonomy,en
+training fins,Entertainment,0.700,google-taxonomy,en
+swimming machines,Entertainment,0.700,google-taxonomy,en
+swimming nose clips,Entertainment,0.700,google-taxonomy,en
+towed water sports,Entertainment,0.700,google-taxonomy,en
+kneeboarding,Entertainment,0.700,google-taxonomy,en
+kneeboards,Entertainment,0.700,google-taxonomy,en
+towable rafts & tubes,Entertainment,0.700,google-taxonomy,en
+towed water sport gloves,Entertainment,0.700,google-taxonomy,en
+wakeboarding,Entertainment,0.700,google-taxonomy,en
+kiteboard & wakeboard bindings,Entertainment,0.700,google-taxonomy,en
+wakeboard parts,Entertainment,0.700,google-taxonomy,en
+wakeboards,Entertainment,0.700,google-taxonomy,en
+water skiing,Entertainment,0.700,google-taxonomy,en
+sit-down hydrofoils,Entertainment,0.700,google-taxonomy,en
+water ski bindings,Entertainment,0.700,google-taxonomy,en
+water skis,Entertainment,0.700,google-taxonomy,en
+water sport tow cables,Entertainment,0.700,google-taxonomy,en
+watercraft storage racks,Entertainment,0.700,google-taxonomy,en
+boat storage racks,Entertainment,0.700,google-taxonomy,en
+windsurfing,Entertainment,0.700,google-taxonomy,en
+windsurfing board parts,Entertainment,0.700,google-taxonomy,en
+windsurfing board fins,Entertainment,0.700,google-taxonomy,en
+windsurfing board masts,Entertainment,0.700,google-taxonomy,en
+windsurfing boards,Entertainment,0.700,google-taxonomy,en
+windsurfing sails,Entertainment,0.700,google-taxonomy,en
+camping & hiking,Entertainment,0.700,google-taxonomy,en
+camp furniture,Entertainment,0.700,google-taxonomy,en
+air mattresses,Entertainment,0.700,google-taxonomy,en
+cots,Entertainment,0.700,google-taxonomy,en
+camping cookware & dinnerware,Entertainment,0.700,google-taxonomy,en
+camping lights & lanterns,Entertainment,0.700,google-taxonomy,en
+camping tools,Entertainment,0.700,google-taxonomy,en
+hunting & survival knives,Entertainment,0.700,google-taxonomy,en
+multifunction tools & knives,Entertainment,0.700,google-taxonomy,en
+chemical hand warmers,Entertainment,0.700,google-taxonomy,en
+compression sacks,Entertainment,0.700,google-taxonomy,en
+hiking pole accessories,Entertainment,0.700,google-taxonomy,en
+hiking poles,Entertainment,0.700,google-taxonomy,en
+navigational compasses,Entertainment,0.700,google-taxonomy,en
+portable toilets & showers,Entertainment,0.700,google-taxonomy,en
+sleeping bag liners,Entertainment,0.700,google-taxonomy,en
+sleeping bags,Entertainment,0.700,google-taxonomy,en
+sleeping pads,Entertainment,0.700,google-taxonomy,en
+tent accessories,Entertainment,0.700,google-taxonomy,en
+inner tents,Entertainment,0.700,google-taxonomy,en
+tent footprints,Entertainment,0.700,google-taxonomy,en
+tent poles & stakes,Entertainment,0.700,google-taxonomy,en
+tent vestibules,Entertainment,0.700,google-taxonomy,en
+tents,Entertainment,0.700,google-taxonomy,en
+windbreaks,Entertainment,0.700,google-taxonomy,en
+climbing,Entertainment,0.700,google-taxonomy,en
+belay devices,Entertainment,0.700,google-taxonomy,en
+carabiners,Entertainment,0.700,google-taxonomy,en
+climbing gloves,Shopping,0.700,google-taxonomy,en
+climbing helmets,Shopping,0.700,google-taxonomy,en
+crampons,Shopping,0.700,google-taxonomy,en
+climbing ascenders & descenders,Entertainment,0.700,google-taxonomy,en
+climbing chalk bags,Entertainment,0.700,google-taxonomy,en
+climbing crash pads,Entertainment,0.700,google-taxonomy,en
+climbing harnesses,Entertainment,0.700,google-taxonomy,en
+climbing protection devices,Entertainment,0.700,google-taxonomy,en
+climbing rope,Entertainment,0.700,google-taxonomy,en
+climbing rope bags,Entertainment,0.700,google-taxonomy,en
+climbing webbing,Entertainment,0.700,google-taxonomy,en
+ice climbing tools,Entertainment,0.700,google-taxonomy,en
+ice screws,Entertainment,0.700,google-taxonomy,en
+indoor climbing holds,Entertainment,0.700,google-taxonomy,en
+quickdraws,Entertainment,0.700,google-taxonomy,en
+cycling,Entertainment,0.700,google-taxonomy,en
+bicycle accessories,Entertainment,0.700,google-taxonomy,en
+bicycle bags & panniers,Entertainment,0.700,google-taxonomy,en
+bicycle baskets,Entertainment,0.700,google-taxonomy,en
+bicycle bells & horns,Entertainment,0.700,google-taxonomy,en
+bicycle cages,Entertainment,0.700,google-taxonomy,en
+bicycle child seat accessories,Entertainment,0.700,google-taxonomy,en
+bicycle child seats,Entertainment,0.700,google-taxonomy,en
+bicycle computer accessories,Entertainment,0.700,google-taxonomy,en
+bicycle computers,Entertainment,0.700,google-taxonomy,en
+bicycle covers,Entertainment,0.700,google-taxonomy,en
+bicycle fenders,Entertainment,0.700,google-taxonomy,en
+bicycle locks,Entertainment,0.700,google-taxonomy,en
+bicycle mirrors,Entertainment,0.700,google-taxonomy,en
+bicycle pumps,Entertainment,0.700,google-taxonomy,en
+bicycle shock pumps,Entertainment,0.700,google-taxonomy,en
+bicycle spoke beads,Entertainment,0.700,google-taxonomy,en
+bicycle stands & storage,Entertainment,0.700,google-taxonomy,en
+bicycle tools,Entertainment,0.700,google-taxonomy,en
+bicycle trailers,Entertainment,0.700,google-taxonomy,en
+bicycle trainers,Entertainment,0.700,google-taxonomy,en
+bicycle training wheels,Entertainment,0.700,google-taxonomy,en
+electric bicycle conversion kits,Entertainment,0.700,google-taxonomy,en
+bicycle parts,Entertainment,0.700,google-taxonomy,en
+bicycle brake parts,Entertainment,0.700,google-taxonomy,en
+bicycle brake calipers,Entertainment,0.700,google-taxonomy,en
+bicycle brake levers,Entertainment,0.700,google-taxonomy,en
+bicycle brake rotors,Entertainment,0.700,google-taxonomy,en
+bicycle brake sets,Entertainment,0.700,google-taxonomy,en
+bicycle cable housings,Entertainment,0.700,google-taxonomy,en
+bicycle cables,Entertainment,0.700,google-taxonomy,en
+bicycle drivetrain parts,Entertainment,0.700,google-taxonomy,en
+bicycle bottom brackets,Entertainment,0.700,google-taxonomy,en
+bicycle cassettes & freewheels,Entertainment,0.700,google-taxonomy,en
+bicycle chainrings,Entertainment,0.700,google-taxonomy,en
+bicycle chains,Entertainment,0.700,google-taxonomy,en
+bicycle cranks,Entertainment,0.700,google-taxonomy,en
+bicycle derailleurs,Entertainment,0.700,google-taxonomy,en
+bicycle pedals,Entertainment,0.700,google-taxonomy,en
+bicycle shifters,Entertainment,0.700,google-taxonomy,en
+bicycle forks,Entertainment,0.700,google-taxonomy,en
+bicycle frames,Entertainment,0.700,google-taxonomy,en
+bicycle groupsets,Entertainment,0.700,google-taxonomy,en
+bicycle handlebar extensions,Entertainment,0.700,google-taxonomy,en
+bicycle handlebars,Entertainment,0.700,google-taxonomy,en
+bicycle headset parts,Entertainment,0.700,google-taxonomy,en
+bicycle headset bearings,Entertainment,0.700,google-taxonomy,en
+bicycle headset spacers,Entertainment,0.700,google-taxonomy,en
+bicycle headsets,Entertainment,0.700,google-taxonomy,en
+bicycle kickstands,Entertainment,0.700,google-taxonomy,en
+bicycle saddles,Entertainment,0.700,google-taxonomy,en
+bicycle seatpost clamps,Entertainment,0.700,google-taxonomy,en
+bicycle seatposts,Entertainment,0.700,google-taxonomy,en
+bicycle small parts,Entertainment,0.700,google-taxonomy,en
+bicycle stems,Entertainment,0.700,google-taxonomy,en
+bicycle tire valve adapters,Entertainment,0.700,google-taxonomy,en
+bicycle tire valve caps,Entertainment,0.700,google-taxonomy,en
+bicycle tire valves,Entertainment,0.700,google-taxonomy,en
+bicycle tires,Entertainment,0.700,google-taxonomy,en
+bicycle tubes,Entertainment,0.700,google-taxonomy,en
+bicycle wheel parts,Entertainment,0.700,google-taxonomy,en
+bicycle foot pegs,Entertainment,0.700,google-taxonomy,en
+bicycle hub parts,Entertainment,0.700,google-taxonomy,en
+bicycle hubs,Entertainment,0.700,google-taxonomy,en
+bicycle rim strips,Entertainment,0.700,google-taxonomy,en
+bicycle spokes,Entertainment,0.700,google-taxonomy,en
+bicycle wheel nipples,Entertainment,0.700,google-taxonomy,en
+bicycle wheel rims,Entertainment,0.700,google-taxonomy,en
+bicycle wheels,Entertainment,0.700,google-taxonomy,en
+bicycles,Entertainment,0.700,google-taxonomy,en
+cycling apparel & accessories,Shopping,0.700,google-taxonomy,en
+bicycle cleat accessories,Shopping,0.700,google-taxonomy,en
+bicycle cleat bolts,Shopping,0.700,google-taxonomy,en
+bicycle cleat covers,Shopping,0.700,google-taxonomy,en
+bicycle cleats,Shopping,0.700,google-taxonomy,en
+bicycle gloves,Shopping,0.700,google-taxonomy,en
+bicycle helmets,Shopping,0.700,google-taxonomy,en
+bicycle protective pads,Shopping,0.700,google-taxonomy,en
+bicycle shoe covers,Shopping,0.700,google-taxonomy,en
+tricycle accessories,Entertainment,0.700,google-taxonomy,en
+tricycles,Entertainment,0.700,google-taxonomy,en
+unicycle accessories,Entertainment,0.700,google-taxonomy,en
+unicycles,Entertainment,0.700,google-taxonomy,en
+horse care,Entertainment,0.700,google-taxonomy,en
+horse blankets & sheets,Entertainment,0.700,google-taxonomy,en
+horse feed,Entertainment,0.700,google-taxonomy,en
+horse fly masks,Entertainment,0.700,google-taxonomy,en
+horse grooming,Entertainment,0.700,google-taxonomy,en
+horse clippers & trimmers,Entertainment,0.700,google-taxonomy,en
+horse treats,Entertainment,0.700,google-taxonomy,en
+horse vitamins & supplements,Entertainment,0.700,google-taxonomy,en
+horse wormers,Entertainment,0.700,google-taxonomy,en
+horse tack,Entertainment,0.700,google-taxonomy,en
+bridle bits,Entertainment,0.700,google-taxonomy,en
+bridles,Entertainment,0.700,google-taxonomy,en
+cinches,Entertainment,0.700,google-taxonomy,en
+horse halters,Entertainment,0.700,google-taxonomy,en
+horse harnesses,Entertainment,0.700,google-taxonomy,en
+horse leads,Entertainment,0.700,google-taxonomy,en
+reins,Entertainment,0.700,google-taxonomy,en
+saddles,Entertainment,0.700,google-taxonomy,en
+stirrups,Entertainment,0.700,google-taxonomy,en
+horse tack accessories,Entertainment,0.700,google-taxonomy,en
+horse tack boxes,Entertainment,0.700,google-taxonomy,en
+saddle accessories,Entertainment,0.700,google-taxonomy,en
+saddle bags & panniers,Entertainment,0.700,google-taxonomy,en
+saddle covers & cases,Entertainment,0.700,google-taxonomy,en
+saddle pads & blankets,Entertainment,0.700,google-taxonomy,en
+saddle racks,Entertainment,0.700,google-taxonomy,en
+riding apparel & accessories,Shopping,0.700,google-taxonomy,en
+riding crops & whips,Shopping,0.700,google-taxonomy,en
+riding pants,Shopping,0.700,google-taxonomy,en
+fishing,Entertainment,0.700,google-taxonomy,en
+bite alarms,Entertainment,0.700,google-taxonomy,en
+fishing & hunting waders,Entertainment,0.700,google-taxonomy,en
+fishing gaffs,Entertainment,0.700,google-taxonomy,en
+fishing hook removal tools,Entertainment,0.700,google-taxonomy,en
+fishing lines & leaders,Entertainment,0.700,google-taxonomy,en
+fishing nets,Entertainment,0.700,google-taxonomy,en
+fishing reel accessories,Entertainment,0.700,google-taxonomy,en
+fishing reel lubricants,Entertainment,0.700,google-taxonomy,en
+fishing reel replacement spools,Entertainment,0.700,google-taxonomy,en
+fishing reels,Entertainment,0.700,google-taxonomy,en
+fishing rod accessories,Entertainment,0.700,google-taxonomy,en
+fishing rods,Entertainment,0.700,google-taxonomy,en
+fishing spears,Entertainment,0.700,google-taxonomy,en
+fishing tackle,Entertainment,0.700,google-taxonomy,en
+fishing baits & lures,Entertainment,0.700,google-taxonomy,en
+fishing floats,Entertainment,0.700,google-taxonomy,en
+fishing hooks,Entertainment,0.700,google-taxonomy,en
+fishing sinkers,Entertainment,0.700,google-taxonomy,en
+fishing snaps & swivels,Entertainment,0.700,google-taxonomy,en
+fishing traps,Entertainment,0.700,google-taxonomy,en
+fly tying materials,Entertainment,0.700,google-taxonomy,en
+fishing beads,Entertainment,0.700,google-taxonomy,en
+fishing yarn,Entertainment,0.700,google-taxonomy,en
+live bait,Entertainment,0.700,google-taxonomy,en
+tackle bags & boxes,Entertainment,0.700,google-taxonomy,en
+golf,Entertainment,0.700,google-taxonomy,en
+divot tools,Entertainment,0.700,google-taxonomy,en
+golf accessory sets,Entertainment,0.700,google-taxonomy,en
+golf bag accessories,Entertainment,0.700,google-taxonomy,en
+golf bag carts,Entertainment,0.700,google-taxonomy,en
+golf bags,Entertainment,0.700,google-taxonomy,en
+golf ball markers,Entertainment,0.700,google-taxonomy,en
+golf balls,Entertainment,0.700,google-taxonomy,en
+golf club grips,Entertainment,0.700,google-taxonomy,en
+golf club headcovers,Entertainment,0.700,google-taxonomy,en
+golf club shafts,Entertainment,0.700,google-taxonomy,en
+golf clubs,Entertainment,0.700,google-taxonomy,en
+golf flags,Entertainment,0.700,google-taxonomy,en
+golf gloves,Entertainment,0.700,google-taxonomy,en
+golf tees,Entertainment,0.700,google-taxonomy,en
+golf towels,Entertainment,0.700,google-taxonomy,en
+golf training aids,Entertainment,0.700,google-taxonomy,en
+hang gliding & skydiving,Entertainment,0.700,google-taxonomy,en
+air suits,Entertainment,0.700,google-taxonomy,en
+hang gliders,Entertainment,0.700,google-taxonomy,en
+parachutes,Entertainment,0.700,google-taxonomy,en
+hunting & shooting,Entertainment,0.700,google-taxonomy,en
+archery,Entertainment,0.700,google-taxonomy,en
+archery armguards,Entertainment,0.700,google-taxonomy,en
+archery gloves & releases,Entertainment,0.700,google-taxonomy,en
+archery targets,Entertainment,0.700,google-taxonomy,en
+arrow parts & accessories,Entertainment,0.700,google-taxonomy,en
+arrow fletchings,Entertainment,0.700,google-taxonomy,en
+arrow nocks,Entertainment,0.700,google-taxonomy,en
+broadheads & field points,Entertainment,0.700,google-taxonomy,en
+arrows & bolts,Entertainment,0.700,google-taxonomy,en
+bow & crossbow accessories,Entertainment,0.700,google-taxonomy,en
+bows & crossbows,Entertainment,0.700,google-taxonomy,en
+compound bows,Entertainment,0.700,google-taxonomy,en
+crossbows,Entertainment,0.700,google-taxonomy,en
+recurve & longbows,Entertainment,0.700,google-taxonomy,en
+quivers,Entertainment,0.700,google-taxonomy,en
+clay pigeon shooting,Entertainment,0.700,google-taxonomy,en
+clay pigeon throwers,Entertainment,0.700,google-taxonomy,en
+clay pigeons,Entertainment,0.700,google-taxonomy,en
+hunting,Entertainment,0.700,google-taxonomy,en
+hunting & shooting gloves,Entertainment,0.700,google-taxonomy,en
+hunting & shooting jackets,Entertainment,0.700,google-taxonomy,en
+animal traps,Entertainment,0.700,google-taxonomy,en
+hearing enhancers,Entertainment,0.700,google-taxonomy,en
+hunting blinds & screens,Entertainment,0.700,google-taxonomy,en
+hunting dog equipment,Entertainment,0.700,google-taxonomy,en
+tree stands,Entertainment,0.700,google-taxonomy,en
+wild game feeders,Entertainment,0.700,google-taxonomy,en
+wildlife attractants,Entertainment,0.700,google-taxonomy,en
+hunting & wildlife calls,Entertainment,0.700,google-taxonomy,en
+hunting & wildlife decoys,Entertainment,0.700,google-taxonomy,en
+paintball & airsoft,Entertainment,0.700,google-taxonomy,en
+airsoft,Entertainment,0.700,google-taxonomy,en
+airsoft gun batteries,Entertainment,0.700,google-taxonomy,en
+airsoft guns,Entertainment,0.700,google-taxonomy,en
+airsoft pellets,Entertainment,0.700,google-taxonomy,en
+paintball,Entertainment,0.700,google-taxonomy,en
+paintball & airsoft gloves,Entertainment,0.700,google-taxonomy,en
+paintball & airsoft pads,Entertainment,0.700,google-taxonomy,en
+paintball & airsoft vests,Entertainment,0.700,google-taxonomy,en
+paintball grenade launchers,Entertainment,0.700,google-taxonomy,en
+paintball grenades,Entertainment,0.700,google-taxonomy,en
+paintball air tanks,Entertainment,0.700,google-taxonomy,en
+paintball gun barrels,Entertainment,0.700,google-taxonomy,en
+paintball gun drop forwards,Entertainment,0.700,google-taxonomy,en
+paintball hoppers,Entertainment,0.700,google-taxonomy,en
+paintball guns,Entertainment,0.700,google-taxonomy,en
+paintball harnesses & packs,Entertainment,0.700,google-taxonomy,en
+paintballs,Entertainment,0.700,google-taxonomy,en
+shooting & range accessories,Entertainment,0.700,google-taxonomy,en
+shooting rests,Entertainment,0.700,google-taxonomy,en
+shooting sticks & bipods,Entertainment,0.700,google-taxonomy,en
+shooting targets,Entertainment,0.700,google-taxonomy,en
+hydration system accessories,Entertainment,0.700,google-taxonomy,en
+hydration systems,Entertainment,0.700,google-taxonomy,en
+inline & roller skating,Entertainment,0.700,google-taxonomy,en
+roller skating pads,Entertainment,0.700,google-taxonomy,en
+inline skate parts,Entertainment,0.700,google-taxonomy,en
+inline skates,Entertainment,0.700,google-taxonomy,en
+roller skate parts,Entertainment,0.700,google-taxonomy,en
+roller skates,Entertainment,0.700,google-taxonomy,en
+roller skis,Entertainment,0.700,google-taxonomy,en
+kite buggying,Entertainment,0.700,google-taxonomy,en
+kite buggies,Entertainment,0.700,google-taxonomy,en
+kite buggy accessories,Entertainment,0.700,google-taxonomy,en
+outdoor games,Entertainment,0.700,google-taxonomy,en
+badminton,Entertainment,0.700,google-taxonomy,en
+badminton nets,Entertainment,0.700,google-taxonomy,en
+badminton racquets & sets,Entertainment,0.700,google-taxonomy,en
+shuttlecocks,Entertainment,0.700,google-taxonomy,en
+deck shuffleboard,Entertainment,0.700,google-taxonomy,en
+deck shuffleboard cues,Entertainment,0.700,google-taxonomy,en
+deck shuffleboard pucks,Entertainment,0.700,google-taxonomy,en
+disc golf,Entertainment,0.700,google-taxonomy,en
+disc golf bags,Entertainment,0.700,google-taxonomy,en
+disc golf baskets,Entertainment,0.700,google-taxonomy,en
+lawn games,Entertainment,0.700,google-taxonomy,en
+paddle ball sets,Entertainment,0.700,google-taxonomy,en
+pickleball,Entertainment,0.700,google-taxonomy,en
+pickleball paddles,Entertainment,0.700,google-taxonomy,en
+pickleballs,Entertainment,0.700,google-taxonomy,en
+platform & paddle tennis,Entertainment,0.700,google-taxonomy,en
+platform tennis balls,Entertainment,0.700,google-taxonomy,en
+tetherball,Entertainment,0.700,google-taxonomy,en
+tetherball poles,Entertainment,0.700,google-taxonomy,en
+tetherball sets,Entertainment,0.700,google-taxonomy,en
+tetherballs,Entertainment,0.700,google-taxonomy,en
+riding scooters,Entertainment,0.700,google-taxonomy,en
+skateboarding,Entertainment,0.700,google-taxonomy,en
+skate rails,Entertainment,0.700,google-taxonomy,en
+skate ramps,Entertainment,0.700,google-taxonomy,en
+skateboard parts,Entertainment,0.700,google-taxonomy,en
+skateboard decks,Entertainment,0.700,google-taxonomy,en
+skateboard small parts,Entertainment,0.700,google-taxonomy,en
+skateboard trucks,Entertainment,0.700,google-taxonomy,en
+skateboard wheels,Entertainment,0.700,google-taxonomy,en
+skateboarding protective gear,Entertainment,0.700,google-taxonomy,en
+skate helmets,Entertainment,0.700,google-taxonomy,en
+skateboarding gloves,Entertainment,0.700,google-taxonomy,en
+skateboarding pads,Entertainment,0.700,google-taxonomy,en
+skateboards,Entertainment,0.700,google-taxonomy,en
+winter sports & activities,Entertainment,0.700,google-taxonomy,en
+avalanche safety,Entertainment,0.700,google-taxonomy,en
+avalanche probes,Entertainment,0.700,google-taxonomy,en
+avalanche safety airbags,Entertainment,0.700,google-taxonomy,en
+skiing & snowboarding,Entertainment,0.700,google-taxonomy,en
+ski & snowboard bags,Entertainment,0.700,google-taxonomy,en
+ski & snowboard goggles,Entertainment,0.700,google-taxonomy,en
+ski & snowboard helmets,Entertainment,0.700,google-taxonomy,en
+ski & snowboard leashes,Entertainment,0.700,google-taxonomy,en
+ski & snowboard wax,Entertainment,0.700,google-taxonomy,en
+ski binding parts,Entertainment,0.700,google-taxonomy,en
+ski bindings,Entertainment,0.700,google-taxonomy,en
+ski boots,Entertainment,0.700,google-taxonomy,en
+ski poles,Entertainment,0.700,google-taxonomy,en
+skis,Entertainment,0.700,google-taxonomy,en
+cross-country skis,Entertainment,0.700,google-taxonomy,en
+downhill skis,Entertainment,0.700,google-taxonomy,en
+snowboard binding parts,Entertainment,0.700,google-taxonomy,en
+snowboard bindings,Entertainment,0.700,google-taxonomy,en
+snowboard boots,Entertainment,0.700,google-taxonomy,en
+snowboards,Entertainment,0.700,google-taxonomy,en
+sleds,Entertainment,0.700,google-taxonomy,en
+snowshoeing,Entertainment,0.700,google-taxonomy,en
+snowshoe bindings,Entertainment,0.700,google-taxonomy,en
+snowshoes,Shopping,0.700,google-taxonomy,en
+vehicle parts & accessories,Transport,0.700,google-taxonomy,en
+aircraft parts & accessories,Transport,0.700,google-taxonomy,en
+motor vehicle electronics,Transport,0.700,google-taxonomy,en
+motor vehicle amplifiers,Transport,0.700,google-taxonomy,en
+motor vehicle cassette adapters,Transport,0.700,google-taxonomy,en
+motor vehicle cassette players,Transport,0.700,google-taxonomy,en
+motor vehicle parking cameras,Transport,0.700,google-taxonomy,en
+motor vehicle speakerphones,Transport,0.700,google-taxonomy,en
+motor vehicle speakers,Transport,0.700,google-taxonomy,en
+motor vehicle subwoofers,Transport,0.700,google-taxonomy,en
+motor vehicle parts,Transport,0.700,google-taxonomy,en
+motor vehicle braking,Transport,0.700,google-taxonomy,en
+motor vehicle climate control,Transport,0.700,google-taxonomy,en
+motor vehicle controls,Transport,0.700,google-taxonomy,en
+motor vehicle engine parts,Transport,0.700,google-taxonomy,en
+motor vehicle engines,Transport,0.700,google-taxonomy,en
+motor vehicle exhaust,Transport,0.700,google-taxonomy,en
+motor vehicle fuel systems,Transport,0.700,google-taxonomy,en
+motor vehicle interior fittings,Transport,0.700,google-taxonomy,en
+motor vehicle lighting,Transport,0.700,google-taxonomy,en
+motor vehicle mirrors,Transport,0.700,google-taxonomy,en
+motor vehicle seating,Transport,0.700,google-taxonomy,en
+motor vehicle suspension parts,Transport,0.700,google-taxonomy,en
+motor vehicle towing,Transport,0.700,google-taxonomy,en
+motor vehicle wheel systems,Transport,0.700,google-taxonomy,en
+automotive rims & wheels,Transport,0.700,google-taxonomy,en
+motorcycle rims & wheels,Transport,0.700,google-taxonomy,en
+motor vehicle tire accessories,Transport,0.700,google-taxonomy,en
+motor vehicle tires,Transport,0.700,google-taxonomy,en
+automotive tires,Transport,0.700,google-taxonomy,en
+motorcycle tires,Transport,0.700,google-taxonomy,en
+motor vehicle wheel parts,Transport,0.700,google-taxonomy,en
+portable fuel cans,Transport,0.700,google-taxonomy,en
+vehicle cleaning,Transport,0.700,google-taxonomy,en
+car wash brushes,Transport,0.700,google-taxonomy,en
+car wash solutions,Transport,0.700,google-taxonomy,en
+vehicle glass cleaners,Transport,0.700,google-taxonomy,en
+vehicle covers,Transport,0.700,google-taxonomy,en
+golf cart enclosures,Transport,0.700,google-taxonomy,en
+motor vehicle windshield covers,Transport,0.700,google-taxonomy,en
+tonneau covers,Transport,0.700,google-taxonomy,en
+vehicle hardtops,Transport,0.700,google-taxonomy,en
+vehicle soft tops,Transport,0.700,google-taxonomy,en
+vehicle storage covers,Transport,0.700,google-taxonomy,en
+automotive storage covers,Transport,0.700,google-taxonomy,en
+golf cart storage covers,Transport,0.700,google-taxonomy,en
+motorcycle storage covers,Transport,0.700,google-taxonomy,en
+recreational vehicle storage covers,Transport,0.700,google-taxonomy,en
+watercraft storage covers,Transport,0.700,google-taxonomy,en
+vehicle decor,Transport,0.700,google-taxonomy,en
+bumper stickers,Transport,0.700,google-taxonomy,en
+vehicle air fresheners,Transport,0.700,google-taxonomy,en
+vehicle antenna balls,Transport,0.700,google-taxonomy,en
+vehicle dashboard accessories,Transport,0.700,google-taxonomy,en
+vehicle decals,Transport,0.700,google-taxonomy,en
+vehicle decor accessory sets,Transport,0.700,google-taxonomy,en
+vehicle display flags,Transport,0.700,google-taxonomy,en
+vehicle hitch covers,Transport,0.700,google-taxonomy,en
+vehicle license plate covers,Transport,0.700,google-taxonomy,en
+vehicle license plate frames,Transport,0.700,google-taxonomy,en
+vehicle license plates,Transport,0.700,google-taxonomy,en
+vehicle magnets,Transport,0.700,google-taxonomy,en
+vehicle shift boots,Transport,0.700,google-taxonomy,en
+vehicle shift knobs,Transport,0.700,google-taxonomy,en
+vehicle steering wheel covers,Transport,0.700,google-taxonomy,en
+vehicle wraps,Transport,0.700,google-taxonomy,en
+vehicle fluids,Transport,0.700,google-taxonomy,en
+vehicle antifreeze,Transport,0.700,google-taxonomy,en
+vehicle brake fluid,Transport,0.700,google-taxonomy,en
+vehicle cooling system additives,Transport,0.700,google-taxonomy,en
+vehicle engine degreasers,Transport,0.700,google-taxonomy,en
+vehicle fuel system cleaners,Transport,0.700,google-taxonomy,en
+vehicle greases,Transport,0.700,google-taxonomy,en
+vehicle hydraulic clutch fluid,Transport,0.700,google-taxonomy,en
+vehicle motor oil,Transport,0.700,google-taxonomy,en
+vehicle performance additives,Transport,0.700,google-taxonomy,en
+vehicle power steering fluid,Transport,0.700,google-taxonomy,en
+vehicle transmission fluid,Transport,0.700,google-taxonomy,en
+vehicle windshield fluid,Transport,0.700,google-taxonomy,en
+vehicle paint,Transport,0.700,google-taxonomy,en
+motor vehicle body paint,Transport,0.700,google-taxonomy,en
+vehicle battery chargers,Transport,0.700,google-taxonomy,en
+vehicle battery testers,Transport,0.700,google-taxonomy,en
+vehicle body filler,Transport,0.700,google-taxonomy,en
+vehicle diagnostic scanners,Transport,0.700,google-taxonomy,en
+vehicle jump starters,Transport,0.700,google-taxonomy,en
+vehicle jumper cables,Transport,0.700,google-taxonomy,en
+windshield repair kits,Transport,0.700,google-taxonomy,en
+vehicle safety & security,Transport,0.700,google-taxonomy,en
+motorcycle protective gear,Transport,0.700,google-taxonomy,en
+motorcycle gloves,Transport,0.700,google-taxonomy,en
+motorcycle goggles,Transport,0.700,google-taxonomy,en
+motorcycle hand guards,Transport,0.700,google-taxonomy,en
+motorcycle helmets,Transport,0.700,google-taxonomy,en
+motorcycle kidney belts,Transport,0.700,google-taxonomy,en
+motorcycle neck braces,Transport,0.700,google-taxonomy,en
+vehicle alarms & locks,Transport,0.700,google-taxonomy,en
+automotive alarm accessories,Transport,0.700,google-taxonomy,en
+automotive alarm systems,Transport,0.700,google-taxonomy,en
+motorcycle alarms & locks,Transport,0.700,google-taxonomy,en
+vehicle door lock actuators,Transport,0.700,google-taxonomy,en
+vehicle door lock knobs,Transport,0.700,google-taxonomy,en
+vehicle hitch locks,Transport,0.700,google-taxonomy,en
+vehicle immobilizers,Transport,0.700,google-taxonomy,en
+vehicle remote keyless systems,Transport,0.700,google-taxonomy,en
+vehicle steering wheel locks,Transport,0.700,google-taxonomy,en
+vehicle wheel clamps,Transport,0.700,google-taxonomy,en
+vehicle safety equipment,Transport,0.700,google-taxonomy,en
+car window nets,Transport,0.700,google-taxonomy,en
+emergency road flares,Transport,0.700,google-taxonomy,en
+motor vehicle airbag parts,Transport,0.700,google-taxonomy,en
+vehicle seat belt buckles,Transport,0.700,google-taxonomy,en
+vehicle seat belt covers,Transport,0.700,google-taxonomy,en
+vehicle seat belt straps,Transport,0.700,google-taxonomy,en
+vehicle seat belts,Transport,0.700,google-taxonomy,en
+vehicle warning whips,Transport,0.700,google-taxonomy,en
+vehicle wheel chocks,Transport,0.700,google-taxonomy,en
+vehicle storage & cargo,Transport,0.700,google-taxonomy,en
+motor vehicle cargo nets,Transport,0.700,google-taxonomy,en
+vehicle bicycle rack accessories,Transport,0.700,google-taxonomy,en
+motor vehicle carrying racks,Transport,0.700,google-taxonomy,en
+vehicle base rack systems,Transport,0.700,google-taxonomy,en
+vehicle bicycle racks,Transport,0.700,google-taxonomy,en
+vehicle boat racks,Transport,0.700,google-taxonomy,en
+vehicle cargo racks,Transport,0.700,google-taxonomy,en
+vehicle fishing rod racks,Transport,0.700,google-taxonomy,en
+vehicle gun racks,Transport,0.700,google-taxonomy,en
+motor vehicle loading ramps,Transport,0.700,google-taxonomy,en
+motor vehicle trailers,Transport,0.700,google-taxonomy,en
+boat trailers,Transport,0.700,google-taxonomy,en
+travel trailers,Transport,0.700,google-taxonomy,en
+utility & cargo trailers,Transport,0.700,google-taxonomy,en
+motorcycle bags & panniers,Transport,0.700,google-taxonomy,en
+vehicle organizers,Transport,0.700,google-taxonomy,en
+watercraft parts & accessories,Transport,0.700,google-taxonomy,en
+docking & anchoring,Transport,0.700,google-taxonomy,en
+anchor chains,Transport,0.700,google-taxonomy,en
+anchor lines & ropes,Transport,0.700,google-taxonomy,en
+anchor windlasses,Transport,0.700,google-taxonomy,en
+anchors,Transport,0.700,google-taxonomy,en
+boat hooks,Transport,0.700,google-taxonomy,en
+boat ladders,Transport,0.700,google-taxonomy,en
+dock cleats,Transport,0.700,google-taxonomy,en
+dock steps,Transport,0.700,google-taxonomy,en
+sailboat parts,Transport,0.700,google-taxonomy,en
+watercraft care,Transport,0.700,google-taxonomy,en
+watercraft cleaners,Transport,0.700,google-taxonomy,en
+watercraft polishes,Transport,0.700,google-taxonomy,en
+watercraft engine parts,Transport,0.700,google-taxonomy,en
+watercraft alternators,Transport,0.700,google-taxonomy,en
+watercraft carburetors & parts,Transport,0.700,google-taxonomy,en
+watercraft engine controls,Transport,0.700,google-taxonomy,en
+watercraft ignition parts,Transport,0.700,google-taxonomy,en
+watercraft impellers,Transport,0.700,google-taxonomy,en
+watercraft motor locks,Transport,0.700,google-taxonomy,en
+watercraft motor mounts,Transport,0.700,google-taxonomy,en
+watercraft pistons & parts,Transport,0.700,google-taxonomy,en
+watercraft propellers,Transport,0.700,google-taxonomy,en
+watercraft engines & motors,Transport,0.700,google-taxonomy,en
+watercraft exhaust parts,Transport,0.700,google-taxonomy,en
+watercraft manifolds,Transport,0.700,google-taxonomy,en
+watercraft mufflers & parts,Transport,0.700,google-taxonomy,en
+watercraft fuel systems,Transport,0.700,google-taxonomy,en
+watercraft fuel meters,Transport,0.700,google-taxonomy,en
+watercraft lighting,Transport,0.700,google-taxonomy,en
+watercraft steering parts,Transport,0.700,google-taxonomy,en
+watercraft steering cables,Transport,0.700,google-taxonomy,en
+watercraft steering wheels,Transport,0.700,google-taxonomy,en
+chicken,Food & Dining,0.780,manual,en
+pork,Food & Dining,0.820,manual,en
+beef,Food & Dining,0.820,manual,en
+fish,Food & Dining,0.750,manual,en
+soup,Food & Dining,0.850,manual,en
+curry,Food & Dining,0.880,manual,en
+sushi,Food & Dining,0.920,manual,en
+sashimi,Food & Dining,0.920,manual,en
+cake,Food & Dining,0.820,manual,en
+bread,Food & Dining,0.820,manual,en
+salad,Food & Dining,0.800,manual,en
+fries,Food & Dining,0.850,manual,en
+smoothie,Food & Dining,0.880,manual,en
+milkshake,Food & Dining,0.900,manual,en
+latte,Food & Dining,0.900,manual,en
+tea,Food & Dining,0.750,manual,en
+drink,Food & Dining,0.720,manual,en
+food,Food & Dining,0.720,manual,en
+butter,Food & Dining,0.820,manual,en
+sugar,Food & Dining,0.750,manual,en
+sauce,Food & Dining,0.750,manual,en
+biscuit,Food & Dining,0.820,manual,en
+cereal,Food & Dining,0.820,manual,en
+vegetable,Food & Dining,0.800,manual,en
+fruit,Food & Dining,0.780,manual,en
+diesel,Transport,0.920,manual,en
+gasoline,Transport,0.920,manual,en
+highway,Transport,0.850,manual,en
+train,Transport,0.850,manual,en
+bus,Transport,0.800,manual,en
+transit,Transport,0.850,manual,en
+accessories,Shopping,0.780,manual,en
+skincare,Shopping,0.850,manual,en
+lotion,Shopping,0.800,manual,en
+clothes,Shopping,0.880,manual,en
+fashion,Shopping,0.820,manual,en
+drug,Health & Wellness,0.850,manual,en
+capsule,Health & Wellness,0.850,manual,en
+doctor,Health & Wellness,0.900,manual,en
+checkup,Health & Wellness,0.880,manual,en
+toothbrush,Health & Wellness,0.880,manual,en
+electric,Bills & Utilities,0.880,manual,en
+mobile,Bills & Utilities,0.750,manual,en
+movie,Entertainment,0.920,manual,en
+amusement,Entertainment,0.880,manual,en
+paper towel,Groceries,0.900,manual,en
+laundry,Groceries,0.850,manual,en
+fabric softener,Groceries,0.900,manual,en

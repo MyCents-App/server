@@ -31,6 +31,14 @@ and simply omits the rest. Concretely, these are absent by design:
 server/db/
   migrations/
     0001_init.sql            full schema: 9 app tables + 4 reference tables
+    0002_serving_path.sql    'Bills' -> 'Bills & Utilities'; receipts.tax_amount
+                             + basket_discount
+    0002_verify.sql          pre/post checks for 0002 (read-only, re-runnable)
+    0003_categorization_sources.sql  data_source += wikidata, google-taxonomy
+    0004_review_stage_items.sql      expense_items.category nullable
+                                     (null = awaiting user review)
+    0005_shop_context_step.sql       pipeline_step 0..6 (0 = shop context)
+    0006_user_expense_lines.sql      view netting accepted bill-split shares
   build_seed_sql.py          seed CSVs -> paste-able INSERT chunks
   load_products.ps1          products.csv -> PostgREST, from your own machine
   load_products_from_staging.sql  staged CSV upload -> products (alternative)
@@ -108,11 +116,20 @@ names.
 |---|---|---|---|
 | `products` | 5,184 | `MyCents Product Data/products.json` (1,250) + `7-eleven/7eleven_products_full.json` (3,934) | 1 exact, 2 fuzzy |
 | `merchants` | 47 | `MyCents Product Data/merchants.json` | 3–4, services |
-| `brands` | **0** | §4 names `test/mycents-data/brand_db`, **not in this repo** | 3 brand lookup |
-| `keywords` | **0** | §4 names `test/mycents-data/keyword_db`, **not in this repo** | 4 keyword match |
+| `brands` | **189** | `test/mycents-data/brand_db/brands.json` | 0 shop context, 3 brand lookup |
+| `keywords` | **2,313** | `test/mycents-data/keyword_db/keywords.json` + `seed/keywords_gap_fill.json` | 4 keyword match |
 
-**Stages 3 and 4 are inert** until `test/mycents-data` is available. Stages 1
-and 2 work off the 5,184 products.
+**All four stages have data.** brands/keywords are built by
+`seed/build_categorization_seed.py` (which reads `test/mycents-data` from the
+capstone working tree via `--data-root`) and loaded by
+`seed/load_categorization_seed.sql`.
+
+`keywords_gap_fill.json` closes a documented gap: 69 of the 137 keywords
+specified by `test/MyCents_Data_Collection_Guide.md` §1.3 were never entered.
+48 were added; the ambiguous ones are listed with reasons in the file's
+`_skipped` block. It also carries two corrections — `detergent` and `tissue`
+were filed under Food & Dining despite being non-edible household goods
+(their Thai equivalents were already filed correctly under Groceries).
 
 `products` by source: 7-Eleven 3,934 · Makro 861 · Big C 240 · Watsons 149.
 By category: Food & Dining 1,775 · Shopping 1,548 · Health & Wellness 1,125 ·

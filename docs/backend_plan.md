@@ -1,13 +1,42 @@
 # MyCents Backend Implementation Plan
 
-Status: not started. `server/` is currently an empty scaffold (directories with
-`.gitkeep` only). This document is the plan to fill it in, written before any
-backend code exists — the Flutter app is being adjusted first to run on mock
-data so the UX flow is validated before the real backend is built.
+Status: **built.** `server/` now holds a running FastAPI service against
+Supabase Postgres — 37 endpoints covering auth, the scan pipeline,
+categorization, history, analytics, bill splitting and notifications.
 
-The DB design here is a **proposal, not a commitment** — it's flexible and
-should be revisited once the app flow (being built now against mocks) settles.
-Notes on where it's likely to change are called out inline.
+This document was written before any of it existed, as a plan. It has been
+updated in place where reality diverged; the sections below carry the
+decisions as actually implemented, and every deviation from the original
+sketch is called out inline as **RESOLVED** or **SUPERSEDED** rather than
+quietly rewritten, so the reasoning stays auditable for the report.
+
+### What is NOT built
+
+- **FCM push** (§6). Notifications are stored and readable over the API, but
+  nothing pushes to the device. Needs `firebase_messaging` on the Flutter
+  side plus a device-token column.
+- **RAG insight endpoint.** Needs an LLM key and a decision about the
+  advisor's "no API in production" rule.
+- **Stage 5 (ML classifier)** remains a stub, as
+  `test/SESSION_PROGRESS.md` decided — unmatched items fall to user review.
+- ~~The Flutter `RestApiRepository`.~~ **Built**, and the app runs against the
+  real services on a physical device.
+
+### Identity: email is the address, display name is the label
+
+**RESOLVED.** `users.email` is the unique, addressable identity — the one
+string another person can use to find you in order to share an expense. It is
+the account's de-facto username.
+
+`users.display_name` is a separate, freely editable label shown in the UI
+(set via `PATCH /api/v1/me`). It is **never** used to resolve anybody: it is
+not unique, it is not searched, and changing it cannot affect who can share
+with whom.
+
+Lookup is therefore **exact-match on email only** — never a partial match and
+never a name search. A directory that answered prefixes or display names
+would let any account enumerate the user base, and the only question sharing
+actually needs answered is "does this address have an account?".
 
 ---
 
@@ -28,9 +57,12 @@ Notes on where it's likely to change are called out inline.
 - **API framework**: FastAPI (already the direction implied by `server/app`
   scaffold and by `test/backend`, which is the working prototype to port
   logic from — see §7).
-- **Database**: no final decision yet — deferred, per user request. Two
-  candidates below; §2 assumes candidate A (documented architecture) but flags
-  where candidate B (single Postgres) would differ.
+- **Database**: **RESOLVED — single Postgres, hosted on Supabase**
+  (candidate B below). Chosen for `pg_trgm` fuzzy matching in the database,
+  foreign keys and real enums for the split state machine, and one store
+  instead of two. Firebase Auth is unchanged and Supabase Auth is not used;
+  `users.id` IS the Firebase UID. Full reasoning and the report sections this
+  invalidates are in `../db/HANDOVER.md` §2.
 
 ---
 
@@ -78,8 +110,11 @@ Postgres `pg_trgm` both work).
 ```
 User
   id (= Firebase UID)
-  email                 -- unique, used as the addressable identity for friends
-  username              -- editable display name, separate from email
+  email                 -- unique addressable identity; the de-facto username.
+                        -- The ONLY field that resolves a person for sharing.
+  display_name          -- editable label shown in the UI. Not unique, never
+                        -- searched, never resolves anybody. (Called
+                        -- `username` in an earlier draft of this doc.)
   profile_photo_url
   created_at
 
@@ -89,13 +124,12 @@ Friendship
   created_at
   -- undirected in practice but store as two rows (or one row + a query that
   -- checks both directions) so "my friends list" is a simple query either way.
-  -- NOTE: current Flutter mock UI ("Friendship not required — search by name
-  -- or email") lets you assign items to a non-friend by email lookup without
-  -- a formal add step. Decide whether that stays true for the real backend,
-  -- or whether an assignment to a non-friend should implicitly create a
-  -- pending friendship / just resolve the user by email without any
-  -- Friendship row at all. Leaning toward the latter — friending is a
-  -- convenience shortcut for next time, not a gate on sharing.
+  -- RESOLVED: friending is NOT a gate on sharing. An assignee is resolved by
+  -- exact email lookup and no Friendship row is required or implicitly
+  -- created; friendships are only a shortlist to pick from next time. The
+  -- Flutter mock's "search by name or email" is narrowed to EMAIL ONLY —
+  -- display names are not unique and are not searchable, so they can never
+  -- resolve a person. See "Identity" at the top of this document.
 
 Receipt
   id
@@ -171,67 +205,85 @@ Notification
 
 ---
 
-## 3. API surface (proposal)
+## 3. API surface (as built)
 
-Mirrors the Flutter repository interface (`App/mycents_app/lib/data/
-repository.dart`) — that abstract class is the intended seam; a
-`RestApiRepository` implementing it against these endpoints replaces
-`MockRepository` without touching UI code.
+37 endpoints. Every one below `/api/v1` requires a Firebase ID token in
+`Authorization: Bearer <token>`; `/health` and `/health/ready` do not, so a
+container orchestrator can use them.
+
+Field names are camelCase on the wire to match the Flutter models.
 
 ```
-Auth
-  (no custom auth endpoints — Firebase ID token in Authorization header,
-   verified via middleware on every request below)
+Identity
+  GET    /api/v1/me                         verify token, upsert the user, return profile
+  PATCH  /api/v1/me                         displayName / avatarUrl / monthlyBudget
 
-Receipts — capture → extract → categorize, two separate confirm steps
-  POST   /api/receipts                         create receipt (mode: short|long)
-  POST   /api/receipts/{id}/images              upload one page image
-  POST   /api/receipts/{id}/extract             run OCR + extraction across all
-                                                 uploaded images for this receipt,
-                                                 merge/dedup items across images,
-                                                 return editable draft (NOT yet
-                                                 categorized)
-  PATCH  /api/receipts/{id}/extraction          user edits to the draft
-                                                 (merchant, items, totals) before
-                                                 confirming
-  POST   /api/receipts/{id}/categorize          run categorization pipeline on
-                                                 the confirmed extraction
-  PATCH  /api/receipts/{id}/items/{item_id}     user overrides a category/subcategory
-  POST   /api/receipts/{id}/confirm             final confirm, receipt becomes
-                                                 part of the user's expense history
+Scan pipeline  (engine -> app -> here)
+  POST   /api/v1/receipts/categorize        the user-confirmed extraction draft;
+                                            runs the 6-stage pipeline, persists the
+                                            receipt as 'categorization_review'
+  GET    /api/v1/receipts/{id}
+  PATCH  /api/v1/receipts/{id}/items/{iid}  user override on the review screen
+  POST   /api/v1/receipts/{id}/confirm      -> 'confirmed'; runs the learning loop
 
-Categorization reference data
-  GET    /api/categories                        the 8 top-level + subcategories
-  POST   /api/products                           manual category feedback,
-                                                  writes back to Product DB
-                                                  (closes the learning loop, see
-                                                  test/backend/categorizer.py)
+Reference
+  GET    /api/v1/categories                 the 8 fixed categories
+  GET    /api/v1/categorization/stats       what the stage 3-4 cache holds
 
-Friends
-  GET    /api/friends
-  POST   /api/friends                            add by email
-  DELETE /api/friends/{id}
-  GET    /api/users/search?email=...              resolve a non-friend by email
-                                                    for one-off sharing
+History & manual entry
+  GET    /api/v1/expenses                   dateFrom/dateTo/category/search/limit/offset
+  POST   /api/v1/expenses                   manual entry
+  PATCH  /api/v1/expenses/{id}
+  DELETE /api/v1/expenses/{id}
+  GET    /api/v1/receipts                   receipt-level history
+
+Analytics
+  GET    /api/v1/analytics/by-category      donut, with each slice's share
+  GET    /api/v1/analytics/by-subcategory   drill-down
+  GET    /api/v1/analytics/trend            daily, zero-filled
+  GET    /api/v1/analytics/summary          period total + vs previous period
 
 Splits
-  POST   /api/splits                              create split for a receipt,
-                                                    with per-item assignee list(s)
-  GET    /api/splits/{id}
-  PATCH  /api/splits/{id}/assignments/{aid}/respond   accept | reject
-  PATCH  /api/splits/{id}/assignments/{aid}/insist     original user's "I'm
-                                                         confident, ask again"
-  PATCH  /api/splits/{id}/assignments/{aid}/reassign   original user edits who
-                                                         the item is assigned to
+  POST   /api/v1/splits                     share items from a CONFIRMED receipt
+  GET    /api/v1/splits/{id}
+  GET    /api/v1/splits/shared-with-me
+  GET    /api/v1/receipts/{id}/split
+  PATCH  /api/v1/splits/{id}/assignments/{aid}/respond    accept | reject
+  PATCH  /api/v1/splits/{id}/assignments/{aid}/insist     owner only
+  PATCH  /api/v1/splits/{id}/assignments/{aid}/reassign   owner only
+  PATCH  /api/v1/splits/{id}/assignments/{aid}/discard    owner only; the
+                                            share counts for nobody (0007)
+  PATCH  /api/v1/splits/{id}/assignments/{aid}/amount     owner only; changes
+                                            the share and re-opens the ask
+  GET    /api/v1/assignments/{aid}          one assignment, for EITHER party.
+                                            /splits/shared-with-me is
+                                            assignee-only and so is empty for
+                                            the person who created the share
 
 Notifications
-  GET    /api/notifications
-  GET    /api/notifications/{id}                  expanded detail (merchant,
-                                                    items, amount, from whom)
-  PATCH  /api/notifications/{id}/read
+  GET    /api/v1/notifications              unreadOnly / limit / offset
+  GET    /api/v1/notifications/unread-count
+  PATCH  /api/v1/notifications/{id}/read
+  POST   /api/v1/notifications/read-all
+
+Friends
+  GET    /api/v1/friends
+  POST   /api/v1/friends                    add by email
+  DELETE /api/v1/friends/{id}
+  GET    /api/v1/users/search?email=...     EXACT email match only
 ```
 
----
+Differences from the original proposal, and why:
+
+- **No `POST /api/v1/products`.** The learning loop is not a separate call:
+  `POST /receipts/{id}/confirm` writes every user-corrected item back to
+  `products` as `source='user_added'` inside the confirm transaction. One
+  round trip, and it cannot be forgotten by a client.
+- **No `PATCH /receipts/{id}/extraction`.** The extraction draft lives in the
+  app until the user confirms it; the server first sees it at `/categorize`.
+  Nothing is persisted for a scan the user abandons.
+- **`/users/search` takes an exact email**, not a free-text query. See
+  "Identity" at the top.
 
 ## 4. Multi-photo receipt handling (short vs. long)
 
@@ -276,6 +328,32 @@ insisted
   → rejected_twice                             [terminal, unresolved]
 ```
 
+**EXTENDED (migration `0007`).** A third outcome exists: `discarded`, meaning
+the share belongs to nobody.
+
+```
+rejectedOnce | rejectedTwice
+  → (owner: "discard")                         → discarded  [terminal]
+```
+
+Reachable two ways: the owner writing off a share after a rejection, or a
+share created for **"No one"** because the other party has no MyCents account
+(such a row is born `discarded`, with a null `assignee_user_id`). NOT
+reachable from `pending` — the assignee has not answered yet, and writing it
+off then turns a question into an assertion.
+
+`rejectedTwice` is consequently **no longer terminal**. `TERMINAL` was doing
+two jobs — "nothing can ever change this" and "the split rolls up as settled" —
+which coincided only until the owner could act on a twice-rejected row. They
+are now `TERMINAL` = {accepted, discarded} and `EXCHANGE_CLOSED` = those plus
+`rejectedTwice`, the latter driving the settled roll-up. See
+`app/services/splits/state.py`.
+
+An amount can also be corrected (`PATCH .../amount`), which returns the row to
+`pending` and re-notifies: declining ฿40 is not declining ฿25. Accepted shares
+refuse both discard and amount changes — that money is already in the other
+person's history.
+
 Notification types needed (extends `NotificationType` in
 `app_notification.dart`, currently `{splitCreated, splitAccepted,
 splitRejected, splitSettled, friendRequest}`):
@@ -298,10 +376,44 @@ splitRejected, splitSettled, friendRequest}`):
   on the original receipt (the user can still manually reassign it later from
   the receipt itself, just not through the notification chain anymore).
 
-An accepted `Assignment` contributes `share_amount` to the assignee's expense
-history (a query joining `Assignment.final_status = accepted` across splits,
-not a separate copy of the expense — avoids data duplication and keeps the
-original receipt as the single source of truth for the line item).
+**SUPERSEDED.** An accepted `Assignment` contributes `share_amount` to the
+assignee's expense history **and is deducted from the payer's**. As written
+above — added to the assignee without removing it from the payer — a ฿600
+dinner shared ฿400/฿200 produces ฿1,000 of spending across the two users.
+
+The rule as implemented (migration `0006`, view `user_expense_lines`):
+
+> An expense is **what a person spent**, not what their card was charged.
+
+    Alice pays ฿600, shares a ฿400 dish with Bob, Bob accepts
+      Alice's history   ฿200
+      Bob's history     ฿400
+      across both       ฿600   — conserved
+
+Three details the sketch did not cover, all decided in `0006`:
+
+- **Only `accepted` transfers.** `pending`, `rejectedOnce` and `insisted` are
+  unanswered, so the payer still carries the amount. `rejectedTwice` also
+  stays with the payer — see the correction below.
+- **Self-assignments are ignored in both directions.** A share the payer
+  assigns to themselves records their own portion; counting it would add the
+  amount back on top of what they already hold.
+- **A fully-shared item drops off the payer's history** rather than showing a
+  ฿0.00 row. The split view is where they see it.
+
+The mechanism is still a query, not a copy — `user_expense_lines` is a view
+over `expense_items` + `assignments`, so the receipt remains the single
+source of truth for the line item, exactly as intended here.
+
+**Correction to the `splitUnresolved` text above:** it says an unresolved item
+"stays out of both users' confirmed expense histories". Taken literally the
+money vanishes from every total. It stays with the **payer** — they really did
+pay, and nobody acknowledged it.
+
+**The receipt itself is never netted.** `GET /api/v1/receipts` and the receipt
+detail show the bill as printed, every line, the full ฿600. Only *spending
+totals* are netted. Otherwise the receipt screen would disagree with the
+paper in the user's hand.
 
 ---
 
@@ -341,20 +453,55 @@ are flat JSON files rather than a real database. When backend work starts:
   (`method="ml_not_implemented"`) — port as-is, still a stub, not a blocker
   for launch since steps 1-4 + manual review (step 6) already produce usable
   results with the learning-loop feedback (`add_product`).
+
+**DONE, with two changes.** The pipeline lives in
+`app/services/categorization/` and reads Postgres, not JSON files:
+
+- **Stages 1-2 moved into SQL** (indexed exact match on `lower(name)` /
+  `lower(name_alt)`, then `pg_trgm similarity`). The rapidfuzz threshold of
+  85 does NOT carry across — trigram similarity is a different metric on a
+  different scale. The cutoff was re-derived from the 233 human-verified gold
+  item names in `test/overfit-test/dataset` (`scripts/tune_fuzzy_threshold.py`)
+  and is 0.40.
+- **Stages 3-4 stayed in Python**, loaded from Postgres into memory at
+  startup. The Thai-aware `_contains_token` cannot move to SQL cleanly:
+  Python's `\b` fails on Thai combining marks, and without that fix NO Thai
+  brand or keyword matches at all.
+
+**A step 0 was added** (`app/services/categorization/shop_context.py`):
+categorize from the receipt's `shop_name` when the merchant sells a single
+category. Applied LAST, as a fallback for items nothing else resolved, so it
+can only add answers rather than overwrite good ones. Gated on a subcategory
+allowlist — a KFC receipt is all food, a 7-Eleven receipt is not.
+
+**Measured on the gold corpus**, auto-categorization went 42.6% -> 54.9%
+across this work (`scripts/measure_pipeline_coverage.py`). Stage 4 (keywords)
+does the bulk of it; the 5,184-product scraped catalog contributes ~2.5%,
+because receipts print short POS names (`ยาสีฟันคอลเกตเกลือ`, 19 chars avg)
+while the catalog holds full e-commerce titles (48 chars avg). The learning
+loop is the mechanism that closes that gap over time.
 - Category DBs (`test/mycents-data/{product_db,brand_db,keyword_db}/*.json`)
   become the seed data for whichever store is chosen in §2.
 
 ---
 
-## 8. Suggested build order (once this phase starts)
+## 8. Build order — status
 
-1. `server/app/core` — config, Firebase Admin SDK init, auth middleware.
-2. `server/app/db` — connect to chosen store(s), entity models from §2.
-3. Auth-gated user/friend endpoints — smallest slice that proves the
-   Firebase-token-per-request plumbing works end to end with the Flutter app.
-4. Port OCR/extraction/categorization services (§7) behind the two-step
-   `/extract` → `/categorize` endpoints — swap `MockRepository` for
-   `RestApiRepository` on the receipt capture flow only.
-5. Splits + notifications + FCM (§5, §6) — the most stateful, highest-risk
-   piece, tackled last once the simpler flows are proven against a real
-   backend.
+1. ✅ `server/app/core` — config, Firebase Admin init, auth dependency.
+2. ✅ `server/app/db` — asyncpg pool. **`search_path=public,extensions` is set
+   as a pool-level server setting**; without it `pg_trgm` does not resolve and
+   stage-2 fuzzy matching fails (`db/DATABASE.md` §6).
+3. ✅ Auth-gated `/me` — proves the Firebase-token-per-request plumbing.
+   ✅ Exercised end to end with a real Google sign-in from the app
+   (`AUTH_DEV_BYPASS=0`), not only for rejection.
+4. ✅ Categorization behind `/receipts/categorize` → `/confirm`. OCR and
+   extraction are NOT here — they run in the engine (`engine/`), which the
+   app calls directly and whose JSON output it posts to `/categorize`.
+   ✅ `RestApiRepository` is written and running on a physical device.
+5. ✅ Splits + notifications. ⬜ FCM push still outstanding (§6).
+
+Migrations `0002`–`0007` were added during this work; each is documented in
+`db/migrations/` and all seven apply clean in sequence on an empty database.
+**`0007` contains two transactions** — a new enum value cannot be used in the
+transaction that creates it — so a replay must not wrap the file in a single
+transaction.

@@ -56,12 +56,32 @@ VALID_CATEGORIES = {
     "Food & Dining",
     "Transport",
     "Shopping",
-    "Bills",
+    "Bills & Utilities",
     "Health & Wellness",
     "Groceries",
     "Entertainment",
     "Education",
 }
+
+# Upstream sources predate migration 0002 and still spell this category
+# "Bills" (web_fetch/MyCents Product Data/merchants.json labels 15 rows that
+# way). The enum — and every other layer: the Flutter app, the spec, the
+# working categorizer, the brand/keyword seed data — says "Bills & Utilities".
+# Normalizing on import keeps the raw scrape files untouched as the audit
+# trail while the CSVs stay loadable against the current schema.
+#
+# Without this, a rebuild from scratch (0001 -> 0002 -> seed) fails on the
+# enum cast for those 15 merchant rows.
+CATEGORY_ALIASES = {
+    "Bills": "Bills & Utilities",
+}
+
+
+def normalize_category(value: str | None) -> str | None:
+    """Map a source category label onto the expense_category enum spelling."""
+    if value is None:
+        return None
+    return CATEGORY_ALIASES.get(value, value)
 
 
 def pg_array(values) -> str:
@@ -132,7 +152,7 @@ def load_products(repo_root: pathlib.Path, stats: collections.Counter) -> list[d
                 stats["skipped:no_source"] += 1
                 continue
 
-            category = clean(rec.get("category"))
+            category = normalize_category(clean(rec.get("category")))
             if category not in VALID_CATEGORIES:
                 stats["skipped:bad_category"] += 1
                 continue
@@ -203,7 +223,7 @@ def load_merchants(repo_root: pathlib.Path, stats: collections.Counter) -> list[
     seen: set[str] = set()
     for rec in raw:
         name_en = clean(rec.get("name_en"))
-        category = clean(rec.get("category"))
+        category = normalize_category(clean(rec.get("category")))
         if not name_en or category not in VALID_CATEGORIES:
             stats["skipped:merchant_invalid"] += 1
             continue

@@ -1,0 +1,112 @@
+{
+  "_comment": [
+    "Stage-4 keywords specified by test/MyCents_Data_Collection_Guide.md §1.3 but",
+    "absent from test/mycents-data/keyword_db/keywords.json — 69 of the guide's 137",
+    "were never entered. This file closes that gap. Source of truth for WHICH",
+    "keywords belong is the guide; the weights follow its own §1.3 guidance",
+    "(0.90-1.00 almost certain, 0.75-0.89 strong, 0.60-0.74 moderate).",
+    "",
+    "TWO DELIBERATE DEPARTURES FROM THE GUIDE:",
+    "",
+    "1. Edibles go to Food & Dining, never Groceries. The guide predates the rule",
+    "   change recorded in test/SESSION_PROGRESS.md ('All edibles -> Food & Dining.",
+    "   Groceries is now reserved for non-edible household items'), so its Groceries",
+    "   list still holds butter/sugar/biscuit/cereal/vegetable/fruit. Those are",
+    "   re-pointed at Food & Dining here, consistent with how the existing curated",
+    "   rows already file egg and fresh milk.",
+    "",
+    "2. Ambiguous single words are omitted rather than added at a low weight. The",
+    "   guide's own advice is to avoid anything under 0.60, and the pipeline",
+    "   threshold is 0.70, so a weak keyword is either inert or actively harmful.",
+    "   Skipped, with reasons, in _skipped below."
+  ],
+
+  "corrections": [
+    {
+      "keyword": "detergent",
+      "from_category": "Food & Dining",
+      "to_category": "Groceries",
+      "reason": "Non-edible household cleaning product. The Thai equivalent ผงซักฟอก is already filed under Groceries, so this English row is simply misfiled — it would count laundry detergent as food spending."
+    },
+    {
+      "keyword": "tissue",
+      "from_category": "Food & Dining",
+      "to_category": "Groceries",
+      "reason": "Paper goods are explicitly named as Groceries in App/instructions.md §5. The Thai equivalent กระดาษชำระ is already filed under Groceries."
+    }
+  ],
+
+  "keywords": [
+    {"keyword": "chicken",    "category": "Food & Dining", "confidence_weight": 0.78},
+    {"keyword": "pork",       "category": "Food & Dining", "confidence_weight": 0.82},
+    {"keyword": "beef",       "category": "Food & Dining", "confidence_weight": 0.82},
+    {"keyword": "fish",       "category": "Food & Dining", "confidence_weight": 0.75},
+    {"keyword": "shrimp",     "category": "Food & Dining", "confidence_weight": 0.85},
+    {"keyword": "soup",       "category": "Food & Dining", "confidence_weight": 0.85},
+    {"keyword": "curry",      "category": "Food & Dining", "confidence_weight": 0.88},
+    {"keyword": "sushi",      "category": "Food & Dining", "confidence_weight": 0.92},
+    {"keyword": "sashimi",    "category": "Food & Dining", "confidence_weight": 0.92},
+    {"keyword": "cake",       "category": "Food & Dining", "confidence_weight": 0.82},
+    {"keyword": "bread",      "category": "Food & Dining", "confidence_weight": 0.82},
+    {"keyword": "salad",      "category": "Food & Dining", "confidence_weight": 0.80},
+    {"keyword": "fries",      "category": "Food & Dining", "confidence_weight": 0.85},
+    {"keyword": "smoothie",   "category": "Food & Dining", "confidence_weight": 0.88},
+    {"keyword": "milkshake",  "category": "Food & Dining", "confidence_weight": 0.90},
+    {"keyword": "latte",      "category": "Food & Dining", "confidence_weight": 0.90},
+    {"keyword": "tea",        "category": "Food & Dining", "confidence_weight": 0.75},
+    {"keyword": "drink",      "category": "Food & Dining", "confidence_weight": 0.72},
+    {"keyword": "food",       "category": "Food & Dining", "confidence_weight": 0.72},
+    {"keyword": "butter",     "category": "Food & Dining", "confidence_weight": 0.82},
+    {"keyword": "sugar",      "category": "Food & Dining", "confidence_weight": 0.75},
+    {"keyword": "sauce",      "category": "Food & Dining", "confidence_weight": 0.75},
+    {"keyword": "biscuit",    "category": "Food & Dining", "confidence_weight": 0.82},
+    {"keyword": "cereal",     "category": "Food & Dining", "confidence_weight": 0.82},
+    {"keyword": "vegetable",  "category": "Food & Dining", "confidence_weight": 0.80},
+    {"keyword": "fruit",      "category": "Food & Dining", "confidence_weight": 0.78},
+
+    {"keyword": "diesel",     "category": "Transport", "confidence_weight": 0.92},
+    {"keyword": "gasoline",   "category": "Transport", "confidence_weight": 0.92},
+    {"keyword": "highway",    "category": "Transport", "confidence_weight": 0.85},
+    {"keyword": "expressway", "category": "Transport", "confidence_weight": 0.90},
+    {"keyword": "train",      "category": "Transport", "confidence_weight": 0.85},
+    {"keyword": "bus",        "category": "Transport", "confidence_weight": 0.80},
+    {"keyword": "transit",    "category": "Transport", "confidence_weight": 0.85},
+
+    {"keyword": "accessories","category": "Shopping", "confidence_weight": 0.78},
+    {"keyword": "skincare",   "category": "Shopping", "confidence_weight": 0.85},
+    {"keyword": "lotion",     "category": "Shopping", "confidence_weight": 0.80},
+    {"keyword": "clothes",    "category": "Shopping", "confidence_weight": 0.88},
+    {"keyword": "fashion",    "category": "Shopping", "confidence_weight": 0.82},
+
+    {"keyword": "drug",       "category": "Health & Wellness", "confidence_weight": 0.85},
+    {"keyword": "capsule",    "category": "Health & Wellness", "confidence_weight": 0.85},
+    {"keyword": "doctor",     "category": "Health & Wellness", "confidence_weight": 0.90},
+    {"keyword": "checkup",    "category": "Health & Wellness", "confidence_weight": 0.88},
+    {"keyword": "toothbrush", "category": "Health & Wellness", "confidence_weight": 0.88},
+
+    {"keyword": "electric",   "category": "Bills & Utilities", "confidence_weight": 0.88},
+    {"keyword": "broadband",  "category": "Bills & Utilities", "confidence_weight": 0.90},
+    {"keyword": "mobile",     "category": "Bills & Utilities", "confidence_weight": 0.75},
+
+    {"keyword": "movie",      "category": "Entertainment", "confidence_weight": 0.92},
+    {"keyword": "amusement",  "category": "Entertainment", "confidence_weight": 0.88},
+
+    {"keyword": "toilet paper",  "category": "Groceries", "confidence_weight": 0.90},
+    {"keyword": "paper towel",   "category": "Groceries", "confidence_weight": 0.90},
+    {"keyword": "laundry",       "category": "Groceries", "confidence_weight": 0.85},
+    {"keyword": "fabric softener","category": "Groceries", "confidence_weight": 0.90}
+  ],
+
+  "_skipped": {
+    "ticket": "Listed by the guide under BOTH Transport and Entertainment. A bare 'ticket' cannot decide between them, and whichever carried the higher weight would silently win every time. The specific forms (movie ticket, train ticket) are the right unit and some already exist.",
+    "hot / iced / combo / instant / fresh / organic": "Preparation and marketing adjectives, not category signals. 'hot' matches 'hot dog' and 'hot water bottle' alike.",
+    "pack / bottle / carton": "Packaging nouns. Appear across every retail category.",
+    "oil": "Ambiguous between cooking oil (Food & Dining) and motor oil (Transport). The existing 'cooking oil' row already covers the edible sense.",
+    "soap": "Ambiguous: 'dish soap' is Groceries, body soap is Health & Wellness. Both specific forms already exist.",
+    "bag / wear": "Too generic — 'bag' appears on grocery receipts as a carrier-bag charge.",
+    "monthly / payment / premium / plan / package": "Billing vocabulary that appears on receipts of every category, not just utilities.",
+    "phone": "Ambiguous between a phone bill (Bills & Utilities) and buying a handset (Shopping).",
+    "trip / token": "'trip' is generic; 'token' collides with arcade tokens (Entertainment) and transit tokens (Transport).",
+    "water": "The guide itself rates this 0.60-0.74 'could be Groceries or Food'. Drinking water is Food & Dining, a water bill is Bills & Utilities; 'water bill' already exists."
+  }
+}

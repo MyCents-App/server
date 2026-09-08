@@ -2,6 +2,9 @@
 
 Owner: Jackson · Last updated: 2026-09-01
 
+For what is actually *in* the tables — counts, provenance, distributions and
+known gaps — see [`DATA_DESCRIPTION.md`](./DATA_DESCRIPTION.md).
+
 Read this to get connected. For *why* the database looks like this, read
 [`HANDOVER.md`](./HANDOVER.md). For the schema itself, read
 [`README.md`](./README.md).
@@ -105,7 +108,7 @@ not define it, so the step-0 shop-name fast path is not implemented).
 
 | Table | Rows | Source | Pipeline stage |
 |---|---|---|---|
-| `products` | **5,184 ✓** | the two product files §7 names | 1 exact, 2 fuzzy |
+| `products` | **5,186 ✓** | the two product files §7 names | 1 exact, 2 fuzzy |
 | `merchants` | **47 ✓** | `merchants.json` | 0 shop context, 3 brand lookup |
 | `brands` | **189 ✓** | `test/mycents-data/brand_db/brands.json` | 0 shop context, 3 brand lookup |
 | `keywords` | **2,313 ✓** | `test/mycents-data/keyword_db/keywords.json` + `seed/keywords_gap_fill.json` | 4 keyword match |
@@ -188,3 +191,8 @@ Our data is a few MB, so the pause is the only limit that matters. A paused
 project needs a manual restore and takes a minute or two to come back — so
 open the dashboard at least weekly, and **definitely the day before any demo
 or committee presentation.**
+
+
+## Subcategories (migration 0008)
+
+`products.subcategory` is populated for **1,252 of 5,186** rows (24.1%), from each retailer's own taxonomy. 7-Eleven's 3,934 rows are NULL because that scrape carries no subcategory signal — see `HANDOVER.md` §11. Regenerate the mapping with `seed/build_subcategory_seed.py`.

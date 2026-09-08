@@ -3,6 +3,9 @@
 Implements `server/docs/db_plan.md` §5 on a single Postgres, which is
 `server/docs/backend_plan.md` §2 **candidate B**. Hosted on Supabase.
 
+For what is actually *in* the tables — counts, provenance, distributions and
+known gaps — see [`DATA_DESCRIPTION.md`](./DATA_DESCRIPTION.md).
+
 **Auth is unchanged**: Firebase Auth remains the identity provider,
 `users.id` *is* the Firebase UID, and Supabase Auth is not used. RLS is
 enabled on every table with **no policies** — FastAPI connects as
@@ -114,7 +117,7 @@ names.
 
 | Table | Rows | Source | Pipeline stage |
 |---|---|---|---|
-| `products` | 5,184 | `MyCents Product Data/products.json` (1,250) + `7-eleven/7eleven_products_full.json` (3,934) | 1 exact, 2 fuzzy |
+| `products` | 5,186 | `MyCents Product Data/products.json` (1,250) + `7-eleven/7eleven_products_full.json` (3,934) | 1 exact, 2 fuzzy |
 | `merchants` | 47 | `MyCents Product Data/merchants.json` | 3–4, services |
 | `brands` | **189** | `test/mycents-data/brand_db/brands.json` | 0 shop context, 3 brand lookup |
 | `keywords` | **2,313** | `test/mycents-data/keyword_db/keywords.json` + `seed/keywords_gap_fill.json` | 4 keyword match |
@@ -241,3 +244,8 @@ retail products" is out of date.
 **projects pause after one week of inactivity**. This data is a few MB, so
 the pause is the only limit that will ever matter — open the dashboard weekly,
 and the day before any demo.
+
+
+## Subcategories (migration 0008)
+
+`products.subcategory` is populated for **1,252 of 5,186** rows (24.1%), from each retailer's own taxonomy. 7-Eleven's 3,934 rows are NULL because that scrape carries no subcategory signal — see `HANDOVER.md` §11. Regenerate the mapping with `seed/build_subcategory_seed.py`.

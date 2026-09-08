@@ -2,6 +2,9 @@
 
 Author: Jackson · 2026-09-01
 
+For what is actually *in* the tables — counts, provenance, distributions and
+known gaps — see [`DATA_DESCRIPTION.md`](./DATA_DESCRIPTION.md).
+
 What I built, what I decided and why, and what's left. Written so you can pick
 this up without asking me. For connecting to the database see
 [`DATABASE.md`](./DATABASE.md); for the schema reference see
@@ -380,3 +383,81 @@ anything that wraps the whole file in one transaction will fail.
 **Applied without psql.** There is none on the dev Mac. The asyncpg script
 splits the file on the `commit;` / `begin;` boundary and sends each half
 separately — the same approach used for the categorization seed in §9.
+
+---
+
+## 11. Stage 5 and migration 0008 — 7 Sep 2026
+
+### Migration `0008` — `products.subcategory` backfilled
+
+`db_plan.md` §7 step 2, finally done. **0.04% → 24.1%** (2 → 1,252 of 5,186).
+
+Every value comes from the retailer's own taxonomy as scraped, never guessed
+from a product name:
+
+| source | filled | from |
+|---|---|---|
+| makro-pro | 861/861 | `makro_leaf_category`, 44 leaf paths |
+| bigc | 240/240 | `bigc_category`, 7 aisles |
+| watsons-th | 149/149 | `watsons_category`, 3 aisles |
+| 7-eleven | **0**/3,934 | **no signal in the source** |
+
+**7-Eleven stays NULL and that is not laziness.** Its scrape carries a
+top-level category and nothing else; the product URLs are flat slugs with no
+aisle path (checked). Inferring a subcategory from the name would be inventing
+reference data. NULL means "not known", which the pipeline already handles.
+
+**The taxonomy is not in the database**, so this could not be done in SQL
+alone — `build_reference_seed.py` drops those fields because §5 gives
+`products` no column for them. `seed/build_subcategory_seed.py` rebuilds the
+mapping from the source JSON and writes `seed/subcategories.csv`; the
+migration loads it through a staging table and joins on
+`(source, product_ref)`. All 1,250 join cleanly.
+
+**Two departures from `models/category.dart`, both deliberate:**
+
+- `Pet supplies` is not in the app's vocabulary. The 40 rows are cat and dog
+  food; calling them `Gifts` to fit would be less true than adding a word.
+- Makro groceries are categorised **Food & Dining**, whose subcategory list is
+  about eating out (Restaurants, Fast food, Street food). A carton of UHT milk
+  has no home there, so the descriptive value is used (`Dairy & eggs`,
+  `Meat & seafood`) even though it belongs to the Groceries vocabulary.
+  `/analytics/by-subcategory` groups on the stored string rather than
+  validating against a list, so an accurate label beats an empty one.
+
+> **Open question this exposed.** Those Makro products may be miscategorised at
+> the TOP level and belong in `Groceries`. That change would touch existing
+> user data, so it is flagged rather than done quietly.
+
+**Practical effect today is nil**, and the report should say so: the two
+stage-2 hits on a real 20-receipt test are both 7-Eleven items, which are
+still NULL. The shops people actually scan are the ones still missing.
+
+### Stage 5 is no longer a stub
+
+`app/services/categorization/classifier.py` — character n-gram multinomial
+Naive Bayes, pure Python, no new dependency. **The training data was already
+in this database**: `products` and `keywords` both carry a category, 8,315
+labelled rows. That is what unblocked it; the "no labelled data" reason in
+`SESSION_PROGRESS.md` overlooked the catalogue itself.
+
+Trained at startup from Postgres (0.33 s, 0.03 ms per prediction) rather than
+shipped as a pickle, so it cannot drift from the tables stages 1-4 match
+against, and the learning loop's new rows are picked up on the next restart.
+
+| | stages 1-4 | with stage 5 |
+|---|---|---|
+| coverage, 20 real receipts | 50.0% | **61.8%** |
+| coverage, 84-receipt gold corpus | 55.3% | **68.4%** |
+| precision of answers given | 94.1% | **95.2%** |
+
+Three things were needed, each measured rather than guessed:
+
+1. **Truncated training copies.** Catalogue names average 47.4 characters, a
+   till prints ~19. Training on full titles alone taught e-commerce prose.
+2. **Small classes dropped** (`MIN_CLASS_ROWS = 300`). With all 8 categories
+   in play it confidently returned `Bills & Utilities` for a sandwich.
+3. **A 0.90 confidence floor.** From a threshold sweep: 0.90 held precision at
+   100%, 0.80 fell to 75%, 0.70 to 64%, and answering everything gave 100%
+   coverage at 41% precision. A wrong category is silent; a declined one costs
+   a tap.

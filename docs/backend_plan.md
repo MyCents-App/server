@@ -17,8 +17,10 @@ quietly rewritten, so the reasoning stays auditable for the report.
   side plus a device-token column.
 - **RAG insight endpoint.** Needs an LLM key and a decision about the
   advisor's "no API in production" rule.
-- **Stage 5 (ML classifier)** remains a stub, as
-  `test/SESSION_PROGRESS.md` decided — unmatched items fall to user review.
+- ~~**Stage 5 (ML classifier)** remains a stub~~ — **built 7 Sep 2026.** A
+  character n-gram Naive Bayes over `products` + `keywords`, which already
+  carried categories. Lifted coverage 55.3% → 68.4% on the gold corpus at
+  unchanged precision. See `db/HANDOVER.md` §11.
 - ~~The Flutter `RestApiRepository`.~~ **Built**, and the app runs against the
   real services on a physical device.
 
@@ -500,8 +502,8 @@ loop is the mechanism that closes that gap over time.
    ✅ `RestApiRepository` is written and running on a physical device.
 5. ✅ Splits + notifications. ⬜ FCM push still outstanding (§6).
 
-Migrations `0002`–`0007` were added during this work; each is documented in
-`db/migrations/` and all seven apply clean in sequence on an empty database.
+Migrations `0002`–`0008` were added during this work; each is documented in
+`db/migrations/` and all eight apply clean in sequence on an empty database.
 **`0007` contains two transactions** — a new enum value cannot be used in the
 transaction that creates it — so a replay must not wrap the file in a single
 transaction.

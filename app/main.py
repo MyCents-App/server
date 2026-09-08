@@ -23,7 +23,7 @@ from app.api.v1.router import api_router
 from app.core.auth import init_firebase
 from app.core.config import get_settings
 from app.db import session
-from app.services.categorization import reference
+from app.services.categorization import classifier, reference
 
 logging.basicConfig(
     level=logging.INFO,
@@ -62,6 +62,7 @@ async def lifespan(app: FastAPI):
         # Warm the stage 3-4 cache now rather than on the first receipt, so
         # the cost lands at boot instead of in a user-visible request.
         await reference.load()
+        await classifier.load()
     except Exception as exc:  # noqa: BLE001
         logger.error("database not reachable at startup: %s", exc)
 

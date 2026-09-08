@@ -9,14 +9,18 @@ stages 1-2, where the matching happens (SQL, not Python).
   2  product fuzzy match      0.80   pg_trgm similarity, threshold below
   3  brand / merchant lookup  0.80   in-memory, Thai-aware substring
   4  keyword match          weight   in-memory, weight >= 0.70
-  5  ML classifier             --    STUB, always defers (see below)
+  5  ML classifier          margin   char n-gram Naive Bayes over the same
+                                     catalog; declines below 0.90
   6  user review               --    the fallback; the user's pick is written
                                      back as a product, so the same item is a
                                      stage-1 hit next time (the learning loop)
 
-Stage 5 is deliberately still a stub. test/SESSION_PROGRESS.md defers the ML
-classifier for lack of labelled data, and inventing one here would be scope
-this port has no mandate for. Items reaching it fall through to stage 6.
+Stage 5 was a stub until the catalog itself was recognised as the labelled
+data it needed: `products` and `keywords` already carry a category, so no new
+annotation was required. It is deliberately conservative — it answers only
+when confident and otherwise defers to stage 6, because a wrong category is
+invisible to the user while a deferred one only costs a tap. See
+classifier.py.
 """
 
 from __future__ import annotations
@@ -25,7 +29,7 @@ from dataclasses import dataclass, asdict
 
 from app.core.config import get_settings
 from app.db import session
-from app.services.categorization import reference, shop_context
+from app.services.categorization import classifier, reference, shop_context
 from app.services.categorization.matcher import (
     contains_token,
     is_tax_line,
@@ -196,7 +200,24 @@ async def categorize_one(
             hit.item_name = raw_name
             return hit
 
-    # Stage 5 (ML) is a stub.
+    # Stage 5 — the ML classifier. Generalises instead of looking up, so a
+    # name that is in no catalog can still be placed. It declines below
+    # classifier.MIN_CONFIDENCE, because a wrong category is silent and a
+    # deferred one merely costs a tap. See classifier.py for the measurements
+    # behind that threshold.
+    predicted, confidence = classifier.get().predict(name)
+    if predicted is not None and confidence >= classifier.MIN_CONFIDENCE:
+        return Match(
+            item_name=raw_name,
+            category=predicted,
+            subcategory=None,
+            confidence=round(confidence, 3),
+            step=STEP_ML,
+            method="ml_ngram_nb",
+            matched_on=None,
+            needs_review=False,
+        )
+
 
     # Step 0 — receipt-level fallback. Only reached when nothing item-level
     # matched, and only populated for unambiguous single-category merchants

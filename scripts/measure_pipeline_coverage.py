@@ -25,7 +25,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
 from app.db import session  # noqa: E402
-from app.services.categorization import pipeline, reference, shop_context  # noqa: E402
+from app.services.categorization import classifier, pipeline, reference, shop_context  # noqa: E402
 
 GOLD_DIR = (
     pathlib.Path(__file__).resolve().parents[2]
@@ -73,6 +73,7 @@ async def main() -> None:
 
     await session.open_pool()
     await reference.load()
+    await classifier.load()
     print(f"reference cache: {reference.get().stats()}\n")
 
     matches = [await pipeline.categorize_one(n, shop_context.resolve(seen[n]))

@@ -196,3 +196,12 @@ or committee presentation.**
 ## Subcategories (migration 0008)
 
 `products.subcategory` is populated for **1,252 of 5,186** rows (24.1%), from each retailer's own taxonomy. 7-Eleven's 3,934 rows are NULL because that scrape carries no subcategory signal — see `HANDOVER.md` §11. Regenerate the mapping with `seed/build_subcategory_seed.py`.
+
+
+## Migration 0009 — assignee categories
+
+`assignments` carries nullable `category` / `subcategory`, and
+`user_expense_lines` prefers them over the payer's on a share line
+(`coalesce(a.category, ei.category)`). NULL means inherit, so existing rows
+were unaffected. An assignee may set their own category; name, price and date
+stay the payer's. See `HANDOVER.md` §12.

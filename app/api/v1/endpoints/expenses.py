@@ -115,15 +115,27 @@ async def update_expense(
 
     Works for scanned items as well as manual ones — the History screen lets
     a user fix a category long after confirming. It does NOT work on a share
-    accepted from someone else's receipt (isShare): that row belongs to the
-    payer, and letting the assignee rewrite it would change what the payer
-    sees on their own receipt. Those return 404.
+    accepted from someone else's receipt (isShare): its name, price and date
+    belong to the payer, and letting the assignee rewrite them would change
+    what the payer sees on their own receipt. Those return 422.
+
+    An assignee MAY set their own category and subcategory on such a line
+    (migration 0009) — a category is a budgeting opinion about their own
+    money, and the two sides of a share are allowed to disagree.
     """
     _check_category(payload.category)
     try:
         row = await repo.update_item(
             user.uid, item_id, payload.name, payload.price,
             payload.category, payload.subcategory, payload.expense_date,
+        )
+    except repo.ShareNotEditable as e:
+        # Not a 404: the row exists and is genuinely this user's spending.
+        # They just cannot rewrite the receipt it came from.
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            f"Only the person who paid can change the {e.field} of a shared "
+            "item. You can still categorize your own share.",
         )
     except repo.ExpenseNotFound:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Expense not found.")

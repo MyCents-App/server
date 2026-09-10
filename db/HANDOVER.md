@@ -461,3 +461,74 @@ Three things were needed, each measured rather than guessed:
    100%, 0.80 fell to 75%, 0.70 to 64%, and answering everything gave 100%
    coverage at 41% precision. A wrong category is silent; a declined one costs
    a tap.
+
+---
+
+## 12. Migration 0009 — an assignee categorises their own share · 10 Sep 2026
+
+Applied live and verified: `assignments` has `category` / `subcategory`, the
+constraint exists, and the view rebuilt.
+
+**What it adds.** Nullable `category` and `subcategory` on `assignments`, and
+a `user_expense_lines` share branch that reads
+`coalesce(a.category, ei.category)`.
+
+**Why.** A category is a *budgeting opinion about one person's own money*, and
+the two sides of a share are allowed to disagree — Alice files a group dinner
+under Food & Dining while Bob files his ฿30 under Entertainment. Before this
+the share branch read `ei.category` for both, so an assignee saw the payer's
+choice in their own history and their own category totals, permanently.
+
+**It also fixed a 404 that looked like a bug.** The id on a share line is the
+ASSIGNMENT id (`a.id as line_id`), not an `expense_items` id, so
+`PATCH /expenses/{id}` could never match and returned "Expense not found" for
+a row the user could plainly see. It now routes an assignment id to the
+assignee's own columns, and refuses name/price/date with a **422** — those
+describe the payer's receipt, and an assignee rewriting them would silently
+change another person's records.
+
+**NULL means inherit, not copy.** A share starts NULL and shows whatever the
+payer chose, so nothing changed for existing rows and a later correction on
+the payer's side still reaches an assignee who never expressed an opinion.
+Copying at accept-time would freeze the payer's first guess forever.
+
+`assignments_nobody_has_no_category` keeps both columns NULL on a nobody-share:
+there is no one there to hold an opinion.
+
+---
+
+## 13. Page-overlap de-duplication — 10 Sep 2026 (no schema change)
+
+`app/services/page_overlap.py`, applied at `POST /receipts/categorize`.
+
+A long receipt shot as two overlapping photos came back with six items
+extracted twice, summing ฿47.50 over its printed total. The engine's stitcher
+matches repeated **lines** before calling the model, and it found no seam
+because the two OCR passes read the shared region completely differently —
+one collapsed it into a run-on line of digit noise, the other produced
+different noise. Line matching had nothing to work with.
+
+The rule that replaced it works on the extracted ITEMS:
+
+1. **Only multi-page captures.** `ocr_texts` has one entry per photo; a
+   single-photo receipt has no seam and is never examined. This is what keeps
+   a shopper who buys two of the same thing safe.
+2. **Position.** Photos run top to bottom, so a duplicate can only be the tail
+   of one page reappearing as the head of the next: one contiguous run,
+   starting at the first repeated line, ending at the first line that is not a
+   repeat. At least two lines — one repeat alone cannot be told apart from
+   buying something twice.
+3. **Price, then name.** Prices must match to the satang; names are then
+   compared with a similarity ratio (stdlib `difflib`, 0.85). A price is a
+   number the OCR either read or did not; a name it can garble a dozen ways.
+
+**The printed total is reported, not required.** An earlier version refused to
+delete unless the remainder reconciled exactly. That was wrong: the same
+capture that duplicates lines also mis-reads prices and drops them, so a
+receipt with one bad price would keep its duplicates too. The real receipt
+still does not reconcile after de-duplication — it read `ผักกวางตุ้ง` at ฿109
+on one page and ฿25 on the other, and lost a ฿17.00 line — and that is the
+review screen's job, not this pass's.
+
+`tests/test_page_overlap.py` — 16 cases, including the real receipt.
+

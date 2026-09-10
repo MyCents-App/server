@@ -235,7 +235,11 @@ Reference
 History & manual entry
   GET    /api/v1/expenses                   dateFrom/dateTo/category/search/limit/offset
   POST   /api/v1/expenses                   manual entry
-  PATCH  /api/v1/expenses/{id}
+  PATCH  /api/v1/expenses/{id}             also accepts a SHARE's line id:
+                                            the assignee sets their own
+                                            category (0009). Name/price/date
+                                            on a share are 422 — they belong
+                                            to whoever paid
   DELETE /api/v1/expenses/{id}
   GET    /api/v1/receipts                   receipt-level history
 
@@ -356,6 +360,18 @@ An amount can also be corrected (`PATCH .../amount`), which returns the row to
 refuse both discard and amount changes — that money is already in the other
 person's history.
 
+**A category is per-person (migration `0009`).** An accepted share carries its
+own nullable `category`/`subcategory` on `assignments`, and
+`user_expense_lines` reads `coalesce(a.category, ei.category)`. A category is
+a budgeting opinion about one person's own money, so the two sides of a share
+may disagree — the payer files a group dinner under Food & Dining while the
+assignee files their share under Entertainment. NULL means inherit, not copy,
+so a later correction by the payer still reaches an assignee who never
+expressed an opinion. Name, price and date stay the payer's: they describe the
+receipt, and an assignee rewriting them would change another person's records.
+Note the id on a share line is the ASSIGNMENT id, which is why
+`PATCH /expenses/{id}` has to route it separately.
+
 Notification types needed (extends `NotificationType` in
 `app_notification.dart`, currently `{splitCreated, splitAccepted,
 splitRejected, splitSettled, friendRequest}`):
@@ -418,6 +434,35 @@ totals* are netted. Otherwise the receipt screen would disagree with the
 paper in the user's hand.
 
 ---
+
+## 5b. Multi-page overlap (added 10 Sep 2026)
+
+`POST /receipts/categorize` de-duplicates lines that a multi-photo capture
+extracted twice, in `app/services/page_overlap.py`.
+
+The engine already removes overlap by matching repeated OCR **lines** before
+it calls the model. On a real two-photo receipt that failed completely: the
+two passes read the shared region so differently (one collapsed it into a
+run-on line of digit noise) that no two lines matched, and six items were
+extracted twice.
+
+Working on the extracted items instead:
+
+- **Multi-page only.** `ocrTexts` has one entry per photo; a single-photo
+  receipt has no seam and is never examined. That is what keeps a shopper who
+  buys two identical things safe.
+- **Positional.** Photos run top to bottom, so a duplicate is the tail of one
+  page reappearing as the head of the next: one contiguous run, at least two
+  lines, ending at the first line that is not a repeat.
+- **Price, then name.** Prices must match to the satang; names are then
+  compared with a similarity ratio (0.85, stdlib `difflib`). A price is a
+  number the OCR either read or did not; a name it can garble a dozen ways.
+
+The printed total is **reported, not required**. An earlier version deleted
+nothing unless the remainder reconciled exactly, which meant a receipt with
+one mis-read price kept its duplicates too. Receipts may still not reconcile
+afterwards — the same capture drops and mis-reads lines — and that is what the
+review screen is for.
 
 ## 6. Push notifications (FCM)
 

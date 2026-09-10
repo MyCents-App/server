@@ -194,7 +194,64 @@ async def update_item(
         user_id, item_id, name, price, category, subcategory, expense_date,
     )
     if row is None:
-        raise ExpenseNotFound(item_id)
+        return await _update_share_category(
+            user_id, item_id, name, price, category, subcategory, expense_date
+        )
+    return row
+
+
+class ShareNotEditable(Exception):
+    """An assignee tried to change something that is not theirs to change."""
+
+    def __init__(self, field: str) -> None:
+        self.field = field
+        super().__init__(field)
+
+
+async def _update_share_category(
+    user_id: str,
+    line_id: str,
+    name: str | None,
+    price: Decimal | None,
+    category: str | None,
+    subcategory: str | None,
+    expense_date: date | None,
+) -> asyncpg.Record:
+    """Categorise a share the caller ACCEPTED from someone else's receipt.
+
+    The id on a share line is the ASSIGNMENT id, not an expense_items id, so
+    the update above cannot match it. A category is a budgeting opinion about
+    the caller's own money, so they may set their own (migration 0009) — but
+    name, price and date describe the RECEIPT and stay the payer's, because an
+    assignee rewriting those would silently change another person's records.
+    """
+    if name is not None or price is not None or expense_date is not None:
+        raise ShareNotEditable("name, price and date")
+
+    row = await session.fetch_one(
+        """
+        update assignments a
+           set category    = coalesce($3::expense_category, a.category),
+               subcategory = coalesce($4, a.subcategory)
+          from expense_items ei
+         where a.id = $2::uuid
+           and a.assignee_user_id = $1
+           and a.response_status = 'accepted'
+           and ei.id = a.item_id
+        returning a.id, ei.name, a.share_amount as price,
+                  null::numeric as quantity,
+                  coalesce(a.category, ei.category)       as category,
+                  coalesce(a.subcategory, ei.subcategory) as subcategory,
+                  ei.currency, ei.pipeline_step, ei.pipeline_confidence,
+                  ei.matched_on, false as is_manual, true as is_user_corrected,
+                  a.created_at,
+                  coalesce(ei.expense_date, ei.created_at::date) as expense_date,
+                  ei.receipt_id;
+        """,
+        user_id, line_id, category, subcategory,
+    )
+    if row is None:
+        raise ExpenseNotFound(line_id)
     return row
 
 

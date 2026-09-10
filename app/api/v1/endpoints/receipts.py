@@ -8,6 +8,8 @@
 
 from __future__ import annotations
 
+import logging
+
 from decimal import Decimal
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -23,6 +25,9 @@ from app.schemas.receipt import (
     ReceiptOut,
 )
 from app.services.categorization.pipeline import CATEGORIES
+from app.services.page_overlap import dedupe_overlapping_items
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/receipts", tags=["receipts"])
 
@@ -88,6 +93,31 @@ async def categorize(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="A receipt must carry at least one item.",
         )
+
+    # A long receipt shot as overlapping photos can arrive with the shared
+    # region extracted twice, when the two OCR passes read it differently
+    # enough that the engine's line-level stitch finds no seam. Judged against
+    # the printed total, never on a name match alone — see page_overlap.
+    # ocr_texts carries one entry per captured page, so its length is the
+    # photo count — and a receipt shot in one photo has no seam to look for.
+    overlap = dedupe_overlapping_items(
+        payload.items,
+        payload.total_amount,
+        page_count=max(len(payload.ocr_texts), 1),
+    )
+    if overlap.removed_count:
+        logger.info(
+            "receipt overlap: dropped %d duplicate line(s) for %s, "
+            "items %s -> %s against a printed total of %s (%s)",
+            overlap.removed_count,
+            user.uid,
+            overlap.before,
+            overlap.after,
+            payload.total_amount,
+            ", ".join(f"{i.name} {i.price}" for i in overlap.removed),
+        )
+        payload = payload.model_copy(update={"items": overlap.kept})
+
     receipt_id = await repo.create_and_categorize(user.uid, payload)
     return await _assemble(user.uid, receipt_id)
 

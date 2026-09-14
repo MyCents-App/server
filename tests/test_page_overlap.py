@@ -66,11 +66,22 @@ def test_real_cp_axtra_receipt_drops_its_seam():
 
     result = dedupe_overlapping_items(items, Decimal("1620.25"), page_count=2)
 
-    assert result.removed_count == 2
-    assert [i.price for i in result.removed] == [Decimal("45.00"), Decimal("65.50")]
-    assert len(result.kept) == 21
-    # The leftover gap is other faults, reported rather than forced away.
-    assert result.after == Decimal("1557.25")
+    # Three lines repeat exactly and go.
+    assert result.removed_count == 3
+    assert [i.price for i in result.removed] == [
+        Decimal("45.00"), Decimal("65.50"), Decimal("29.00")
+    ]
+    # The third is `แครอทหั่นตอก` against `แครอทหั่นดอก` — one product, one
+    # mis-read character, same price. Exactly what the similarity ratio is for.
+    assert result.removed[2].name.startswith("แครอท")
+    assert result.after == Decimal("1528.25")
+
+    # ผักกวางตุ้ง is the same product read at two prices — ฿109.00 on one page
+    # and ฿25.00 on the other. Kept and flagged: nothing here can say which
+    # price is real, and deleting the wrong copy cannot be undone.
+    assert result.suspect_count == 2
+    assert {i.price for i in result.suspects} == {Decimal("109.00"), Decimal("25.00")}
+    assert all(i.name.startswith("ผักกวางตุ้ง") for i in result.suspects)
 
 
 def test_a_single_photo_receipt_is_never_examined():
@@ -244,24 +255,28 @@ def test_similar_names_at_the_same_price_are_not_merged():
     assert names(result.kept) == ["Milk 1L", "Coke 325ml", "Milk 1L", "Coke 500ml"]
 
 
-def test_a_price_difference_ends_the_run_however_alike_the_names():
-    """The price is the anchor.
+def test_a_price_difference_flags_rather_than_deletes():
+    """A disagreeing price does not end the seam — it makes a suspect.
 
-    Same product name, different printed price, is a different line — an OCR
-    error in a price is a failure name similarity cannot repair.
+    This is the case that motivated the flag: a photo that cuts between a
+    product's name and its price line leaves the model to supply a price from
+    elsewhere, so one line comes back twice at two prices. Both copies are
+    kept, and both are marked, because nothing here can say which is real.
     """
     items = [
         Item("Rice 5kg", "215.00"),
         Item("Greens 500g", "25.00"),
-        # page 2 repeats both, but the second at another price
+        # page 2 repeats both, the second at a price it read differently
         Item("Rice 5kg", "215.00"),
         Item("Greens 500g", "109.00"),
     ]
 
     result = dedupe_overlapping_items(items, Decimal("349.00"), page_count=2)
 
-    # Run is one line, so nothing is treated as a seam.
-    assert result.removed_count == 0
+    assert result.removed_count == 1          # the rice is provable
+    assert result.suspect_count == 2          # both greens are flagged
+    assert {i.price for i in result.suspects} == {Decimal("25.00"), Decimal("109.00")}
+    assert len(result.kept) == 3              # nothing unprovable was deleted
 
 
 def test_identical_items_far_apart_are_not_touched():

@@ -33,6 +33,9 @@ class KeywordEntry:
     keyword: str
     category: str
     weight: float
+    # Null for every google-taxonomy row and for curated keywords too generic
+    # to place (`food`, `ข้าว`) — see db/seed/keyword_subcategories.json.
+    subcategory: str | None = None
 
 
 @dataclass
@@ -54,6 +57,41 @@ class ReferenceCache:
 
 
 _cache = ReferenceCache()
+
+
+# `merchants.type` is a descriptive slug of the service a merchant provides,
+# not a MyCents subcategory: `electricity`, `ride-hailing`, `streaming-video`.
+# Passing it through as a subcategory put values outside the app's vocabulary
+# into expense_items, and /analytics/by-subcategory groups on the stored
+# string — so `electricity` and `Electricity` became two slices of one thing.
+#
+# Unmapped types resolve to None rather than to a guess: a merchant match is
+# still worth having for its CATEGORY even when the service has no second
+# level in the app's lists (a loan, a condo fee).
+_MERCHANT_TYPE_SUBCATEGORY = {
+    "electricity": "Electricity",
+    "water": "Water",
+    "internet": "Internet & phone",
+    "internet-phone": "Internet & phone",
+    "mobile-internet": "Internet & phone",
+    "insurance": "Insurance",
+    "housing": "Rent & housing",
+    "public-transit": "Public transit",
+    "rail": "Public transit",
+    "bus": "Public transit",
+    "transit-card": "Public transit",
+    "ride-hailing": "Ride-hailing",
+    "taxi": "Ride-hailing",
+    "fuel": "Fuel & parking",
+    "toll": "Tolls & expressway",
+    "cinema": "Movies & cinema",
+    "streaming-video": "Streaming services",
+    "streaming-music": "Streaming services",
+    "games": "Games & gaming",
+    "app-store": "Subscriptions",
+    # Deliberately unmapped: `airline` (no travel subcategory exists) and
+    # `loan` (Bills & Utilities has no lending entry).
+}
 
 
 async def load() -> ReferenceCache:
@@ -86,7 +124,7 @@ async def load() -> ReferenceCache:
         entry = BrandEntry(
             name=row["name_en"],
             category=row["category"],
-            subcategory=row["type"],
+            subcategory=_MERCHANT_TYPE_SUBCATEGORY.get(row["type"]),
         )
         for token in [row["name_en"], row["name_th"], *(row["keywords"] or [])]:
             norm = normalize(token or "")
@@ -99,9 +137,10 @@ async def load() -> ReferenceCache:
             keyword=normalize(row["keyword"]),
             category=row["category"],
             weight=float(row["confidence_weight"] or 0.0),
+            subcategory=row["subcategory"],
         )
         for row in await session.fetch_all(
-            "select keyword, category, confidence_weight from keywords;"
+            "select keyword, category, confidence_weight, subcategory from keywords;"
         )
     ]
     # Highest weight first, then longest: the first hit while scanning is

@@ -31,6 +31,7 @@ from app.core.config import get_settings
 from app.db import session
 from app.services.categorization import classifier, reference, shop_context
 from app.services.categorization.matcher import (
+    contains_brand_token,
     contains_token,
     is_tax_line,
     normalize,
@@ -121,11 +122,15 @@ async def _fuzzy(name: str) -> Match | None:
     )
 
 
-def _brand(name: str) -> Match | None:
+def _brand(name: str, raw: str = "") -> Match | None:
     cache = reference.get()
     best_token: str | None = None
     for token in cache.brand_tokens:
-        if contains_token(name, token):
+        # contains_brand_token, not contains_token: a till welds the brand to
+        # the next word (`NiveaBodysePdrn3`), and the plain boundary rule
+        # cannot see it. Brands only — a keyword is an ordinary word and would
+        # not survive the same relaxation.
+        if contains_brand_token(name, token, raw):
             # Longest matching token wins: "café amazon" beats "amazon".
             if best_token is None or len(token) > len(best_token):
                 best_token = token
@@ -155,7 +160,11 @@ def _keyword(name: str) -> Match | None:
             return Match(
                 item_name=name,
                 category=kw.category,
-                subcategory=None,
+                # Present for the 220 curated keywords (migration 0011), null
+                # for the google-taxonomy bulk. Stage 4 is the pipeline's
+                # biggest contributor, so it was also the biggest hole in
+                # subcategory coverage.
+                subcategory=kw.subcategory,
                 confidence=kw.weight,
                 step=STEP_KEYWORD,
                 method="keyword_match",
@@ -165,7 +174,7 @@ def _keyword(name: str) -> Match | None:
     return None
 
 
-async def categorize_one(
+async def _run_stages(
     raw_name: str,
     shop: shop_context.ShopContext | None = None,
 ) -> Match:
@@ -194,8 +203,7 @@ async def categorize_one(
             hit.item_name = raw_name
             return hit
 
-    for fn in (_brand, _keyword):
-        hit = fn(name)
+    for hit in (_brand(name, raw_name), _keyword(name)):
         if hit:
             hit.item_name = raw_name
             return hit
@@ -254,3 +262,27 @@ async def categorize_items(
     await reference.ensure_loaded()
     shop = shop_context.resolve(shop_name)
     return [await categorize_one(n, shop) for n in names]
+
+
+async def categorize_one(
+    raw_name: str,
+    shop: shop_context.ShopContext | None = None,
+) -> Match:
+    """Run the pipeline, then fill in a subcategory if nothing supplied one.
+
+    The subcategory model is a FALLBACK, applied after the stages have had
+    their say and only when the winning stage left it null. A row in
+    `products` or `brands` is a recorded fact and this is an inference, so the
+    inference never overwrites the fact.
+
+    It matters most for stages 1-2: 3,934 of the catalogue's 5,190 products —
+    every 7-Eleven row — carry no subcategory at all, so an exact match on the
+    shop people scan most could name a category and nothing else. Stages 4 and
+    5 benefit too.
+    """
+    match = await _run_stages(raw_name, shop)
+    if match.category and not match.subcategory:
+        inferred = classifier.predict_subcategory(match.category, match.item_name)
+        if inferred:
+            match.subcategory = inferred
+    return match

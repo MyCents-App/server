@@ -46,6 +46,10 @@ def _item_out(row) -> CategorizedItemOut:
         # Null category IS the "awaiting review" state (migration 0004).
         needs_review=row["category"] is None,
         is_user_corrected=row["is_user_corrected"],
+        is_duplicate_suspect=(
+            row["is_duplicate_suspect"]
+            if "is_duplicate_suspect" in row else False
+        ),
     )
 
 
@@ -118,7 +122,22 @@ async def categorize(
         )
         payload = payload.model_copy(update={"items": overlap.kept})
 
-    receipt_id = await repo.create_and_categorize(user.uid, payload)
+    # Suspects are kept, not deleted: nothing here can say which of two
+    # disagreeing prices is the real one, and deleting the wrong copy cannot
+    # be undone. They are flagged so the review screen points at them.
+    suspect_indices = {
+        i for i, item in enumerate(overlap.kept)
+        if any(s is item for s in overlap.suspects)
+    }
+    if suspect_indices:
+        logger.info(
+            "receipt overlap: %d line(s) flagged for review for %s (%s)",
+            len(suspect_indices), user.uid,
+            ", ".join(f"{i.name} {i.price}" for i in overlap.suspects),
+        )
+    receipt_id = await repo.create_and_categorize(
+        user.uid, payload, duplicate_suspects=suspect_indices
+    )
     return await _assemble(user.uid, receipt_id)
 
 

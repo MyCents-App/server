@@ -84,6 +84,25 @@ MIN_CLASS_ROWS = 300.0
 `Bills & Utilities` (48 rows) was the source of several confident nonsense
 answers before this existed."""
 
+SUB_MIN_CONFIDENCE = 0.99
+"""The subcategory model's floor, and far stricter than MIN_CONFIDENCE above.
+
+From a sweep on a held-out fifth of the labelled rows: at 0.99 it answers 83%
+of them at 97% precision, at 0.90 it answers 86% at 97%, and answering
+everything drops to 91%. Kept at 0.99 because a subcategory is a nicety — the
+category is what analytics and budgets are built on — so there is no reason to
+trade precision for the last few percent of coverage."""
+
+SUB_MIN_CLASS_ROWS = 30.0
+"""Weighted rows a SUBCATEGORY needs before it can be predicted.
+
+Much lower than MIN_CLASS_ROWS, and it has to be: no subcategory in the
+catalogue reaches 300 rows (the largest, `Drinks & beverages`, has 236). Left
+at 300 the model collapsed to one class per category and scored **29.5%**
+precision; at 30 it scores 96.3%. The floor exists to drop the truly empty
+classes — `Food delivery` has one row, `Dental` has one — not to demand
+hundreds."""
+
 ALPHA = 0.2
 """Laplace smoothing. Low because the vocabulary is large and sparse."""
 
@@ -193,9 +212,37 @@ class NgramNaiveBayes:
 
 _model = NgramNaiveBayes()
 
+# One subcategory model per category, because by the time this is asked the
+# category is already decided — by any stage, not only this one. Framing it as
+# "which subcategory of THIS category" rather than one flat model over every
+# subcategory in the app keeps each model's classes few and mutually
+# exclusive.
+_sub_models: dict[str, NgramNaiveBayes] = {}
+
 
 def get() -> NgramNaiveBayes:
     return _model
+
+
+def predict_subcategory(category: str, name: str) -> str | None:
+    """A subcategory for an item whose category is already known.
+
+    Returns None rather than a guess when the model is unsure or the category
+    has no model at all. Called as a FALLBACK — never over a subcategory a
+    lookup already supplied, because a row in `products` or `brands` is a
+    recorded fact and this is an inference.
+
+    The gap this fills is mostly 7-Eleven: 3,934 of the catalogue's 5,190
+    products have no subcategory, so stages 1 and 2 could match a 7-Eleven
+    item exactly and still return nothing for its second level.
+    """
+    model = _sub_models.get(category)
+    if model is None:
+        return None
+    predicted, confidence = model.predict(name)
+    if predicted is None or confidence < SUB_MIN_CONFIDENCE:
+        return None
+    return predicted
 
 
 async def load() -> NgramNaiveBayes:
@@ -235,4 +282,53 @@ async def load() -> NgramNaiveBayes:
         "stage 5 classifier trained: %d samples, %d classes, %d n-grams",
         _model.rows, len(_model.classes), _model._vocab_size,
     )
+
+    await _load_subcategory_models()
     return _model
+
+
+async def _load_subcategory_models() -> None:
+    """Train one subcategory model per category, from the rows that have one."""
+    by_category: dict[str, list[tuple[str, str, float]]] = {}
+
+    for row in await session.fetch_all(
+        "select name, category, subcategory from products "
+        " where category is not null and subcategory is not null;"
+    ):
+        value = _normalize(row["name"] or "")
+        if not value:
+            continue
+        bucket = by_category.setdefault(row["category"], [])
+        bucket.append((value, row["subcategory"], 1.0))
+        if len(value) > TRUNCATE_OVER:
+            bucket.append((value[: TRUNCATE_TO[0]], row["subcategory"], 1.0))
+
+    for row in await session.fetch_all(
+        "select keyword, category, subcategory, confidence_weight from keywords "
+        " where category is not null and subcategory is not null;"
+    ):
+        value = _normalize(row["keyword"] or "")
+        if value and float(row["confidence_weight"] or 0) >= 0.70:
+            by_category.setdefault(row["category"], []).append(
+                (value, row["subcategory"], KEYWORD_WEIGHT)
+            )
+
+    global _sub_models
+    trained: dict[str, NgramNaiveBayes] = {}
+    previous = MIN_CLASS_ROWS
+    try:
+        # The subcategory models need their own, much lower class floor.
+        globals()["MIN_CLASS_ROWS"] = SUB_MIN_CLASS_ROWS
+        for category, samples in by_category.items():
+            model = NgramNaiveBayes().fit(samples)
+            if model.classes:
+                trained[category] = model
+    finally:
+        globals()["MIN_CLASS_ROWS"] = previous
+
+    _sub_models = trained
+    logger.info(
+        "subcategory models trained: %s",
+        ", ".join(f"{c} ({len(m.classes)})" for c, m in sorted(trained.items()))
+        or "none",
+    )

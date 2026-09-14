@@ -1,0 +1,333 @@
+{
+  "_note": "Subcategory for the 226 hand-curated keywords, so a stage-4 match can return one. The 2,087 google-taxonomy keywords are deliberately left null: they are noisy, rarely fire, and assigning a subcategory to each would be inventing detail. Food & Dining uses descriptive values from the Groceries vocabulary (Meat & seafood, Dairy & eggs) for ingredient keywords, exactly as migration 0008 did for products — the app's Food & Dining list is about eating out, and a pack of pork belongs to neither 'Restaurants' nor 'Other'. /analytics/by-subcategory groups on the stored string, so an accurate label beats an empty one.",
+  "_skipped": {
+    "อาหาร": "Thai for 'food', generic. Matches any dish; no subcategory is more true than another.",
+    "ข้าว": "Thai for 'rice'. The grain (Condiments & cooking) and a rice dish (Street food) print identically.",
+    "salad": "A side in a restaurant, a supermarket pack, or a home ingredient.",
+    "บันเทิง": "Thai for 'entertainment', generic — the category name itself.",
+    "ค่าเดินทาง": "Thai for 'travel cost'. Covers transit, fuel and taxi alike.",
+    "food": "English for 'food', generic — same reason as อาหาร.",
+    "นม": "Thai for 'milk'. A carton is Dairy & eggs, but it also sits inside drink names (ชานม = milk tea). Left null so the subcategory model decides from the whole name instead of a two-character substring.",
+    "ไข่": "Thai for 'egg' — and the first half of ไข่มุก, 'pearl'. It matched bubble milk tea as Dairy & eggs. Same reasoning as นม."
+  },
+  "mapping": {
+    "Food & Dining": {
+      "Drinks & beverages": [
+        "americano",
+        "beer",
+        "drink",
+        "energy drink",
+        "frappe",
+        "iced latte",
+        "latte",
+        "milkshake",
+        "smoothie",
+        "soft drink",
+        "tea",
+        "กาแฟ",
+        "เครื่องดื่ม",
+        "เครื่องดื่มชูกำลัง",
+        "ชา",
+        "น้ำ",
+        "น้ำอัดลม",
+        "เบียร์",
+        "เหล้า",
+        "น้ำแข็ง",
+        "น้าแข็ง"
+      ],
+      "Bakery & desserts": [
+        "biscuit",
+        "bread",
+        "cake",
+        "dessert",
+        "honey toast",
+        "ขนม",
+        "ขนมปัง",
+        "เบเกอรี่",
+        "ไอศกรีม",
+        "ช็อกโกแลต",
+        "ลูกอม",
+        "ซาลาเปา"
+      ],
+      "Snacks & sweets": [
+        "potato chips",
+        "snack",
+        "cereal"
+      ],
+      "Meat & seafood": [
+        "beef",
+        "chicken",
+        "crab stick",
+        "fish",
+        "fish ball",
+        "pork",
+        "shrimp",
+        "กุ้ง",
+        "ไก่",
+        "ทูน่า",
+        "เนื้อ",
+        "เนื้อย่าง",
+        "เนื้อวัว",
+        "ปลา",
+        "ปูอัด",
+        "ลูกชิ้นปลา",
+        "หมู",
+        "หมูล้วน",
+        "หมูลัวน",
+        "หมูสไลซ์",
+        "ไส้กรอก"
+      ],
+      "Dairy & eggs": [
+        "butter",
+        "egg",
+        "fresh milk",
+        "yogurt"
+      ],
+      "Fresh produce": [
+        "fresh produce",
+        "fruit",
+        "vegetable",
+        "ผลไม้",
+        "ผัก",
+        "กล้วย"
+      ],
+      "Condiments & cooking": [
+        "cooking oil",
+        "fish sauce",
+        "oyster sauce",
+        "sauce",
+        "sugar",
+        "jasmine rice"
+      ],
+      "Instant & frozen": [
+        "frozen",
+        "instant noodle"
+      ],
+      "Restaurants": [
+        "restaurant",
+        "buffet",
+        "shabu",
+        "sukiyaki",
+        "sushi",
+        "sashimi",
+        "บุฟเฟ่ต์",
+        "ชาบู",
+        "หมูกระทะ"
+      ],
+      "Fast food": [
+        "burger",
+        "fries",
+        "pizza",
+        "แซนด์วิช"
+      ],
+      "Street food": [
+        "pad thai",
+        "fried rice",
+        "noodle",
+        "curry",
+        "green curry",
+        "tom yum",
+        "soup",
+        "set meal",
+        "ก๋วยเตี๋ยว",
+        "ข้าวผัด",
+        "ข้าวกล่อง",
+        "แกง",
+        "ผัด"
+      ],
+      "Food delivery": [
+        "delivery fee"
+      ]
+    },
+    "Transport": {
+      "Public transit": [
+        "bus",
+        "train",
+        "train ticket",
+        "transit",
+        "top-up transit",
+        "fare",
+        "ค่าโดยสาร",
+        "รถไฟฟ้า",
+        "ตั๋ว"
+      ],
+      "Ride-hailing": [
+        "ride",
+        "taxi"
+      ],
+      "Fuel & parking": [
+        "diesel",
+        "fuel",
+        "gasoline",
+        "petrol",
+        "parking"
+      ],
+      "Tolls & expressway": [
+        "expressway",
+        "highway",
+        "toll"
+      ]
+    },
+    "Shopping": {
+      "Clothing & shoes": [
+        "clothes",
+        "dress",
+        "jacket",
+        "pants",
+        "shirt",
+        "shoes",
+        "fashion",
+        "accessories"
+      ],
+      "Beauty & cosmetics": [
+        "cosmetic",
+        "foundation",
+        "lipstick",
+        "perfume",
+        "serum",
+        "skincare",
+        "lotion"
+      ],
+      "Electronics & gadgets": [
+        "electronics"
+      ]
+    },
+    "Bills & Utilities": {
+      "Electricity": [
+        "electric",
+        "electric bill",
+        "electricity",
+        "ค่าไฟ"
+      ],
+      "Water": [
+        "water bill",
+        "ค่าน้ำ"
+      ],
+      "Internet & phone": [
+        "broadband",
+        "fiber",
+        "internet",
+        "mobile",
+        "mobile package",
+        "top-up",
+        "ค่าโทรศัพท์",
+        "เติมเงิน",
+        "อินเทอร์เน็ต"
+      ],
+      "Rent & housing": [
+        "rent"
+      ],
+      "Insurance": [
+        "insurance premium"
+      ],
+      "Subscriptions": [
+        "subscription"
+      ]
+    },
+    "Health & Wellness": {
+      "Pharmacy & medicine": [
+        "antihistamine",
+        "capsule",
+        "drug",
+        "medicine",
+        "painkiller",
+        "pharmacy",
+        "tablet",
+        "ยา",
+        "ยาแก้ปวด",
+        "ยาแก้แพ้",
+        "ยาหยอดตา"
+      ],
+      "Personal care": [
+        "sanitizer",
+        "shampoo",
+        "sunscreen",
+        "toothbrush",
+        "toothpaste",
+        "ครีม",
+        "เซรั่ม",
+        "แปรงสีฟัน",
+        "โลชั่น",
+        "สบู่"
+      ],
+      "Supplements & vitamins": [
+        "supplement",
+        "vitamin",
+        "วิตามิน"
+      ],
+      "Doctor & clinic": [
+        "checkup",
+        "clinic",
+        "doctor",
+        "hospital"
+      ],
+      "Dental": [
+        "dental"
+      ],
+      "Fitness & gym": [
+        "fitness",
+        "gym"
+      ]
+    },
+    "Groceries": {
+      "Household supplies": [
+        "detergent",
+        "dish soap",
+        "fabric softener",
+        "floor cleaner",
+        "laundry",
+        "paper towel",
+        "tissue",
+        "toilet paper",
+        "กระดาษชำระ",
+        "น้ำยาถูพื้น",
+        "น้ำยาล้างจาน",
+        "ผงซักฟอก"
+      ]
+    },
+    "Entertainment": {
+      "Movies & cinema": [
+        "cinema",
+        "movie",
+        "movie ticket",
+        "ภาพยนตร์"
+      ],
+      "Streaming services": [
+        "streaming"
+      ],
+      "Games & gaming": [
+        "game",
+        "arcade"
+      ],
+      "Events & concerts": [
+        "concert"
+      ],
+      "Social & nightlife": [
+        "karaoke",
+        "คาราโอเกะ"
+      ],
+      "Hobbies": [
+        "bowling",
+        "amusement"
+      ]
+    },
+    "Education": {
+      "Tuition & fees": [
+        "tuition",
+        "enrollment fee",
+        "ค่าเรียน"
+      ],
+      "Courses & workshops": [
+        "course fee",
+        "workshop"
+      ],
+      "Books & materials": [
+        "textbook",
+        "หนังสือ"
+      ],
+      "Software & tools": [
+        "software license"
+      ]
+    }
+  }
+}

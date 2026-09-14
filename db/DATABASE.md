@@ -205,3 +205,19 @@ or committee presentation.**
 (`coalesce(a.category, ei.category)`). NULL means inherit, so existing rows
 were unaffected. An assignee may set their own category; name, price and date
 stay the payer's. See `HANDOVER.md` §12.
+
+
+## Migrations 0010-0011 — overlap flags and keyword subcategories
+
+`expense_items.is_duplicate_suspect` marks a line a multi-photo capture may
+have doubled where the prices disagree, so the review screen can point at it
+instead of asking the user to re-read the whole receipt (`HANDOVER.md` §14).
+
+`keywords.subcategory` lets a stage-4 match name a subcategory, populated from
+`seed/keyword_subcategories.json` for the 220 curated keywords only — the 2,087
+google-taxonomy rows stay NULL by design (`HANDOVER.md` §15).
+
+Together with a per-category subcategory classifier and a fix to
+`merchants.type` (a slug, never a subcategory), subcategory coverage on real
+scanned items went 53% -> 79%.
+

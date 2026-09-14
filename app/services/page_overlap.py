@@ -124,6 +124,19 @@ def _norm(name: str) -> str:
     return " ".join((name or "").split()).casefold()
 
 
+def _same_name(a: tuple[str, Decimal], b: tuple[str, Decimal]) -> bool:
+    """Whether two lines name the same product, price ignored.
+
+    Used only INSIDE a seam, where the alternative explanation — two
+    different products with near-identical Thai names, a few lines apart, at
+    a page boundary — is far less likely than one line read twice with one
+    price misread.
+    """
+    if a[0] == b[0]:
+        return True
+    return SequenceMatcher(None, a[0], b[0]).ratio() >= SIMILARITY_THRESHOLD
+
+
 def _same_line(a: tuple[str, Decimal], b: tuple[str, Decimal]) -> bool:
     """Whether two (name, price) pairs are one receipt line read twice.
 
@@ -157,26 +170,43 @@ def dedupe_overlapping_items(
     if page_count < 2:
         return OverlapResult(kept, [], before, before, [])
 
-    run = _overlap_run(kept, price_of, name_of)
+    proven, suspect = _overlap_run(kept, price_of, name_of)
     # A seam is at least two lines. One repeated line carries no positional
     # evidence at all — "photographed twice" and "bought twice" look identical
     # — and acting on it deletes a real purchase.
-    if len(run) < 2:
+    if len(proven) + len(suspect) < 2:
         return OverlapResult(kept, [], before, before, [])
 
-    drop = set(run)
+    seam_start = min(proven + suspect)
+    # Flag both halves of every unproven pair, before anything is removed, so
+    # the indices still refer to the list the caller handed in.
+    flagged = set()
+    for idx in suspect:
+        flagged.add(idx)
+        partner = _partner_of(kept, idx, seam_start, price_of, name_of)
+        if partner is not None:
+            flagged.add(partner)
+
+    drop = set(proven)
     removed = [kept[i] for i in sorted(drop)]
     survivors = [item for i, item in enumerate(kept) if i not in drop]
+    suspects = [kept[i] for i in sorted(flagged)]
     after = sum((Decimal(str(price_of(i))) for i in survivors), Decimal("0"))
-    return OverlapResult(survivors, removed, before, after, [])
+    return OverlapResult(survivors, removed, before, after, suspects)
 
 
-def _overlap_run(items: list, price_of, name_of) -> list[int]:
-    """Indices of the contiguous block that repeats earlier lines.
+def _overlap_run(items: list, price_of, name_of) -> tuple[list[int], list[int]]:
+    """The contiguous block that repeats earlier lines.
 
-    Starts at the first line that repeats one above it — that is where the
-    second page's head begins — and ends at the first line that does not,
-    because the seam cannot resume once it has broken.
+    Returns `(proven, suspect)` indices. A line is PROVEN a duplicate when its
+    price matches to the satang and its name is near-identical. It is a
+    SUSPECT when the name matches but the price does not — which happens when
+    a photo cuts between a product's name and its price line, leaving the
+    model to supply a price from somewhere else.
+
+    A suspect does not end the run. It is still part of the seam; it is just
+    not safe to delete, because nothing here can say which of the two prices
+    is the real one.
     """
     def key(item) -> tuple[str, Decimal]:
         return (_norm(name_of(item)), Decimal(str(price_of(item))))
@@ -191,17 +221,37 @@ def _overlap_run(items: list, price_of, name_of) -> list[int]:
         seen.append(k)
 
     if start is None:
-        return []
+        return [], []
 
     # Everything above the seam is what a page-2 line may repeat. Frozen here:
     # a duplicate inside the run must match something from the FIRST page, not
     # another line of the run.
     above = [key(items[i]) for i in range(start)]
 
-    run: list[int] = []
+    proven: list[int] = []
+    suspect: list[int] = []
     for idx in range(start, len(items)):
         k = key(items[idx])
-        if not any(_same_line(k, earlier) for earlier in above):
+        if any(_same_line(k, earlier) for earlier in above):
+            proven.append(idx)
+        elif any(_same_name(k, earlier) for earlier in above):
+            suspect.append(idx)
+        else:
             break
-        run.append(idx)
-    return run
+    return proven, suspect
+
+
+def _partner_of(items: list, idx: int, limit: int, price_of, name_of) -> int | None:
+    """The earlier line a suspect is a re-read of, so BOTH can be flagged.
+
+    Flagging only the second copy would leave the user comparing a marked line
+    against an unmarked one and wondering which to trust.
+    """
+    def key(item) -> tuple[str, Decimal]:
+        return (_norm(name_of(item)), Decimal(str(price_of(item))))
+
+    target = key(items[idx])
+    for i in range(limit):
+        if _same_name(target, key(items[i])):
+            return i
+    return None

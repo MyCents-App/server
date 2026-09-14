@@ -69,6 +69,67 @@ def contains_token(haystack: str, needle: str) -> bool:
         start = idx + 1
 
 
+MIN_PREFIX_TOKEN = 4
+"""Shortest brand token allowed to match as a prefix. `mk`, `dq` and `a&w`
+stay boundary-only: two characters welded to a longer word are noise."""
+
+
+def contains_brand_token(haystack: str, needle: str, raw: str = "") -> bool:
+    """Like [contains_token], but also matches a brand welded to the next word.
+
+    A till does not print spaces the way a catalogue does. Watsons prints
+    `NiveaBodysePdrn3` and `ColgateTP Optic Health`, so the boundary rule in
+    [contains_token] rejects `nivea` and `colgate` — the brand is there, and
+    stage 3 could not see it. All four items on a real Watsons receipt reached
+    the user uncategorized for this reason.
+
+    Relaxing the rule for BRANDS specifically is safe in a way it would not be
+    for keywords: a brand is a distinctive made-up string, where a keyword is
+    an ordinary word. `egg` and `milk` turn up inside other words constantly;
+    `nivea` and `colgate` do not.
+
+    But "not constantly" is not "never". Measured across all 5,190 catalogue
+    names, a bare prefix rule produced 8 new matches of which 2 were wrong,
+    both the same shape: `major` (Major Cineplex) inside `majorette`, a
+    toy-car brand. A length floor cannot separate those cases — `majorette`
+    is longer than `nivea`.
+
+    What separates them is CASE. `NiveaBodyse` and `ColgateTP` change case
+    exactly where the word ends, because that is how a POS name is built out
+    of parts; `majorette` is one ordinary word and does not. So a prefix match
+    additionally requires a lower-to-upper transition (or a letter-to-digit
+    one) immediately after the token, read from the RAW name before
+    lowercasing.
+
+    `raw` is the item name as the engine emitted it. Without it this degrades
+    to [contains_token], which is the old, stricter behaviour.
+    """
+    if contains_token(haystack, needle):
+        return True
+    if not raw or not needle or is_thai(needle) or len(needle) < MIN_PREFIX_TOKEN:
+        return False
+
+    lowered = raw.lower()
+    n = len(needle)
+    start = 0
+    while True:
+        idx = lowered.find(needle, start)
+        if idx == -1:
+            return False
+        start = idx + 1
+        # Must still begin at a word start — a brand is a prefix of the part
+        # it belongs to, never buried inside it.
+        if idx > 0 and raw[idx - 1].isalnum():
+            continue
+        if idx + n >= len(raw):
+            continue
+        prev, nxt = raw[idx + n - 1], raw[idx + n]
+        if prev.islower() and nxt.isupper():
+            return True          # NiveaBodyse, ColgateTP
+        if prev.isalpha() and nxt.isdigit():
+            return True          # Nivea50
+
+
 # Lines the extraction engine emits that are not products and must never be
 # categorized. The engine adds a "vat"/"tax" row when tax sits on top of the
 # listed prices (engine/task.md rule 3); that amount belongs in

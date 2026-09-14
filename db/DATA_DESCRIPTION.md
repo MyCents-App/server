@@ -248,6 +248,14 @@ museums, record labels and universities scraped indiscriminately.
 Stage 4, the last item-level stage before the classifier. Matched as a
 substring for Thai and with word boundaries for Latin.
 
+**220 of them now carry a subcategory** (migration 0011), so a stage-4 match
+can name a second level. All 220 are hand-curated rows; every
+google-taxonomy row is deliberately NULL, as are eight curated keywords too
+generic to place — `food`, `อาหาร`, `ข้าว`, `salad`, `ค่าเดินทาง`, `บันเทิง`,
+and `นม`/`ไข่`, which were filing bubble milk tea as `Dairy & eggs` because
+`ไข่มุก` means "pearl". Reasons are recorded in
+`seed/keyword_subcategories.json`.
+
 ### 4.1 Keywords per category, by language
 
 | Category | Total | Thai | English | Thai share | Avg weight | Avg length |

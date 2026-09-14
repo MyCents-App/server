@@ -532,3 +532,149 @@ review screen's job, not this pass's.
 
 `tests/test_page_overlap.py` — 16 cases, including the real receipt.
 
+---
+
+## 14. Migration 0010 — flagging lines a capture may have doubled · 10 Sep 2026
+
+`expense_items.is_duplicate_suspect`, false on every existing row.
+
+The overlap pass (§13) deletes only what the seam PROVES: same price to the
+satang, near-identical name, contiguous at the page boundary. The case it
+cannot prove turned out to be the common one. On a real CP Axtra capture the
+first photo ended on `กะหล่ำปลี แพ็คละ` with the price printed on the next
+line, below the frame — so the model reused ฿95.00 from the egg tray above it
+while the second photo read the true ฿17.00. One cabbage, two lines, two
+prices, and no price comparison can match them.
+
+Guessing which price is right would be inventing data and deleting the wrong
+copy cannot be undone, so both are kept and flagged. The review screen leads
+with an amber card naming them and puts a `possible duplicate` badge on the
+rows, so the user checks two lines instead of re-reading twenty-three.
+
+Detection was extended to match this: a price disagreement no longer ENDS the
+seam scan (which is why the cabbage escaped the first version) — it continues
+the run and marks the pair. Both halves are flagged, because marking only the
+second copy leaves the user comparing a flagged line against an unflagged one.
+
+---
+
+## 15. Migration 0011 and subcategories end to end · 14 Sep 2026
+
+Subcategory coverage on real scanned items went **53% → 79%**, in three
+independent steps. Measured like-for-like over the same 34 stored items: 18
+had one, 27 would now.
+
+### `keywords.subcategory` (migration 0011)
+
+Stage 4 is the pipeline's biggest contributor (~39% of gold items) and was the
+only matching stage that could not name a subcategory, because the table had
+no column for one — measured at 1 of 13 keyword-matched items.
+
+Populated from `seed/keyword_subcategories.json` for the **220 hand-curated**
+keywords. The 2,087 google-taxonomy rows stay NULL: noisy, rarely fire, and
+assigning each a subcategory would be inventing reference data.
+
+Eight curated keywords are NULL on purpose, reasons in the file's `_skipped`
+block. Two are worth knowing because they were found by testing, not by
+reading: **`นม` (milk) and `ไข่` (egg)**. `ชานมไข่มุก` — bubble milk tea — was
+being filed as `Dairy & eggs`, because `ไข่มุก` means "pearl" and `นม` sits
+inside any milk-tea name. Left NULL, the subcategory model judges from the
+whole name instead of a two-character substring.
+
+Food & Dining ingredient keywords use descriptive values from the GROCERIES
+vocabulary (`Meat & seafood`, `Dairy & eggs`), exactly as `0008` did for
+products: the app's Food & Dining list is about eating out, and a pack of pork
+belongs to neither `Restaurants` nor `Other`.
+
+### A subcategory model, and the floor that broke it
+
+`classifier.py` now trains one subcategory model per category — the right
+framing, since the category is already decided when it is asked. It runs as a
+FALLBACK only, never over a subcategory a lookup supplied: a row in `products`
+or `brands` is a recorded fact, this is an inference.
+
+The first attempt scored **29.5% precision** and looked hopeless. The cause was
+`MIN_CLASS_ROWS = 300` — no subcategory in the catalogue reaches 300 rows (the
+largest, `Drinks & beverages`, has 236), so every model collapsed to one class.
+With its own floor of 30 it scores **96.3%** on held-out catalogue rows at a
+0.99 confidence gate:
+
+| MIN_CLASS_ROWS | coverage | precision |
+|---|---|---|
+| 300 | 56% | 29.5% |
+| 100 | 74% | 95.0% |
+| 30 | 82% | 96.3% |
+| 10 | 83% | 97.2% |
+
+**That 96% is optimistic and the report should say so.** It is measured on
+catalogue-shaped text, the same distribution as training. Spot-checking the 10
+subcategories it invented on real receipts: 7 clearly right, 1 arguable, 2
+wrong — and both wrong ones trace to stage-4 keyword substring matches, not to
+the model (see §16).
+
+The biggest gap it fills is 7-Eleven: 3,934 of 5,190 products have no
+subcategory, so stages 1-2 could match the most-scanned shop exactly and still
+return nothing for the second level.
+
+### `merchants.type` was being stored as a subcategory
+
+A pre-existing bug found while testing the above. `type` is a descriptive slug
+— `electricity`, `ride-hailing`, `streaming-video` — and it was passed straight
+through, so values outside the app's vocabulary reached `expense_items`.
+`/analytics/by-subcategory` groups on the stored string, so `electricity` and
+`Electricity` were two slices of one thing.
+
+There is now a 21-entry mapping in `reference.py`. `airline` and `loan` stay
+unmapped because no matching subcategory exists, and an unmapped type yields
+NULL rather than a guess.
+
+A side effect worth knowing: stage 0 is gated on `subcategory` being in
+`SINGLE_CATEGORY_SUBCATEGORIES`, so **merchants could never drive stage 0
+before this**. A photographed electricity bill can now file a whole receipt.
+
+---
+
+## 16. Brand matching against POS names · 14 Sep 2026
+
+A Watsons receipt arrived with every line uncategorized: `NiveaBodysePdrn3`,
+`NiveaVitCExBright50`, `ColgateTP Optic Health`.
+
+`Nivea` IS in `brands`. Stage 3 could not see it, because the Latin branch of
+`contains_token` requires alphanumeric boundaries on both sides — the rule that
+stops `ais` matching inside `raisin`. A till welds the brand to the next word,
+so the boundary never appears.
+
+`contains_brand_token` relaxes it for BRANDS only. A keyword is an ordinary
+word (`egg`, `milk` turn up inside other words constantly); a brand is a
+distinctive made-up string.
+
+Measured across all 5,190 catalogue names, a bare prefix rule produced 8 new
+matches of which **2 were wrong, both the same shape**: `major`
+(Major Cineplex) inside `majorette`, a toy-car brand. A length floor cannot
+separate those — `majorette` is longer than `nivea`.
+
+**Case does.** `NiveaBodyse` and `ColgateTP` change case exactly where the word
+ends, because that is how a POS name is assembled; `majorette` is one ordinary
+word. A prefix match therefore also requires a lower-to-upper transition (or
+letter-to-digit, for `Nivea50`) read from the RAW name before lowercasing.
+
+| corpus | without | with |
+|---|---|---|
+| gold, 237 Thai names | 68.4% | 68.4% — no change, no regression |
+| real scanned items, 42 | 79% | 79% |
+| unseen Watsons-style names, 8 | 1/8 | **5/8** |
+
+The first two are flat because both corpora are Thai receipts; this failure
+mode needs English CamelCase POS names, which they barely contain.
+
+**A data gap, not a logic one, remains:** `GarnierMenTurboBright` still fails
+because **Garnier is not in `brands` at all**. Nor are Dove, Pantene,
+Sensodyne, Vaseline or Listerine. Adding a handful of drugstore brands would do
+more for Watsons receipts than further matcher work.
+
+**Note on measuring this honestly.** The 42-item figure cannot show the gain:
+the user had already corrected that Watsons receipt by hand, and the learning
+loop wrote all four names into `products` as `user_added`, so stage 1 resolves
+them before stage 3 is reached. Any future measurement of a matcher change has
+to exclude `source='user_added'` rows or it measures the corrections instead.
+

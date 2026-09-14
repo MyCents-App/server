@@ -33,15 +33,28 @@ class ItemsAwaitingReview(Exception):
         super().__init__(f"{count} item(s) still need a category")
 
 
-async def create_and_categorize(user_id: str, payload: CategorizeRequest) -> str:
+async def create_and_categorize(
+    user_id: str,
+    payload: CategorizeRequest,
+    duplicate_suspects: set[int] | None = None,
+) -> str:
     """Persist the confirmed draft and run the pipeline over its items.
 
     Everything happens in ONE transaction: a receipt with half its items
     written is worse than no receipt at all, and the client would have no way
     to tell the difference.
 
+    `duplicate_suspects` holds indices into `payload.items` that a multi-page
+    capture may have doubled without proving it — see page_overlap. They are
+    stored as-is and flagged, so the review screen can point at them.
+
     Returns the new receipt id.
     """
+    suspect_names = {
+        (payload.items[i].name, payload.items[i].price)
+        for i in (duplicate_suspects or set())
+        if 0 <= i < len(payload.items)
+    }
     await pipeline.reference.ensure_loaded()
 
     # Split tax rows out of items before anything is stored. The engine emits
@@ -109,9 +122,10 @@ async def create_and_categorize(user_id: str, payload: CategorizeRequest) -> str
                     insert into expense_items
                         (user_id, receipt_id, name, quantity, price, currency,
                          category, subcategory, pipeline_step, pipeline_confidence,
-                         matched_on, is_manual, is_user_corrected, expense_date)
+                         matched_on, is_manual, is_user_corrected, expense_date,
+                         is_duplicate_suspect)
                     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11,
-                            false, false, $12);
+                            false, false, $12, $13);
                     """,
                     user_id, receipt_id, item.name, item.quantity, item.price,
                     payload.currency,
@@ -121,6 +135,7 @@ async def create_and_categorize(user_id: str, payload: CategorizeRequest) -> str
                     Decimal(str(match.confidence)) if match.category else None,
                     match.matched_on,
                     payload.receipt_date,
+                    (item.name, item.price) in suspect_names,
                 )
 
     return str(receipt_id)
@@ -147,7 +162,8 @@ async def list_items(receipt_id: str) -> list[asyncpg.Record]:
     return await session.fetch_all(
         """
         select id, name, price, quantity, category, subcategory,
-               pipeline_step, pipeline_confidence, matched_on, is_user_corrected
+               pipeline_step, pipeline_confidence, matched_on, is_user_corrected,
+               is_duplicate_suspect
           from expense_items
          where receipt_id = $1::uuid
          order by created_at, id;

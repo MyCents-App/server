@@ -73,6 +73,13 @@ class CategorizedItemOut(BaseModel):
     needs_review: bool = Field(default=False, serialization_alias="needsReview")
     is_user_corrected: bool = Field(default=False, serialization_alias="isUserCorrected")
 
+    # This line may be the same purchase as another on the receipt, doubled by
+    # an overlapping multi-photo capture, where the names match but the prices
+    # disagree so neither copy can be deleted safely (migration 0010).
+    is_duplicate_suspect: bool = Field(
+        default=False, serialization_alias="isDuplicateSuspect"
+    )
+
 
 class ReceiptOut(BaseModel):
     model_config = ConfigDict(populate_by_name=True)

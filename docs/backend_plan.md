@@ -515,6 +515,22 @@ are flat JSON files rather than a real database. When backend work starts:
   Python's `\b` fails on Thai combining marks, and without that fix NO Thai
   brand or keyword matches at all.
 
+**Subcategories, and where they come from (14 Sep 2026).** Stages 0-3 read one
+from `brands`/`products`; stage 4 now reads one from `keywords.subcategory`
+(migration 0011, 220 curated rows); and anything still without one falls back
+to a per-category Naive Bayes over the same catalogue, gated at 0.99
+confidence. The fallback never overwrites a looked-up value — a catalogue row
+is a recorded fact, the model is an inference. Coverage on real scanned items
+went 53% -> 79%. Also fixed here: `merchants.type` is a slug
+(`ride-hailing`), not a subcategory, and was being stored as one.
+
+**Stage 3 matches brands welded to the next word (14 Sep 2026).** A Watsons
+till prints `NiveaBodysePdrn3`, and the Latin boundary rule that stops `ais`
+matching `raisin` also stopped `nivea` matching there — a whole receipt reached
+the user uncategorized. `contains_brand_token` allows a prefix match for brands
+only, and only across a case transition, which is what separates
+`NiveaBodyse` from `majorette`. See `db/HANDOVER.md` §16.
+
 **A step 0 was added** (`app/services/categorization/shop_context.py`):
 categorize from the receipt's `shop_name` when the merchant sells a single
 category. Applied LAST, as a fallback for items nothing else resolved, so it

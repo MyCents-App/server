@@ -64,6 +64,14 @@ class Settings(BaseSettings):
     engine_api_key: str = Field(default="", alias="ENGINE_API_KEY")
     engine_timeout_s: float = Field(default=300.0, alias="ENGINE_TIMEOUT_S")
 
+    # --- translation (backfill only) ----------------------------------------
+    # Azure AI Translator, used ONLY by scripts/backfill_translations.py to
+    # fill products.name_alt once. The request path never calls a translation
+    # API: item names are served from the catalog or translated on the phone.
+    # Free tier is 2M chars/month; the whole catalog is ~100K.
+    azure_translator_key: str = Field(default="", alias="AZURE_TRANSLATOR_KEY")
+    azure_translator_region: str = Field(default="", alias="AZURE_TRANSLATOR_REGION")
+
     # --- app --------------------------------------------------------------
     environment: str = Field(default="development", alias="ENVIRONMENT")
     cors_origins: str = Field(default="*", alias="CORS_ORIGINS")

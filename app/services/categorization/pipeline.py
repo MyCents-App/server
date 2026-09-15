@@ -64,24 +64,36 @@ class Match:
     method: str
     matched_on: str | None
     needs_review: bool
+    # The catalog's English name when stage 1/2 matched a product row, else
+    # None. Display only — carried to expense_items.name_en (migration 0012);
+    # no stage matches on it beyond the lower(name_alt) lookup stage 1 always
+    # did.
+    name_alt: str | None = None
 
     def as_dict(self) -> dict:
         return asdict(self)
 
 
 _EXACT_SQL = """
-select name, category, subcategory
+select name, name_alt, category, subcategory
   from products
  where lower(name) = $1 or lower(name_alt) = $1
  limit 1;
 """
+
+# A fuzzy hit is trusted for its CATEGORY down to fuzzy_min_similarity, but
+# its English name is a different product's name unless the strings are
+# nearly the same. "Coffee" -> "Mocha Coffee 4 Pound" (sim 0.33) files the
+# item correctly and would translate it wrongly. Only OCR-noise-level
+# differences carry the name across.
+FUZZY_NAME_ALT_MIN_SIMILARITY = 0.85
 
 # `name % $1` uses the trigram GIN index; similarity() then ranks. The
 # threshold is applied in Python against the returned score rather than by
 # `%` alone, because pg_trgm.similarity_threshold is session state and this
 # keeps the decision explicit and testable.
 _FUZZY_SQL = """
-select name, category, subcategory, similarity(name, $1) as sim
+select name, name_alt, category, subcategory, similarity(name, $1) as sim
   from products
  where name % $1
  order by sim desc
@@ -102,6 +114,7 @@ async def _exact(name: str) -> Match | None:
         method="product_exact",
         matched_on=row["name"],
         needs_review=False,
+        name_alt=row["name_alt"],
     )
 
 
@@ -119,6 +132,8 @@ async def _fuzzy(name: str) -> Match | None:
         method="product_fuzzy",
         matched_on=f"{row['name']} ({float(row['sim']):.2f})",
         needs_review=False,
+        name_alt=(row["name_alt"]
+                  if float(row["sim"]) >= FUZZY_NAME_ALT_MIN_SIMILARITY else None),
     )
 
 

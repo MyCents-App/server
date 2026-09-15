@@ -59,11 +59,11 @@ async def list_items(
     """
     return await session.fetch_all(
         f"""
-        select el.line_id as id, el.name, el.amount as price, el.quantity,
+        select el.line_id as id, el.name, el.name_en, el.amount as price, el.quantity,
                el.category, el.subcategory, el.currency, el.pipeline_step,
                el.pipeline_confidence, el.matched_on, el.is_manual,
                el.is_user_corrected, el.created_at, el.expense_date,
-               el.receipt_id, el.shop_name, el.is_share
+               el.receipt_id, el.shop_name, el.shop_name_en, el.is_share
         {_BASE}
           and ($2::date is null or {EFFECTIVE_DATE} >= $2)
           and ($3::date is null or {EFFECTIVE_DATE} <= $3)
@@ -72,6 +72,7 @@ async def list_items(
           -- Search covers the item and the shop it came from, so "7-Eleven"
           -- finds a receipt's items even though none of them say "7-Eleven".
           and ($5::text  is null or el.name ilike '%%' || $5 || '%%'
+                                 or el.name_en ilike '%%' || $5 || '%%'
                                  or el.shop_name ilike '%%' || $5 || '%%')
         order by el.expense_date desc, el.created_at desc
         limit $6 offset $7;
@@ -96,6 +97,7 @@ async def count_items(
           and ($4::text[] is null or cardinality($4::text[]) = 0
                or el.category::text = any($4::text[]))
           and ($5::text  is null or el.name ilike '%%' || $5 || '%%'
+                                 or el.name_en ilike '%%' || $5 || '%%'
                                  or el.shop_name ilike '%%' || $5 || '%%');
         """,
         user_id, date_from, date_to, categories, search,
@@ -116,7 +118,7 @@ async def list_receipts(
     """
     return await session.fetch_all(
         """
-        select r.id, r.shop_name, r.receipt_date, r.total_amount, r.tax_amount,
+        select r.id, r.shop_name, r.shop_name_en, r.receipt_date, r.total_amount, r.tax_amount,
                r.basket_discount, r.currency, r.status, r.mode, r.created_at,
                count(ei.id)                                   as item_count,
                coalesce(sum(ei.price), 0)                     as items_total,
@@ -142,6 +144,7 @@ async def create_manual(
     expense_date: date | None,
     currency: str,
     quantity: Decimal | None,
+    name_en: str | None = None,
 ) -> asyncpg.Record:
     """A manually entered expense: no receipt, no pipeline, is_manual = true."""
     return await session.fetch_one(
@@ -149,14 +152,15 @@ async def create_manual(
         insert into expense_items
             (user_id, receipt_id, name, quantity, price, currency, category,
              subcategory, pipeline_step, pipeline_confidence, matched_on,
-             is_manual, is_user_corrected, expense_date)
+             is_manual, is_user_corrected, expense_date, name_en)
         values ($1, null, $2, $3, $4, $5, $6, $7, 6, 1.0, null, true, false,
-                coalesce($8, current_date))
-        returning id, name, price, quantity, category, subcategory, currency,
+                coalesce($8, current_date), $9)
+        returning id, name, name_en, price, quantity, category, subcategory, currency,
                   pipeline_step, pipeline_confidence, matched_on, is_manual,
                   is_user_corrected, created_at, expense_date, receipt_id;
         """,
         user_id, name, quantity, price, currency, category, subcategory, expense_date,
+        name_en,
     )
 
 
@@ -168,6 +172,7 @@ async def update_item(
     category: str | None,
     subcategory: str | None,
     expense_date: date | None,
+    name_en: str | None = None,
 ) -> asyncpg.Record:
     """Edit a row the user actually owns.
 
@@ -179,6 +184,7 @@ async def update_item(
         """
         update expense_items ei
            set name         = coalesce($3, ei.name),
+               name_en      = coalesce($8, ei.name_en),
                price        = coalesce($4, ei.price),
                category     = coalesce($5::expense_category, ei.category),
                subcategory  = coalesce($6, ei.subcategory),
@@ -186,16 +192,16 @@ async def update_item(
                is_user_corrected = case when $5 is not null and not ei.is_manual
                                         then true else ei.is_user_corrected end
          where ei.id = $2::uuid and ei.user_id = $1
-        returning ei.id, ei.name, ei.price, ei.quantity, ei.category, ei.subcategory,
-                  ei.currency, ei.pipeline_step, ei.pipeline_confidence,
+        returning ei.id, ei.name, ei.name_en, ei.price, ei.quantity, ei.category,
+                  ei.subcategory, ei.currency, ei.pipeline_step, ei.pipeline_confidence,
                   ei.matched_on, ei.is_manual, ei.is_user_corrected,
                   ei.created_at, ei.expense_date, ei.receipt_id;
         """,
-        user_id, item_id, name, price, category, subcategory, expense_date,
+        user_id, item_id, name, price, category, subcategory, expense_date, name_en,
     )
     if row is None:
         return await _update_share_category(
-            user_id, item_id, name, price, category, subcategory, expense_date
+            user_id, item_id, name, price, category, subcategory, expense_date, name_en
         )
     return row
 
@@ -216,6 +222,7 @@ async def _update_share_category(
     category: str | None,
     subcategory: str | None,
     expense_date: date | None,
+    name_en: str | None = None,
 ) -> asyncpg.Record:
     """Categorise a share the caller ACCEPTED from someone else's receipt.
 
@@ -225,7 +232,7 @@ async def _update_share_category(
     name, price and date describe the RECEIPT and stay the payer's, because an
     assignee rewriting those would silently change another person's records.
     """
-    if name is not None or price is not None or expense_date is not None:
+    if name is not None or name_en is not None or price is not None or expense_date is not None:
         raise ShareNotEditable("name, price and date")
 
     row = await session.fetch_one(
@@ -238,7 +245,7 @@ async def _update_share_category(
            and a.assignee_user_id = $1
            and a.response_status = 'accepted'
            and ei.id = a.item_id
-        returning a.id, ei.name, a.share_amount as price,
+        returning a.id, ei.name, ei.name_en, a.share_amount as price,
                   null::numeric as quantity,
                   coalesce(a.category, ei.category)       as category,
                   coalesce(a.subcategory, ei.subcategory) as subcategory,

@@ -28,6 +28,7 @@ def _out(row) -> ExpenseOut:
     return ExpenseOut(
         id=str(row["id"]),
         name=row["name"],
+        name_en=row["name_en"] if "name_en" in row else None,
         price=row["price"],
         quantity=row["quantity"],
         category=row["category"],
@@ -41,6 +42,7 @@ def _out(row) -> ExpenseOut:
         is_user_corrected=row["is_user_corrected"],
         receipt_id=str(row["receipt_id"]) if row["receipt_id"] else None,
         shop_name=row["shop_name"] if "shop_name" in row else None,
+        shop_name_en=row["shop_name_en"] if "shop_name_en" in row else None,
         is_share=row["is_share"] if "is_share" in row else False,
         created_at=row["created_at"],
     )
@@ -101,6 +103,7 @@ async def create_manual_expense(
     row = await repo.create_manual(
         user.uid, payload.name.strip(), payload.price, payload.category,
         payload.subcategory, payload.expense_date, payload.currency, payload.quantity,
+        name_en=payload.name_en.strip() if payload.name_en else None,
     )
     return _out({**dict(row), "shop_name": None})
 
@@ -128,6 +131,7 @@ async def update_expense(
         row = await repo.update_item(
             user.uid, item_id, payload.name, payload.price,
             payload.category, payload.subcategory, payload.expense_date,
+            name_en=payload.name_en,
         )
     except repo.ShareNotEditable as e:
         # Not a 404: the row exists and is genuinely this user's spending.
@@ -172,6 +176,7 @@ async def list_receipts(
         ReceiptSummary(
             id=str(r["id"]),
             shop_name=r["shop_name"],
+            shop_name_en=r["shop_name_en"],
             receipt_date=r["receipt_date"],
             total_amount=r["total_amount"],
             items_total=r["items_total"],

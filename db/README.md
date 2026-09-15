@@ -260,6 +260,17 @@ were unaffected. An assignee may set their own category; name, price and date
 stay the payer's. See `HANDOVER.md` §12.
 
 
+## Migration 0012 — English names
+
+`expense_items.name_en` and `receipts.shop_name_en` sit beside the Thai
+columns; `products.name_alt` already existed. Display only — categorization
+still runs on the Thai. Filled from the catalog on a stage-1/2 match, else
+from the app's on-device translation, and written back to `products.name_alt`
+by the learning loop. `user_expense_lines` is dropped and recreated (a column
+was added mid-list) and exposes both. One-off catalog backfill:
+`scripts/backfill_translations.py`; its output is kept in
+`seed/product_translations.csv` for `--apply-csv` after a reseed.
+
 ## Migrations 0010-0011 — overlap flags and keyword subcategories
 
 `expense_items.is_duplicate_suspect` marks a line a multi-photo capture may

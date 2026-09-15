@@ -95,13 +95,13 @@ async def create_and_categorize(
                 """
                 insert into receipts (user_id, shop_name, receipt_date, total_amount,
                                       currency, ocr_engine, status, mode,
-                                      tax_amount, basket_discount)
-                values ($1, $2, $3, $4, $5, $6, 'categorization_review', $7, $8, $9)
+                                      tax_amount, basket_discount, shop_name_en)
+                values ($1, $2, $3, $4, $5, $6, 'categorization_review', $7, $8, $9, $10)
                 returning id;
                 """,
                 user_id, payload.shop_name, payload.receipt_date, payload.total_amount,
                 payload.currency, payload.ocr_engine, payload.mode,
-                tax_amount, payload.basket_discount,
+                tax_amount, payload.basket_discount, payload.shop_name_en,
             )
 
             # sequence_index is the capture order and it matters: extraction
@@ -123,9 +123,9 @@ async def create_and_categorize(
                         (user_id, receipt_id, name, quantity, price, currency,
                          category, subcategory, pipeline_step, pipeline_confidence,
                          matched_on, is_manual, is_user_corrected, expense_date,
-                         is_duplicate_suspect)
+                         is_duplicate_suspect, name_en)
                     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11,
-                            false, false, $12, $13);
+                            false, false, $12, $13, $14);
                     """,
                     user_id, receipt_id, item.name, item.quantity, item.price,
                     payload.currency,
@@ -136,6 +136,10 @@ async def create_and_categorize(
                     match.matched_on,
                     payload.receipt_date,
                     (item.name, item.price) in suspect_names,
+                    # The catalog's English over the phone's: it was written
+                    # by a retailer or corrected by a user, not guessed by a
+                    # 30 MB on-device model (migration 0012).
+                    match.name_alt or item.name_en,
                 )
 
     return str(receipt_id)
@@ -144,7 +148,7 @@ async def create_and_categorize(
 async def get(user_id: str, receipt_id: str) -> asyncpg.Record:
     row = await session.fetch_one(
         """
-        select id, shop_name, receipt_date, total_amount, tax_amount,
+        select id, shop_name, shop_name_en, receipt_date, total_amount, tax_amount,
                basket_discount, currency, status, mode, created_at
           from receipts
          where id = $1::uuid and user_id = $2;
@@ -161,7 +165,7 @@ async def get(user_id: str, receipt_id: str) -> asyncpg.Record:
 async def list_items(receipt_id: str) -> list[asyncpg.Record]:
     return await session.fetch_all(
         """
-        select id, name, price, quantity, category, subcategory,
+        select id, name, name_en, price, quantity, category, subcategory,
                pipeline_step, pipeline_confidence, matched_on, is_user_corrected,
                is_duplicate_suspect
           from expense_items
@@ -180,6 +184,7 @@ async def patch_item(
     subcategory: str | None,
     name: str | None,
     price: Decimal | None,
+    name_en: str | None = None,
 ) -> asyncpg.Record:
     """Apply a user override.
 
@@ -191,6 +196,7 @@ async def patch_item(
         """
         update expense_items ei
            set name              = coalesce($4, ei.name),
+               name_en           = coalesce($8, ei.name_en),
                price             = coalesce($5, ei.price),
                category          = coalesce($6::expense_category, ei.category),
                subcategory       = case when $6 is not null then $7
@@ -206,11 +212,11 @@ async def patch_item(
            and ei.receipt_id = $2::uuid
            and r.id = ei.receipt_id
            and r.user_id = $1
-        returning ei.id, ei.name, ei.price, ei.quantity, ei.category, ei.subcategory,
-                  ei.pipeline_step, ei.pipeline_confidence, ei.matched_on,
-                  ei.is_user_corrected;
+        returning ei.id, ei.name, ei.name_en, ei.price, ei.quantity, ei.category,
+                  ei.subcategory, ei.pipeline_step, ei.pipeline_confidence,
+                  ei.matched_on, ei.is_user_corrected;
         """,
-        user_id, receipt_id, item_id, name, price, category, subcategory,
+        user_id, receipt_id, item_id, name, price, category, subcategory, name_en,
     )
     if row is None:
         raise ReceiptNotFound(f"{receipt_id}/{item_id}")
@@ -256,7 +262,7 @@ async def confirm(user_id: str, receipt_id: str, learn: bool) -> int:
                 # that brings that number down over time.
                 rows = await conn.fetch(
                     """
-                    select name, category, subcategory
+                    select name, name_en, category, subcategory
                       from expense_items
                      where receipt_id = $1::uuid
                        and is_user_corrected
@@ -265,6 +271,7 @@ async def confirm(user_id: str, receipt_id: str, learn: bool) -> int:
                     receipt_id,
                 )
                 for row in rows:
+                    name_en = (row["name_en"] or "").strip() or None
                     # products has no unique constraint on name alone, so
                     # check first rather than accumulating duplicates that
                     # would each have to be scanned at stage 2.
@@ -273,13 +280,24 @@ async def confirm(user_id: str, receipt_id: str, learn: bool) -> int:
                         normalize(row["name"]),
                     )
                     if exists:
+                        # Already known — but the English may not be. A
+                        # phone-side translation the user let stand fills the
+                        # gap once, for everyone (migration 0012).
+                        if name_en:
+                            await conn.execute(
+                                """
+                                update products set name_alt = $2
+                                 where lower(name) = $1 and name_alt is null;
+                                """,
+                                normalize(row["name"]), name_en,
+                            )
                         continue
                     await conn.execute(
                         """
-                        insert into products (name, category, subcategory, source)
-                        values ($1, $2, $3, 'user_added');
+                        insert into products (name, name_alt, category, subcategory, source)
+                        values ($1, $2, $3, $4, 'user_added');
                         """,
-                        row["name"].strip(), row["category"], row["subcategory"],
+                        row["name"].strip(), name_en, row["category"], row["subcategory"],
                     )
                     learned += 1
 

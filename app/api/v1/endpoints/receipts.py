@@ -36,6 +36,7 @@ def _item_out(row) -> CategorizedItemOut:
     return CategorizedItemOut(
         id=str(row["id"]),
         name=row["name"],
+        name_en=row["name_en"] if "name_en" in row else None,
         price=row["price"],
         quantity=row["quantity"],
         category=row["category"],
@@ -61,6 +62,7 @@ async def _assemble(user_id: str, receipt_id: str) -> ReceiptOut:
     return ReceiptOut(
         id=str(receipt["id"]),
         shop_name=receipt["shop_name"],
+        shop_name_en=receipt["shop_name_en"],
         receipt_date=receipt["receipt_date"],
         total_amount=receipt["total_amount"],
         tax_amount=receipt["tax_amount"],
@@ -173,6 +175,7 @@ async def patch_item(
         row = await repo.patch_item(
             user.uid, receipt_id, item_id,
             payload.category, payload.subcategory, payload.name, payload.price,
+            name_en=payload.name_en,
         )
     except repo.ReceiptNotFound:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Item not found on that receipt.")

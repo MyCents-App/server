@@ -23,6 +23,10 @@ class DraftItemIn(BaseModel):
     name: str = Field(min_length=1, max_length=500)
     price: Decimal = Field(ge=0)
     quantity: Decimal | None = Field(default=None, gt=0)
+    # The app's on-device (ML Kit) translation of `name`, if it made one.
+    # Display only — never categorized. The catalog's own English wins over
+    # it when stage 1/2 matches (migration 0012).
+    name_en: str | None = Field(default=None, alias="nameEn", max_length=500)
 
 
 class CategorizeRequest(BaseModel):
@@ -31,6 +35,7 @@ class CategorizeRequest(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 
     shop_name: str | None = Field(default=None, alias="shopName", max_length=500)
+    shop_name_en: str | None = Field(default=None, alias="shopNameEn", max_length=500)
     receipt_date: date | None = Field(default=None, alias="receiptDate")
     currency: str = Field(default="THB", max_length=3)
     mode: str = Field(default="short", pattern="^(short|long)$")
@@ -60,6 +65,9 @@ class CategorizedItemOut(BaseModel):
 
     id: str
     name: str
+    # English rendering for display; null when neither the catalog nor the
+    # app knew one. `name` stays what the receipt printed.
+    name_en: str | None = Field(default=None, serialization_alias="nameEn")
     price: Decimal
     quantity: Decimal | None = None
     category: str | None = None
@@ -86,6 +94,7 @@ class ReceiptOut(BaseModel):
 
     id: str
     shop_name: str | None = Field(default=None, serialization_alias="shopName")
+    shop_name_en: str | None = Field(default=None, serialization_alias="shopNameEn")
     receipt_date: date | None = Field(default=None, serialization_alias="receiptDate")
     total_amount: Decimal | None = Field(default=None, serialization_alias="totalAmount")
     tax_amount: Decimal | None = Field(default=None, serialization_alias="taxAmount")
@@ -115,6 +124,9 @@ class ItemPatch(BaseModel):
     category: str | None = None
     subcategory: str | None = None
     name: str | None = Field(default=None, min_length=1, max_length=500)
+    # The user corrected the English on the review screen. Flows into
+    # products.name_alt through the learning loop at confirm time.
+    name_en: str | None = Field(default=None, alias="nameEn", min_length=1, max_length=500)
     price: Decimal | None = Field(default=None, ge=0)
 
 

@@ -6,6 +6,8 @@
 !.env.example
 *-service-account.json
 serviceAccountKey.json
+secrets/*
+!secrets/README.txt
 google-services.json
 GoogleService-Info.plist
 

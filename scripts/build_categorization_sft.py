@@ -26,6 +26,10 @@ data. CATEGORIZATION.md says what to do about it.
 
 Usage:
     uv run python scripts/build_categorization_sft.py [--out DIR] [--seed 7]
+
+Connects with DATABASE_URL from the environment or server/.env — nothing
+else from .env is needed, so a read-only DSN on its own is enough (the
+`sft_reader` role exists for exactly this; see engine/train/CATEGORIZATION.md §0).
 Writes categorize_train.jsonl / categorize_val.jsonl, one {"messages": [...],
 "meta": {...}} per line, in the same chat format as the extraction SFT set.
 """
@@ -36,9 +40,12 @@ import argparse
 import asyncio
 import collections
 import json
+import os
 import pathlib
 import random
 import sys
+
+import asyncpg
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 # The prompt module lives with the engine so training and serving share it.
@@ -184,6 +191,25 @@ def brand_visits(brands: list[dict], keywords: list[dict], rng: random.Random) -
     return out
 
 
+async def _open_pool() -> None:
+    """DATABASE_URL alone is enough. app.db.session.open_pool() goes through
+    Settings, which also insists on the Firebase fields — a needless demand
+    on a machine that only builds a dataset."""
+    dsn = os.environ.get("DATABASE_URL")
+    if not dsn:
+        env = pathlib.Path(__file__).resolve().parents[1] / ".env"
+        if env.exists():
+            for line in env.read_text().splitlines():
+                if line.startswith("DATABASE_URL="):
+                    dsn = line.split("=", 1)[1].strip().strip('"').strip("'")
+    if not dsn:
+        sys.exit("DATABASE_URL is not set (environment or server/.env)")
+    session._pool = await asyncpg.create_pool(
+        dsn=dsn, min_size=1, max_size=2, statement_cache_size=0,
+        server_settings={"search_path": "public,extensions"},
+    )
+
+
 def to_record(basket: dict) -> dict:
     return {
         "messages": build_messages(basket["shop"], basket["items"], basket["labels"]),
@@ -205,7 +231,7 @@ async def main() -> None:
     args = ap.parse_args()
     rng = random.Random(args.seed)
 
-    await session.open_pool()
+    await _open_pool()
     try:
         products, keywords, brands, real = await asyncio.gather(
             load_products(), load_keywords(), load_brands(), load_real_receipts()

@@ -13,6 +13,7 @@ from decimal import Decimal
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from app.core.auth import CurrentUser, current_user
+from app.core.ratelimit import search_limit
 from app.repositories import friends as friends_repo
 from app.repositories import splits as repo
 from app.schemas.split import (
@@ -371,7 +372,7 @@ async def remove_friend(
 @router.get("/users/search", response_model=UserSearchOut)
 async def search_users(
     email: str = Query(max_length=320),
-    user: CurrentUser = Depends(current_user),
+    user: CurrentUser = Depends(search_limit.dependency()),
 ) -> UserSearchOut:
     """Resolve someone by email for a one-off share.
 

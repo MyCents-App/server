@@ -6,7 +6,7 @@ from __future__ import annotations
 from fastapi import APIRouter
 
 from app.api.v1.endpoints import (
-    analytics, categories, expenses, me, receipts, splits,
+    analytics, categories, engine, expenses, me, receipts, splits,
 )
 
 api_router = APIRouter(prefix="/api/v1")
@@ -19,6 +19,8 @@ api_router.include_router(categories.router)
 api_router.include_router(expenses.router)
 api_router.include_router(analytics.router)
 api_router.include_router(splits.router)
+# The extraction engine, behind Firebase auth so its API key stays here.
+api_router.include_router(engine.router)
 
 # Still to come:
 #   RAG insight endpoint (needs an LLM key; see .env.example)

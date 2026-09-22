@@ -86,10 +86,14 @@ def create_app() -> FastAPI:
         openapi_url=None if settings.is_production else "/openapi.json",
     )
 
+    # No credentials: auth is a bearer header the client sets explicitly,
+    # which CORS treats as an ordinary header, and nothing uses cookies.
+    # Combining "*" with allow_credentials=True makes Starlette echo any
+    # Origin back with credentials allowed — an open door for no benefit.
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,
-        allow_credentials=True,
+        allow_credentials=False,
         allow_methods=["*"],
         allow_headers=["*"],
     )

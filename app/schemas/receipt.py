@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from datetime import date, datetime
 from decimal import Decimal
+from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -50,12 +51,17 @@ class CategorizeRequest(BaseModel):
     # already carry the discount; this is kept for display and audit.
     basket_discount: Decimal | None = Field(default=None, alias="basketDiscount", ge=0)
 
-    items: list[DraftItemIn] = Field(default_factory=list)
+    # A real receipt tops out well under 200 lines; the cap is against a
+    # token holder posting tens of thousands of rows into one transaction.
+    items: list[DraftItemIn] = Field(default_factory=list, max_length=500)
 
     # One entry per captured page, in capture order. Stored on receipt_images
     # so a misread can be traced back to the page it came from without
-    # re-running OCR.
-    ocr_texts: list[str] = Field(default_factory=list, alias="ocrTexts")
+    # re-running OCR. At most the engine's page cap, each bounded — a page of
+    # OCR is a few KB, not a megabyte.
+    ocr_texts: list[Annotated[str, Field(max_length=50_000)]] = Field(
+        default_factory=list, alias="ocrTexts", max_length=5
+    )
 
     ocr_engine: str | None = Field(default="surya", alias="ocrEngine", max_length=50)
 

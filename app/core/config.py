@@ -59,8 +59,10 @@ class Settings(BaseSettings):
     auth_dev_bypass: bool = Field(default=False, alias="AUTH_DEV_BYPASS")
 
     # --- extraction engine ------------------------------------------------
-    # The GPU box running ocr_service.py + the extraction model.
-    engine_url: str = Field(default="http://127.0.0.1:8000", alias="ENGINE_URL")
+    # The GPU box running ocr_service.py + the extraction model. The app
+    # reaches it ONLY through /api/v1/engine/* here, so the key below is the
+    # only copy that exists outside the box. Empty URL = scanning disabled.
+    engine_url: str = Field(default="", alias="ENGINE_URL")
     engine_api_key: str = Field(default="", alias="ENGINE_API_KEY")
     engine_timeout_s: float = Field(default=300.0, alias="ENGINE_TIMEOUT_S")
 

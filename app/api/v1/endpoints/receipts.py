@@ -15,6 +15,7 @@ from decimal import Decimal
 from fastapi import APIRouter, Depends, HTTPException, status
 
 from app.core.auth import CurrentUser, current_user
+from app.core.ratelimit import categorize_limit
 from app.repositories import receipts as repo
 from app.schemas.receipt import (
     CategorizedItemOut,
@@ -84,7 +85,7 @@ async def _assemble(user_id: str, receipt_id: str) -> ReceiptOut:
              status_code=status.HTTP_201_CREATED)
 async def categorize(
     payload: CategorizeRequest,
-    user: CurrentUser = Depends(current_user),
+    user: CurrentUser = Depends(categorize_limit.dependency()),
 ) -> ReceiptOut:
     """Persist a user-confirmed extraction draft and categorize its items.
 

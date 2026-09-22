@@ -74,10 +74,21 @@ class Match:
         return asdict(self)
 
 
-_EXACT_SQL = """
+# A user_added row is one account's opinion until a second account agrees
+# (migration 0013): served to its adder always, to others once confirmed
+# twice. $2 is the caller's uid, or NULL for a trusted-rows-only lookup.
+_TRUSTED = """
+   and (source <> 'user_added'
+        or added_by = $2
+        or cardinality(confirmed_by) >= 2)
+"""
+
+_EXACT_SQL = f"""
 select name, name_alt, category, subcategory
   from products
- where lower(name) = $1 or lower(name_alt) = $1
+ where (lower(name) = $1 or lower(name_alt) = $1)
+{_TRUSTED}
+ order by (source <> 'user_added') desc
  limit 1;
 """
 
@@ -92,17 +103,18 @@ FUZZY_NAME_ALT_MIN_SIMILARITY = 0.85
 # threshold is applied in Python against the returned score rather than by
 # `%` alone, because pg_trgm.similarity_threshold is session state and this
 # keeps the decision explicit and testable.
-_FUZZY_SQL = """
+_FUZZY_SQL = f"""
 select name, name_alt, category, subcategory, similarity(name, $1) as sim
   from products
  where name % $1
+{_TRUSTED}
  order by sim desc
  limit 1;
 """
 
 
-async def _exact(name: str) -> Match | None:
-    row = await session.fetch_one(_EXACT_SQL, name)
+async def _exact(name: str, user_id: str | None) -> Match | None:
+    row = await session.fetch_one(_EXACT_SQL, name, user_id)
     if not row:
         return None
     return Match(
@@ -118,9 +130,9 @@ async def _exact(name: str) -> Match | None:
     )
 
 
-async def _fuzzy(name: str) -> Match | None:
+async def _fuzzy(name: str, user_id: str | None) -> Match | None:
     threshold = get_settings().fuzzy_min_similarity
-    row = await session.fetch_one(_FUZZY_SQL, name)
+    row = await session.fetch_one(_FUZZY_SQL, name, user_id)
     if not row or float(row["sim"]) < threshold:
         return None
     return Match(
@@ -192,6 +204,7 @@ def _keyword(name: str) -> Match | None:
 async def _run_stages(
     raw_name: str,
     shop: shop_context.ShopContext | None = None,
+    user_id: str | None = None,
 ) -> Match:
     """Run the stages in order and return the first confident hit.
 
@@ -213,7 +226,7 @@ async def _run_stages(
         return Match(raw_name, None, None, 0.0, STEP_REVIEW,
                      "tax_line_excluded", None, False)
 
-    for hit in (await _exact(name), await _fuzzy(name)):
+    for hit in (await _exact(name, user_id), await _fuzzy(name, user_id)):
         if hit:
             hit.item_name = raw_name
             return hit
@@ -282,6 +295,7 @@ async def categorize_items(
 async def categorize_one(
     raw_name: str,
     shop: shop_context.ShopContext | None = None,
+    user_id: str | None = None,
 ) -> Match:
     """Run the pipeline, then fill in a subcategory if nothing supplied one.
 
@@ -295,7 +309,7 @@ async def categorize_one(
     shop people scan most could name a category and nothing else. Stages 4 and
     5 benefit too.
     """
-    match = await _run_stages(raw_name, shop)
+    match = await _run_stages(raw_name, shop, user_id)
     if match.category and not match.subcategory:
         inferred = classifier.predict_subcategory(match.category, match.item_name)
         if inferred:

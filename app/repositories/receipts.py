@@ -86,7 +86,7 @@ async def create_and_categorize(
     if shop:
         logger.info("shop context: %r -> %s (%s)",
                     payload.shop_name, shop.category, shop.matched_on)
-    matches = [await pipeline.categorize_one(i.name, shop) for i in product_items]
+    matches = [await pipeline.categorize_one(i.name, shop, user_id) for i in product_items]
 
     pool = session.get_pool()
     async with pool.acquire() as conn:
@@ -275,29 +275,47 @@ async def confirm(user_id: str, receipt_id: str, learn: bool) -> int:
                     # products has no unique constraint on name alone, so
                     # check first rather than accumulating duplicates that
                     # would each have to be scanned at stage 2.
-                    exists = await conn.fetchval(
-                        "select 1 from products where lower(name) = $1 limit 1;",
+                    existing = await conn.fetchrow(
+                        """
+                        select id, source, category, confirmed_by
+                          from products where lower(name) = $1 limit 1;
+                        """,
                         normalize(row["name"]),
                     )
-                    if exists:
-                        # Already known — but the English may not be. A
-                        # phone-side translation the user let stand fills the
-                        # gap once, for everyone (migration 0012).
-                        if name_en:
-                            await conn.execute(
-                                """
-                                update products set name_alt = $2
-                                 where lower(name) = $1 and name_alt is null;
-                                """,
-                                normalize(row["name"]), name_en,
-                            )
+                    if existing:
+                        # Already known. Two things may still be learned:
+                        # the English, if none was recorded (0012), and — for
+                        # a row another account added — this account's
+                        # agreement, which is what makes it visible to
+                        # everyone else (0013). Agreement means the SAME
+                        # category; a different pick is a dispute, not a
+                        # confirmation, and changes nothing.
+                        agrees = (
+                            existing["source"] == "user_added"
+                            and existing["category"] == row["category"]
+                            and user_id not in existing["confirmed_by"]
+                        )
+                        await conn.execute(
+                            """
+                            update products
+                               set name_alt     = coalesce(name_alt, $2),
+                                   confirmed_by = case when $3
+                                        then array_append(confirmed_by, $4)
+                                        else confirmed_by end
+                             where id = $1;
+                            """,
+                            existing["id"], name_en, agrees, user_id,
+                        )
                         continue
                     await conn.execute(
                         """
-                        insert into products (name, name_alt, category, subcategory, source)
-                        values ($1, $2, $3, $4, 'user_added');
+                        insert into products
+                            (name, name_alt, category, subcategory, source,
+                             added_by, confirmed_by)
+                        values ($1, $2, $3, $4, 'user_added', $5, array[$5]);
                         """,
-                        row["name"].strip(), name_en, row["category"], row["subcategory"],
+                        row["name"].strip(), name_en, row["category"],
+                        row["subcategory"], user_id,
                     )
                     learned += 1
 

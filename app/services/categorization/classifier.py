@@ -255,8 +255,14 @@ async def load() -> NgramNaiveBayes:
     """
     samples: list[tuple[str, str, float]] = []
 
+    # Trusted rows only: a single account's correction must not teach the
+    # model that serves everyone (migration 0013).
     for row in await session.fetch_all(
-        "select name, name_alt, category from products where category is not null;"
+        """
+        select name, name_alt, category from products
+         where category is not null
+           and (source <> 'user_added' or cardinality(confirmed_by) >= 2);
+        """
     ):
         for field in ("name", "name_alt"):
             value = _normalize(row[field] or "")

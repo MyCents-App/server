@@ -260,6 +260,16 @@ were unaffected. An assignee may set their own category; name, price and date
 stay the payer's. See `HANDOVER.md` §12.
 
 
+## Migration 0013 — user-added products need a second opinion
+
+`products.added_by` (UID) and `products.confirmed_by` (UID[]). A `user_added`
+row is served by stages 1-2 to its adder always, and to other accounts only
+once `confirmed_by` has two entries — a second account confirming the same
+item with the same category. Seeded rows are unaffected; the 16 rows that
+predate the migration are marked confirmed. The classifier trains on trusted
+rows only. Closes the hole where one account's review-screen pick became
+everyone's stage-1 hit.
+
 ## Migration 0012 — English names
 
 `expense_items.name_en` and `receipts.shop_name_en` sit beside the Thai

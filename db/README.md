@@ -260,6 +260,21 @@ were unaffected. An assignee may set their own category; name, price and date
 stay the payer's. See `HANDOVER.md` §12.
 
 
+## Migration 0014 — only a human's English reaches the catalog
+
+`expense_items.name_en_source` (`user` / `catalog` / `azure` / `device`).
+The learning loop promotes `name_en` into `products.name_alt` only when it
+is `user`. Before this it promoted machine translations nobody had
+approved — "Lamb Jasmine Rice" for shelled jasmine rice — into data every
+account sees and stage 1 matches on. The rows already written were
+retracted by the migration.
+
+**Apply it one `begin/commit` block at a time.** A multi-statement string is
+parsed in full before any of it executes, so a batch that creates the enum
+(or the column) and then uses it fails at parse time with `syntax error at
+or near 'azure'`. psql is fine; a driver sending the file as one string is
+not.
+
 ## Migration 0013 — user-added products need a second opinion
 
 `products.added_by` (UID) and `products.confirmed_by` (UID[]). A `user_added`

@@ -22,7 +22,33 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/engine", tags=["engine"])
 
-_ALLOWED_TYPES = {"image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"}
+# Sniffed from the bytes, not read from the Content-Type header. The header
+# is whatever the client chose to write — Flutter's MultipartFile sends
+# "application/octet-stream" when it cannot infer a type, which a header
+# allowlist rejects outright (a real 415 on a real photo, found on device) —
+# and a client that lies about it proves nothing either way.
+_MAGIC: tuple[tuple[bytes, str], ...] = (
+    (b"\xff\xd8\xff", "image/jpeg"),
+    (b"\x89PNG\r\n\x1a\n", "image/png"),
+)
+
+
+def _sniff(data: bytes) -> str | None:
+    """The image type these bytes actually are, or None."""
+    for prefix, mime in _MAGIC:
+        if data.startswith(prefix):
+            return mime
+    # RIFF....WEBP
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "image/webp"
+    # ISO-BMFF: ....ftyp<brand>. HEIC from an iPhone, and AVIF.
+    if data[4:8] == b"ftyp":
+        brand = data[8:12]
+        if brand in (b"heic", b"heix", b"hevc", b"hevx", b"mif1", b"msf1"):
+            return "image/heic"
+        if brand in (b"avif", b"avis"):
+            return "image/avif"
+    return None
 
 
 @router.get("/ready")
@@ -52,19 +78,22 @@ async def extract(
 
     files: list[tuple[str, bytes, str]] = []
     for upload in uploads:
-        ctype = (upload.content_type or "").lower()
-        if ctype not in _ALLOWED_TYPES:
-            raise HTTPException(
-                status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
-                f"Unsupported image type {ctype or '(none)'}.",
-            )
         data = await upload.read(MAX_UPLOAD_BYTES + 1)
         if len(data) > MAX_UPLOAD_BYTES:
             raise HTTPException(
                 status.HTTP_413_CONTENT_TOO_LARGE,
                 f"Each photo must be under {MAX_UPLOAD_BYTES // (1024 * 1024)} MB.",
             )
-        files.append((upload.filename or "page.jpg", data, ctype))
+        sniffed = _sniff(data)
+        if sniffed is None:
+            raise HTTPException(
+                status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+                "That file is not an image the scanner can read "
+                "(JPEG, PNG, WEBP, HEIC).",
+            )
+        # Forward the sniffed type, not the declared one, so the engine is
+        # told what the bytes actually are.
+        files.append((upload.filename or "page.jpg", data, sniffed))
 
     return await _forward(engine_proxy.extract(files), user)
 

@@ -11,6 +11,7 @@ import asyncpg
 from app.db import session
 from app.schemas.receipt import CategorizeRequest
 from app.services.categorization import pipeline, shop_context
+from app.services.translation import live as live_translation
 from app.services.categorization.matcher import is_tax_line, normalize
 
 logger = logging.getLogger(__name__)
@@ -96,6 +97,20 @@ async def create_and_categorize(
         shop, user_id,
     )
 
+    # Names the catalog had no English for, and which the phone either could
+    # not translate or translated badly (ML Kit renders "หอมใหญ่ปอกเปลือก" as
+    # "Michaen, peeled"). One batched call, and whatever comes back is stored
+    # on the item — the learning loop then copies it into products.name_alt,
+    # so the same item never costs a translation twice. Failure here is
+    # silent and leaves the phone's version.
+    live_english: dict[str, str] = {}
+    untranslated = [
+        item.name for item, match in zip(product_items, matches)
+        if not match.name_alt
+    ]
+    if untranslated:
+        live_english = await live_translation.translate_names(untranslated)
+
     pool = session.get_pool()
     async with pool.acquire() as conn:
         async with conn.transaction():
@@ -144,10 +159,12 @@ async def create_and_categorize(
                     match.matched_on,
                     payload.receipt_date,
                     (item.name, item.price) in suspect_names,
-                    # The catalog's English over the phone's: it was written
-                    # by a retailer or corrected by a user, not guessed by a
-                    # 30 MB on-device model (migration 0012).
-                    match.name_alt or item.name_en,
+                    # Catalog first (a retailer wrote it, or a user fixed
+                    # it), then Azure, then the phone's ML Kit — which is
+                    # offline and free but visibly the weakest of the three.
+                    (match.name_alt
+                     or live_english.get(item.name)
+                     or item.name_en),
                 )
 
     return str(receipt_id)

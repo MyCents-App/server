@@ -21,6 +21,11 @@ from app.services.engine_proxy import EngineNotConfigured, EngineReply
 
 USER = CurrentUser(uid="proxy-test-user", email="p@test.local")
 
+# Real JPEG magic bytes. The upload type is sniffed from the content, not
+# read from the Content-Type header — a header is whatever the client wrote,
+# and Flutter writes "application/octet-stream" for a perfectly good photo.
+JPEG = b"\xff\xd8\xff\xe0\x00\x10JFIF" + b"\x00" * 8
+
 
 @pytest.fixture
 def client(monkeypatch):
@@ -67,17 +72,17 @@ def test_ready_passes_through(client, engine):
 
 def test_extract_forwards_files_in_order_and_returns_body_verbatim(client, engine):
     r = client.post("/api/v1/engine/extract", files=[
-        ("files", ("p1.jpg", b"AAA", "image/jpeg")),
-        ("files", ("p2.jpg", b"BBB", "image/jpeg")),
+        ("files", ("p1.jpg", JPEG + b"AAA", "image/jpeg")),
+        ("files", ("p2.jpg", JPEG + b"BBB", "image/jpeg")),
     ])
     assert r.status_code == 200
     assert r.json() == {"ok": True, "items": []}
-    assert [f[1] for f in engine["files"]] == [b"AAA", b"BBB"]
+    assert [f[1] for f in engine["files"]] == [JPEG + b"AAA", JPEG + b"BBB"]
 
 
 def test_engine_error_status_passes_through(client, engine):
     engine["reply"]["value"] = EngineReply(413, b'{"detail": "too long"}', "application/json")
-    r = client.post("/api/v1/engine/extract", files=[("files", ("p.jpg", b"x", "image/jpeg"))])
+    r = client.post("/api/v1/engine/extract", files=[("files", ("p.jpg", JPEG, "image/jpeg"))])
     assert r.status_code == 413 and r.json()["detail"] == "too long"
 
 
@@ -86,14 +91,15 @@ def test_no_file_is_400(client, engine):
 
 
 def test_too_many_pages_is_400(client, engine):
-    files = [("files", (f"p{i}.jpg", b"x", "image/jpeg")) for i in range(6)]
+    files = [("files", (f"p{i}.jpg", JPEG, "image/jpeg")) for i in range(6)]
     assert client.post("/api/v1/engine/extract", files=files).status_code == 400
     assert "files" not in engine  # never reached the engine
 
 
 def test_oversized_upload_is_413_before_the_engine(client, engine, monkeypatch):
     monkeypatch.setattr(engine_endpoint, "MAX_UPLOAD_BYTES", 10)
-    r = client.post("/api/v1/engine/extract", files=[("files", ("p.jpg", b"x" * 11, "image/jpeg"))])
+    r = client.post("/api/v1/engine/extract",
+                    files=[("files", ("p.jpg", JPEG + b"x" * 40, "image/jpeg"))])
     assert r.status_code == 413
     assert "files" not in engine
 
@@ -103,15 +109,32 @@ def test_non_image_is_415(client, engine):
     assert r.status_code == 415
 
 
+def test_a_lying_content_type_does_not_get_through(client, engine):
+    """A PDF announcing itself as a JPEG. The header allowlist this replaced
+    would have forwarded it."""
+    r = client.post("/api/v1/engine/extract",
+                    files=[("files", ("evil.jpg", b"%PDF-1.4 ...", "image/jpeg"))])
+    assert r.status_code == 415
+    assert "files" not in engine
+
+
+def test_octet_stream_on_a_real_photo_is_accepted(client, engine):
+    """What Flutter actually sends when it cannot infer a type from the
+    filename — a real 415 on a real photo, found on the device."""
+    r = client.post("/api/v1/engine/extract",
+                    files=[("files", ("p.jpg", JPEG, "application/octet-stream"))])
+    assert r.status_code == 200
+
+
 def test_unconfigured_engine_is_503(client, engine):
     engine["reply"]["value"] = EngineNotConfigured()
-    r = client.post("/api/v1/engine/extract", files=[("files", ("p.jpg", b"x", "image/jpeg"))])
+    r = client.post("/api/v1/engine/extract", files=[("files", ("p.jpg", JPEG, "image/jpeg"))])
     assert r.status_code == 503
 
 
 def test_unreachable_engine_is_502(client, engine):
     engine["reply"]["value"] = ConnectionError("tunnel down")
-    r = client.post("/api/v1/engine/extract", files=[("files", ("p.jpg", b"x", "image/jpeg"))])
+    r = client.post("/api/v1/engine/extract", files=[("files", ("p.jpg", JPEG, "image/jpeg"))])
     assert r.status_code == 502
 
 
@@ -125,7 +148,7 @@ def test_extract_is_rate_limited_per_user(client, engine):
     burst = ratelimit.extract_limit.burst
     codes = [
         client.post("/api/v1/engine/extract",
-                    files=[("files", ("p.jpg", b"x", "image/jpeg"))]).status_code
+                    files=[("files", ("p.jpg", JPEG, "image/jpeg"))]).status_code
         for _ in range(burst + 1)
     ]
     assert codes[:burst] == [200] * burst

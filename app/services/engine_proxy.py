@@ -11,11 +11,15 @@ limited per account.
 The cost is the photo crossing the network twice (phone -> here -> engine).
 Receipts are a few MB; the engine itself takes 3-6 s. Fine.
 
-What this deliberately does NOT do: parse or validate the engine's answer.
-The response body and status go back to the app verbatim, so the contract
-in engine/RECEIPT_API.md stays the engine's to define, and the app's
-existing error handling (ok:false, 413 on a too-long receipt, HTML from a
-dead tunnel) keeps working unchanged.
+What the EXTRACTION path deliberately does NOT do: parse or validate the
+engine's answer. The response body and status go back to the app verbatim,
+so the contract in engine/RECEIPT_API.md stays the engine's to define, and
+the app's existing error handling (ok:false, 413 on a too-long receipt, HTML
+from a dead tunnel) keeps working unchanged.
+
+`categorize()` is the exception, and for a reason: its caller is the
+categorization pipeline, not the app. It needs labels or nothing, so every
+failure collapses to None and the pipeline treats it as the stage declining.
 """
 
 from __future__ import annotations
@@ -104,6 +108,49 @@ async def extract(files: list[tuple[str, bytes, str]]) -> EngineReply:
             files=[("files", (name, data, ctype)) for name, data, ctype in files],
         )
     return _reply(response)
+
+
+async def categorize(shop_name: str | None, items: list[dict]) -> list[dict] | None:
+    """Label one receipt's unresolved items. None means "no answer".
+
+    Unlike extract/extract_text, this one INTERPRETS the reply, because the
+    caller is the pipeline rather than the app: it needs labels or nothing.
+    Every failure — engine off, unreachable, overloaded, model declined,
+    malformed — is the same None, and the pipeline treats it as the stage
+    declining, which it already knows how to do.
+
+    `items` are {"name": str, "name_en": str | None} in receipt order; the
+    reply is positional and validated to the same length.
+    """
+    if not configured() or not items:
+        return None
+    payload = {
+        "shopName": shop_name,
+        "items": [{"name": i["name"], "nameEn": i.get("name_en")} for i in items],
+    }
+    try:
+        async with _client() as client:
+            response = await client.post("/v1/categorize", json=payload)
+    except httpx.HTTPError as exc:
+        logger.info("categorize unreachable: %s", exc)
+        return None
+    if response.status_code != 200:
+        logger.info("categorize returned %s", response.status_code)
+        return None
+    try:
+        body = response.json()
+    except ValueError:
+        return None
+    if not isinstance(body, dict) or not body.get("ok"):
+        return None
+    labels = body.get("items")
+    # Positional contract: anything other than one entry per item sent is
+    # unusable, and guessing which is which would be worse than declining.
+    if not isinstance(labels, list) or len(labels) != len(items):
+        logger.warning("categorize returned %s labels for %s items",
+                       len(labels) if isinstance(labels, list) else "?", len(items))
+        return None
+    return labels
 
 
 async def extract_text(payload: dict) -> EngineReply:

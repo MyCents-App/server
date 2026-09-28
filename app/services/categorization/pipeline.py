@@ -29,6 +29,7 @@ from dataclasses import dataclass, asdict
 
 from app.core.config import get_settings
 from app.db import session
+from app.services import engine_proxy
 from app.services.categorization import classifier, reference, shop_context
 from app.services.categorization.matcher import (
     contains_brand_token,
@@ -226,6 +227,24 @@ async def _run_stages(
         return Match(raw_name, None, None, 0.0, STEP_REVIEW,
                      "tax_line_excluded", None, False)
 
+    hit = await _stages_1_to_4(name, raw_name, user_id)
+    if hit:
+        return hit
+
+    hit = _stage_5_classifier(name, raw_name)
+    if hit:
+        return hit
+
+    return _fallback(raw_name, shop)
+
+
+async def _stages_1_to_4(name: str, raw_name: str, user_id: str | None) -> Match | None:
+    """The lookup stages: catalog exact, catalog fuzzy, brand, keyword.
+
+    Deterministic and cheap, so they run in front of any model — and they
+    are where Transport, Bills and Entertainment actually get caught, which
+    the catalog cannot teach a model (CATEGORIZATION.md §2).
+    """
     for hit in (await _exact(name, user_id), await _fuzzy(name, user_id)):
         if hit:
             hit.item_name = raw_name
@@ -235,12 +254,20 @@ async def _run_stages(
         if hit:
             hit.item_name = raw_name
             return hit
+    return None
 
-    # Stage 5 — the ML classifier. Generalises instead of looking up, so a
-    # name that is in no catalog can still be placed. It declines below
-    # classifier.MIN_CONFIDENCE, because a wrong category is silent and a
-    # deferred one merely costs a tap. See classifier.py for the measurements
-    # behind that threshold.
+
+def _stage_5_classifier(name: str, raw_name: str) -> Match | None:
+    """Stage 5 — the ML classifier. Generalises instead of looking up, so a
+    name that is in no catalog can still be placed. It declines below
+    classifier.MIN_CONFIDENCE, because a wrong category is silent and a
+    deferred one merely costs a tap. See classifier.py for the measurements
+    behind that threshold.
+
+    Kept as the floor under the Qwen adapter: when CATEGORIZE_WITH_ENGINE is
+    on, this answers whatever the model declined, so enabling the model can
+    add coverage but never take it away.
+    """
     predicted, confidence = classifier.get().predict(name)
     if predicted is not None and confidence >= classifier.MIN_CONFIDENCE:
         return Match(
@@ -253,13 +280,16 @@ async def _run_stages(
             matched_on=None,
             needs_review=False,
         )
+    return None
 
 
-    # Step 0 — receipt-level fallback. Only reached when nothing item-level
-    # matched, and only populated for unambiguous single-category merchants
-    # (shop_context.SINGLE_CATEGORY_SUBCATEGORIES). Confidence 0.75: below a
-    # brand hit, because it reasons from the receipt rather than the item,
-    # but comfortably above the review threshold.
+def _fallback(raw_name: str, shop: shop_context.ShopContext | None) -> Match:
+    """Step 0 — receipt-level fallback. Only reached when nothing item-level
+    matched, and only populated for unambiguous single-category merchants
+    (shop_context.SINGLE_CATEGORY_SUBCATEGORIES). Confidence 0.75: below a
+    brand hit, because it reasons from the receipt rather than the item, but
+    comfortably above the review threshold. Otherwise: stage 6, user review.
+    """
     if shop is not None:
         return Match(
             item_name=raw_name,
@@ -290,6 +320,89 @@ async def categorize_items(
     await reference.ensure_loaded()
     shop = shop_context.resolve(shop_name)
     return [await categorize_one(n, shop) for n in names]
+
+
+async def categorize_batch(
+    items: list[dict],
+    shop: shop_context.ShopContext | None = None,
+    user_id: str | None = None,
+    shop_name: str | None = None,
+) -> list[Match]:
+    """Categorize one receipt's items, using the engine model for stage 5.
+
+    `items` are {"name": str, "name_en": str | None} in receipt order.
+
+    Stages 1-4 run per item as always. Everything they leave is sent to the
+    engine in ONE request, with the shop name and the sibling items as
+    context — which is the whole reason this is a batch and not a loop: a 2B
+    model places "น้ำแข็ง" correctly only when it can see whether the receipt
+    is a hotpot restaurant or a supermarket.
+
+    Anything the model declines, or every item if the engine is off,
+    unreachable or slow, falls through to the in-process classifier and then
+    to step 0 / review — exactly the path taken when the flag is off. A
+    missing GPU can therefore never stop a receipt being saved.
+    """
+    settings = get_settings()
+    if not settings.categorize_with_engine:
+        return [await categorize_one(i["name"], shop, user_id) for i in items]
+
+    results: list[Match | None] = []
+    pending: list[tuple[int, dict]] = []
+    for index, item in enumerate(items):
+        raw_name = item["name"]
+        name = normalize(raw_name)
+        if not name:
+            results.append(Match(raw_name, None, None, 0.0, STEP_REVIEW,
+                                 "empty_name", None, True))
+            continue
+        if is_tax_line(name):
+            results.append(Match(raw_name, None, None, 0.0, STEP_REVIEW,
+                                 "tax_line_excluded", None, False))
+            continue
+        hit = await _stages_1_to_4(name, raw_name, user_id)
+        results.append(hit)
+        if hit is None:
+            pending.append((index, item))
+
+    for start in range(0, len(pending), settings.categorize_batch_size):
+        chunk = pending[start:start + settings.categorize_batch_size]
+        labels = await engine_proxy.categorize(shop_name, [i for _, i in chunk])
+        if labels is None:
+            continue
+        for (index, item), label in zip(chunk, labels):
+            category = label.get("category") if isinstance(label, dict) else None
+            if category not in CATEGORIES:
+                # The engine validates too; this is the second lock on the
+                # door, because a bad category reaches analytics silently.
+                continue
+            subcategory = label.get("subcategory") or None
+            results[index] = Match(
+                item_name=item["name"],
+                category=category,
+                subcategory=subcategory,
+                # Between a keyword match (0.70+) and a fuzzy one (0.80):
+                # it generalises rather than looking up, and it has not yet
+                # been measured on real receipts. Revisit with the eval.
+                confidence=0.85,
+                step=STEP_ML,
+                method="qwen_categorize",
+                matched_on=None,
+                needs_review=False,
+            )
+
+    out: list[Match] = []
+    for item, match in zip(items, results):
+        if match is None:
+            raw_name = item["name"]
+            match = (_stage_5_classifier(normalize(raw_name), raw_name)
+                     or _fallback(raw_name, shop))
+        if match.category and not match.subcategory:
+            inferred = classifier.predict_subcategory(match.category, match.item_name)
+            if inferred:
+                match.subcategory = inferred
+        out.append(match)
+    return out
 
 
 async def categorize_one(

@@ -86,7 +86,14 @@ async def create_and_categorize(
     if shop:
         logger.info("shop context: %r -> %s (%s)",
                     payload.shop_name, shop.category, shop.matched_on)
-    matches = [await pipeline.categorize_one(i.name, shop, user_id) for i in product_items]
+    # One call for the whole receipt: stages 1-4 per item, then everything
+    # they leave goes to the engine model together, with the shop and the
+    # sibling items as context (pipeline.categorize_batch). With
+    # CATEGORIZE_WITH_ENGINE off this is the old per-item loop exactly.
+    matches = await pipeline.categorize_batch(
+        [{"name": i.name, "name_en": i.name_en} for i in product_items],
+        shop, user_id, shop_name=payload.shop_name,
+    )
 
     pool = session.get_pool()
     async with pool.acquire() as conn:

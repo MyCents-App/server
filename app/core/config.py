@@ -66,15 +66,13 @@ class Settings(BaseSettings):
     engine_api_key: str = Field(default="", alias="ENGINE_API_KEY")
     engine_timeout_s: float = Field(default=300.0, alias="ENGINE_TIMEOUT_S")
 
-    # Stage 5 by the fine-tuned Qwen adapter on the GPU box instead of the
-    # in-process n-gram classifier. Off by default: it needs a checkpoint
-    # that does not exist yet (engine/train/CATEGORIZATION.md). When on, the
-    # classifier still answers whatever the model declines, so turning this
-    # on can add coverage but never remove it.
+    # Stage 5 by the category the joint extraction model wrote into the
+    # draft, ahead of the in-process n-gram classifier. Costs no extra call:
+    # the label arrives with the item name (engine/RECEIPT_API.md). The
+    # classifier still answers whatever the model declined, so turning this
+    # on can add coverage but never remove it. Needs an engine serving the
+    # joint checkpoint; off until one is deployed.
     categorize_with_engine: bool = Field(default=False, alias="CATEGORIZE_WITH_ENGINE")
-    # A receipt's unresolved items go in one request; beyond this they are
-    # chunked. Mirrors the engine's own ENGINE_MAX_CATEGORIZE_ITEMS.
-    categorize_batch_size: int = Field(default=100, alias="CATEGORIZE_BATCH_SIZE")
 
     # --- translation (backfill only) ----------------------------------------
     # Azure AI Translator, used ONLY by scripts/backfill_translations.py to

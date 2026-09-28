@@ -29,7 +29,6 @@ from dataclasses import dataclass, asdict
 
 from app.core.config import get_settings
 from app.db import session
-from app.services import engine_proxy
 from app.services.categorization import classifier, reference, shop_context
 from app.services.categorization.matcher import (
     contains_brand_token,
@@ -326,70 +325,49 @@ async def categorize_batch(
     items: list[dict],
     shop: shop_context.ShopContext | None = None,
     user_id: str | None = None,
-    shop_name: str | None = None,
 ) -> list[Match]:
-    """Categorize one receipt's items, using the engine model for stage 5.
+    """Categorize one receipt's items, using the engine's own category at
+    stage 5.
 
-    `items` are {"name": str, "name_en": str | None} in receipt order.
+    `items` are {"name", "name_en", "category", "subcategory"} in receipt
+    order — the user-confirmed draft, where `category` is what the joint
+    extraction model wrote while reading the receipt
+    (engine/RECEIPT_API.md, "Categories: a fallback, not the answer"). It
+    costs no extra call: the label arrived with the item name.
 
-    Stages 1-4 run per item as always. Everything they leave is sent to the
-    engine in ONE request, with the shop name and the sibling items as
-    context — which is the whole reason this is a batch and not a loop: a 2B
-    model places "น้ำแข็ง" correctly only when it can see whether the receipt
-    is a hotpot restaurant or a supermarket.
+    The order the engine's contract asks for, and the order used here:
 
-    Anything the model declines, or every item if the engine is off,
-    unreachable or slow, falls through to the in-process classifier and then
-    to step 0 / review — exactly the path taken when the flag is off. A
-    missing GPU can therefore never stop a receipt being saved.
+        1-4  catalog exact, catalog fuzzy, brand, keyword  — deterministic,
+             and they know this user's own corrections
+        5    the engine's category, for what 1-4 left
+        6    user review, when that is null too
+
+    A null category, a category outside the eight, or the flag being off all
+    land on the in-process classifier and then step 0 / review — exactly
+    where they land today. Turning the engine's category on can add coverage
+    and never remove it.
     """
     settings = get_settings()
-    if not settings.categorize_with_engine:
-        return [await categorize_one(i["name"], shop, user_id) for i in items]
+    use_engine = settings.categorize_with_engine
 
     results: list[Match | None] = []
-    pending: list[tuple[int, dict]] = []
-    for index, item in enumerate(items):
+    for item in items:
         raw_name = item["name"]
         name = normalize(raw_name)
         if not name:
             results.append(Match(raw_name, None, None, 0.0, STEP_REVIEW,
                                  "empty_name", None, True))
             continue
+        # Not a purchase: the engine's tax row (migration 0002).
         if is_tax_line(name):
             results.append(Match(raw_name, None, None, 0.0, STEP_REVIEW,
                                  "tax_line_excluded", None, False))
             continue
-        hit = await _stages_1_to_4(name, raw_name, user_id)
-        results.append(hit)
-        if hit is None:
-            pending.append((index, item))
 
-    for start in range(0, len(pending), settings.categorize_batch_size):
-        chunk = pending[start:start + settings.categorize_batch_size]
-        labels = await engine_proxy.categorize(shop_name, [i for _, i in chunk])
-        if labels is None:
-            continue
-        for (index, item), label in zip(chunk, labels):
-            category = label.get("category") if isinstance(label, dict) else None
-            if category not in CATEGORIES:
-                # The engine validates too; this is the second lock on the
-                # door, because a bad category reaches analytics silently.
-                continue
-            subcategory = label.get("subcategory") or None
-            results[index] = Match(
-                item_name=item["name"],
-                category=category,
-                subcategory=subcategory,
-                # Between a keyword match (0.70+) and a fuzzy one (0.80):
-                # it generalises rather than looking up, and it has not yet
-                # been measured on real receipts. Revisit with the eval.
-                confidence=0.85,
-                step=STEP_ML,
-                method="qwen_categorize",
-                matched_on=None,
-                needs_review=False,
-            )
+        hit = await _stages_1_to_4(name, raw_name, user_id)
+        if hit is None and use_engine:
+            hit = _stage_5_engine(item, raw_name)
+        results.append(hit)
 
     out: list[Match] = []
     for item, match in zip(items, results):
@@ -403,6 +381,36 @@ async def categorize_batch(
                 match.subcategory = inferred
         out.append(match)
     return out
+
+
+def _stage_5_engine(item: dict, raw_name: str) -> Match | None:
+    """Stage 5 — the category the extraction model wrote for this item.
+
+    Declines (None) on null, which is the model saying it could not identify
+    the item, and on anything outside the eight categories. The engine nulls
+    those itself; this is the second lock on the door, because a bad
+    category reaches analytics silently and is never corrected.
+    """
+    category = item.get("category")
+    if category not in CATEGORIES:
+        return None
+    subcategory = item.get("subcategory") or None
+    if subcategory is not None and not isinstance(subcategory, str):
+        subcategory = None
+    return Match(
+        item_name=raw_name,
+        category=category,
+        subcategory=subcategory,
+        # Between a keyword match (0.70+) and a fuzzy one (0.80). The model
+        # reads 90.0% of items correctly on receipts it never trained on
+        # (train/reports/joint_eval.md, checkpoint-125), but it generalises
+        # rather than looking up, so it sits below both.
+        confidence=0.85,
+        step=STEP_ML,
+        method="qwen_joint",
+        matched_on=None,
+        needs_review=False,
+    )
 
 
 async def categorize_one(

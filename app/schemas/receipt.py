@@ -29,6 +29,18 @@ class DraftItemIn(BaseModel):
     # it when stage 1/2 matches (migration 0012).
     name_en: str | None = Field(default=None, alias="nameEn", max_length=500)
 
+    # What the extraction model said this item is, forwarded from the engine
+    # draft (engine/RECEIPT_API.md, "Categories: a fallback, not the
+    # answer"). Used ONLY for items stages 1-4 leave unresolved, and only
+    # when CATEGORIZE_WITH_ENGINE is on. `null` means the model declined,
+    # which routes to user review. The engine nulls anything outside the
+    # eight categories, and the pipeline checks again.
+    category: str | None = Field(default=None, max_length=50)
+    # Always null from the engine today — its subcategories are right about
+    # 3 times in 4, and a wrong one would block the backend's own
+    # subcategory classifier, which only runs on nulls.
+    subcategory: str | None = Field(default=None, max_length=100)
+
 
 class CategorizeRequest(BaseModel):
     """The user-confirmed extraction draft."""

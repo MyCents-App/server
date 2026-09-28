@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import json
 
-import httpx
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -131,81 +130,3 @@ def test_extract_is_rate_limited_per_user(client, engine):
     ]
     assert codes[:burst] == [200] * burst
     assert codes[-1] == 429
-
-
-# --- categorize: the one call that interprets the reply ---------------------
-
-@pytest.fixture
-def engine_url(monkeypatch):
-    from app.core.config import get_settings
-    settings = get_settings()
-    monkeypatch.setattr(settings, "engine_url", "https://engine.test")
-    monkeypatch.setattr(settings, "engine_api_key", "k")
-    return settings
-
-
-async def _categorize(monkeypatch, handler, items=None):
-    """Run engine_proxy.categorize against a stubbed transport."""
-    real_client = engine_proxy._client
-
-    def client():
-        c = real_client()
-        c._transport = httpx.MockTransport(handler)
-        return c
-
-    monkeypatch.setattr(engine_proxy, "_client", client)
-    return await engine_proxy.categorize(
-        "7-Eleven", items or [{"name": "a", "name_en": None}, {"name": "b", "name_en": "B"}]
-    )
-
-
-async def test_categorize_returns_labels(engine_url, monkeypatch):
-    def handler(request):
-        body = json.loads(request.content)
-        assert body["shopName"] == "7-Eleven"
-        assert body["items"] == [{"name": "a", "nameEn": None}, {"name": "b", "nameEn": "B"}]
-        return httpx.Response(200, json={"ok": True, "items": [
-            {"category": "Groceries", "subcategory": None},
-            {"category": "Food & Dining", "subcategory": "Restaurants"}]})
-
-    assert await _categorize(monkeypatch, handler) == [
-        {"category": "Groceries", "subcategory": None},
-        {"category": "Food & Dining", "subcategory": "Restaurants"}]
-
-
-async def test_categorize_decline_is_none(engine_url, monkeypatch):
-    def handler(request):
-        return httpx.Response(200, json={"ok": False, "error": "model output unusable"})
-
-    assert await _categorize(monkeypatch, handler) is None
-
-
-async def test_categorize_wrong_length_is_none(engine_url, monkeypatch):
-    """The positional contract: a short list cannot be matched back by name."""
-    def handler(request):
-        return httpx.Response(200, json={"ok": True, "items": [
-            {"category": "Groceries", "subcategory": None}]})
-
-    assert await _categorize(monkeypatch, handler) is None
-
-
-async def test_categorize_http_error_is_none(engine_url, monkeypatch):
-    def handler(request):
-        return httpx.Response(503, text="overloaded")
-
-    assert await _categorize(monkeypatch, handler) is None
-
-
-async def test_categorize_html_from_a_dead_tunnel_is_none(engine_url, monkeypatch):
-    def handler(request):
-        return httpx.Response(200, text="<html>ERR_NGROK_3200</html>")
-
-    assert await _categorize(monkeypatch, handler) is None
-
-
-async def test_categorize_without_an_engine_is_none():
-    assert await engine_proxy.categorize("shop", [{"name": "a"}]) is None
-
-
-async def test_categorize_with_no_items_is_none(engine_url):
-    assert await engine_proxy.categorize("shop", []) is None

@@ -28,6 +28,11 @@ class DraftItemIn(BaseModel):
     # Display only — never categorized. The catalog's own English wins over
     # it when stage 1/2 matches (migration 0012).
     name_en: str | None = Field(default=None, alias="nameEn", max_length=500)
+    # True when the user typed or edited that English on the extraction
+    # screen. Only a human's English is promoted to the shared catalog
+    # (migration 0014) — a machine translation nobody looked at must not
+    # become reference data every other account sees.
+    name_en_edited: bool = Field(default=False, alias="nameEnEdited")
 
     # What the extraction model said this item is, forwarded from the engine
     # draft (engine/RECEIPT_API.md, "Categories: a fallback, not the

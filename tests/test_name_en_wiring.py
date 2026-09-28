@@ -98,3 +98,57 @@ def test_fuzzy_name_alt_threshold_is_well_above_the_category_threshold():
     from app.core.config import Settings
     assert pipeline.FUZZY_NAME_ALT_MIN_SIMILARITY >= 0.85
     assert pipeline.FUZZY_NAME_ALT_MIN_SIMILARITY > Settings.model_fields["fuzzy_min_similarity"].default
+
+
+# --- provenance: whose English is it? (migration 0014) ----------------------
+
+def _draft(**kw):
+    from app.schemas.receipt import DraftItemIn
+    base = {"name": "ไข่ไก่", "price": "10.00"}
+    base.update(kw)
+    return DraftItemIn.model_validate(base)
+
+
+def _match(name_alt=None):
+    return pipeline.Match("ไข่ไก่", "Groceries", None, 0.9, 1,
+                          "product_exact", None, False, name_alt=name_alt)
+
+
+def test_a_user_edit_outranks_the_catalog():
+    """They were looking at the receipt, and the catalog row may be exactly
+    what they were correcting."""
+    from app.repositories.receipts import _name_en_source
+    item = _draft(nameEn="Chicken egg", nameEnEdited=True)
+    assert _name_en_source(item, _match("ARO Egg"), {}) == "user"
+
+
+def test_catalog_beats_a_machine_translation():
+    from app.repositories.receipts import _name_en_source
+    item = _draft(nameEn="phone guess")
+    assert _name_en_source(item, _match("ARO Egg"), {"ไข่ไก่": "Azure egg"}) == "catalog"
+
+
+def test_azure_beats_the_phone():
+    from app.repositories.receipts import _name_en_source
+    item = _draft(nameEn="Michaen, peeled")
+    assert _name_en_source(item, _match(), {"ไข่ไก่": "Chicken egg"}) == "azure"
+
+
+def test_the_phone_alone_is_device():
+    from app.repositories.receipts import _name_en_source
+    assert _name_en_source(_draft(nameEn="Chicken egg"), _match(), {}) == "device"
+
+
+def test_no_english_at_all_is_null():
+    from app.repositories.receipts import _name_en_source
+    assert _name_en_source(_draft(), _match(), {}) is None
+
+
+def test_edited_flag_defaults_off():
+    """An older app build sends no flag, and its English must not be
+    treated as approved."""
+    assert _draft(nameEn="whatever").name_en_edited is False
+
+
+def test_the_flag_is_read_from_camel_case():
+    assert _draft(nameEn="x", nameEnEdited=True).name_en_edited is True

@@ -146,9 +146,9 @@ async def create_and_categorize(
                         (user_id, receipt_id, name, quantity, price, currency,
                          category, subcategory, pipeline_step, pipeline_confidence,
                          matched_on, is_manual, is_user_corrected, expense_date,
-                         is_duplicate_suspect, name_en)
+                         is_duplicate_suspect, name_en, name_en_source)
                     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11,
-                            false, false, $12, $13, $14);
+                            false, false, $12, $13, $14, $15::name_en_source);
                     """,
                     user_id, receipt_id, item.name, item.quantity, item.price,
                     payload.currency,
@@ -165,9 +165,28 @@ async def create_and_categorize(
                     (match.name_alt
                      or live_english.get(item.name)
                      or item.name_en),
+                    _name_en_source(item, match, live_english),
                 )
 
     return str(receipt_id)
+
+
+def _name_en_source(item, match, live_english: dict[str, str]) -> str | None:
+    """Where this item's English came from — and therefore whether the
+    learning loop may speak for everyone with it (migration 0014).
+
+    The user's own edit wins even over the catalog: they were looking at the
+    receipt, and the catalog row may be what they were correcting.
+    """
+    if item.name_en and item.name_en_edited:
+        return "user"
+    if match.name_alt:
+        return "catalog"
+    if live_english.get(item.name):
+        return "azure"
+    if item.name_en:
+        return "device"
+    return None
 
 
 async def get(user_id: str, receipt_id: str) -> asyncpg.Record:
@@ -222,6 +241,10 @@ async def patch_item(
         update expense_items ei
            set name              = coalesce($4, ei.name),
                name_en           = coalesce($8, ei.name_en),
+               -- Typed on the review screen, so it is a human's answer and
+               -- the learning loop may share it (0014).
+               name_en_source    = case when $8 is not null then 'user'::name_en_source
+                                        else ei.name_en_source end,
                price             = coalesce($5, ei.price),
                category          = coalesce($6::expense_category, ei.category),
                subcategory       = case when $6 is not null then $7
@@ -287,7 +310,7 @@ async def confirm(user_id: str, receipt_id: str, learn: bool) -> int:
                 # that brings that number down over time.
                 rows = await conn.fetch(
                     """
-                    select name, name_en, category, subcategory
+                    select name, name_en, name_en_source, category, subcategory
                       from expense_items
                      where receipt_id = $1::uuid
                        and is_user_corrected
@@ -296,7 +319,13 @@ async def confirm(user_id: str, receipt_id: str, learn: bool) -> int:
                     receipt_id,
                 )
                 for row in rows:
+                    # Only a human's English reaches the shared catalog. A
+                    # machine translation still shows on this receipt; it
+                    # just does not become reference data for everyone
+                    # (migration 0014).
                     name_en = (row["name_en"] or "").strip() or None
+                    if row["name_en_source"] != "user":
+                        name_en = None
                     # products has no unique constraint on name alone, so
                     # check first rather than accumulating duplicates that
                     # would each have to be scanned at stage 2.

@@ -56,12 +56,12 @@ Biore,Health & Wellness,Personal care,"{""biore"",""biore uv""}",manual
 Dettol,Health & Wellness,Personal care,"{""dettol"",""DETOL""}",manual
 Boots,Health & Wellness,Pharmacy & personal care,"{""boots"",""boots pharmacy"",""บู๊ทส์""}",manual
 Watsons,Health & Wellness,Pharmacy & personal care,"{""watsons"",""watson"",""วัตสัน""}",manual
-Big C,Food & Dining,Hypermarket,"{""big c"",""BIGC"",""บิ๊กซี""}",manual
-Lotus's,Food & Dining,Hypermarket,"{""lotus's"",""lotus"",""TESCO LOTUS"",""โลตัส""}",manual
-Tops,Food & Dining,Supermarket,"{""tops"",""tops market"",""ท็อปส์""}",manual
-7-Eleven,Food & Dining,Convenience store,"{""7-eleven"",""7 ELEVEN"",""7eleven"",""7-11"",""เซเว่น"",""เซเว่นอีเลฟเว่น""}",manual
-Makro,Food & Dining,Wholesale,"{""makro"",""siam makro"",""แมคโคร""}",manual
-FamilyMart,Food & Dining,Convenience store,"{""familymart"",""family mart"",""FM"",""แฟมิลี่มาร์ท""}",manual
+Big C,Groceries,Hypermarket,"{""big c"",""BIGC"",""บิ๊กซี""}",manual
+Lotus's,Groceries,Hypermarket,"{""lotus's"",""lotus"",""TESCO LOTUS"",""โลตัส""}",manual
+Tops,Groceries,Supermarket,"{""tops"",""tops market"",""ท็อปส์""}",manual
+7-Eleven,Groceries,Convenience store,"{""7-eleven"",""7 ELEVEN"",""7eleven"",""7-11"",""เซเว่น"",""เซเว่นอีเลฟเว่น""}",manual
+Makro,Groceries,Wholesale,"{""makro"",""siam makro"",""แมคโคร"",""แม็คโคร"",""cp axtra"",""cp axtra pcl""}",manual
+FamilyMart,Groceries,Convenience store,"{""familymart"",""family mart"",""FM"",""แฟมิลี่มาร์ท""}",manual
 Tao Kae Noi,Food & Dining,Snacks & sweets,"{""tao kae noi"",""TKNOI"",""เถ้าแก่น้อย""}",manual
 Coca-Cola,Food & Dining,Drinks & beverages,"{""coca-cola"",""coca cola"",""Coke"",""โค้ก"",""โคคา-โคล่า""}",manual
 centara hotels & resorts,Entertainment,Travel & Hospitality,"{""centarahotels&resorts""}",wikidata

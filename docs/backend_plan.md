@@ -12,9 +12,7 @@ quietly rewritten, so the reasoning stays auditable for the report.
 
 ### What is NOT built
 
-- **FCM push** (§6). Notifications are stored and readable over the API, but
-  nothing pushes to the device. Needs `firebase_messaging` on the Flutter
-  side plus a device-token column.
+- ~~**FCM push** (§6)~~ — **built 23 Oct 2026**; see §6.
 - **RAG insight endpoint.** Needs an LLM key and a decision about the
   advisor's "no API in production" rule.
 - ~~**Stage 5 (ML classifier)** remains a stub~~ — **built 7 Sep 2026.** A
@@ -464,7 +462,60 @@ one mis-read price kept its duplicates too. Receipts may still not reconcile
 afterwards — the same capture drops and mis-reads lines — and that is what the
 review screen is for.
 
+## 5c. Backup engine and category suggestions (added 23 Oct 2026)
+
+**Backup engine** — `app/services/vision_backup.py`. When the GPU engine is
+unconfigured or cannot answer, `/api/v1/engine/*` is served by DeepSeek V4.1
+Flash through OpenRouter, in the engine's own contract (`engine/RECEIPT_API.md`)
+so the app cannot tell the difference. `BACKUP_ENGINE=fallback|always|off`,
+`OPENROUTER_API_KEY`, `BACKUP_ENGINE_MODEL` in `.env`. One call reads the photo,
+judges `is_receipt`, and returns items with category and subcategory; money,
+Buddhist-era dates, VAT rows, item and basket discounts and the reconcile check
+stay in code. Thinking is disabled (it ran away on a discount-heavy receipt),
+photos are EXIF-rotated with Pillow first, output is capped at 4,096 tokens.
+~$0.001 per receipt. Sends the photo to a third party, so it is a fallback, not
+the production path the thesis describes. Full account: root `HANDOVER.md` §3k.
+
+**Category suggestions** — `categorizedItem.categoryAlternatives` on the
+review endpoints: up to two runner-up categories from the stage-5 classifier's
+ranking (`classifier.rank()`, `pipeline.alternatives()`), computed on read and
+never stored. Offered only at ≥ 0.25 and only among Food & Dining, Groceries,
+Shopping and Health & Wellness — the classes with enough training data for
+their runner-up scores to mean anything. Scores are not sent.
+
+**One backend taxonomy** — `app/services/categorization/taxonomy.py` mirrors
+the app's subcategory lists (including Food & Dining / Meat & seafood since
+23 Oct) and is what both of the above validate against. The reference tables
+still hold ~540 rows the app's lists do not allow; that is recorded and left
+alone by decision (HANDOVER §3k).
+
 ## 6. Push notifications (FCM)
+
+**BUILT 23 Oct 2026**, and one decision below went the other way:
+
+- Tokens: migration `0015_device_tokens.sql` — `device_tokens(token PK,
+  user_id, platform, updated_at)`. Keyed by the TOKEN, so a second account
+  signing in on the same phone takes the row over. `PUT/DELETE
+  /api/v1/me/device-token`; the app registers on every sign-in and token
+  refresh, and unregisters on sign-out (before the Firebase sign-out, since
+  the call is authenticated).
+- Send: `app/services/push.py`. `_notify` in `repositories/splits.py` returns
+  the notification id onto a list; the caller dispatches AFTER the transaction
+  commits, as a background task, so a rollback never announces anything and a
+  push failure never fails the request. Dead tokens (`UnregisteredError`) are
+  pruned.
+- **SUPERSEDED: data-only payload.** It sends a visible `notification`
+  payload instead, on Android channel `mycents_default` (created in
+  `MainActivity.kt`, IMPORTANCE_HIGH). With data-only, nothing at all appears
+  while the app is killed unless a background isolate runs, which Android
+  does not guarantee. The cost: the push text is composed server-side
+  (`push._text`), duplicating `notificationText` in the app's `mappers.dart` —
+  change both together. In the foreground Android draws nothing, so the app
+  shows a SnackBar with "View".
+- A split shared with one person over several items is ONE notification whose
+  `item_summary` names them all ("Coke, Chips and Ice", "… and 2 more").
+
+Original sketch, kept for the record:
 
 - Flutter: `firebase_messaging` package, register device token against the
   `User` record on login.
@@ -561,7 +612,7 @@ loop is the mechanism that closes that gap over time.
    extraction are NOT here — they run in the engine (`engine/`), which the
    app calls directly and whose JSON output it posts to `/categorize`.
    ✅ `RestApiRepository` is written and running on a physical device.
-5. ✅ Splits + notifications. ⬜ FCM push still outstanding (§6).
+5. ✅ Splits + notifications. ✅ FCM push (§6, 23 Oct 2026).
 
 Migrations `0002`–`0008` were added during this work; each is documented in
 `db/migrations/` and all eight apply clean in sequence on an empty database.

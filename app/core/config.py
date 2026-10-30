@@ -74,6 +74,38 @@ class Settings(BaseSettings):
     # joint checkpoint; off until one is deployed.
     categorize_with_engine: bool = Field(default=False, alias="CATEGORIZE_WITH_ENGINE")
 
+    # --- backup engine (a hosted vision model, via OpenRouter) ------------
+    # Reads the photo itself — no Surya, no GPU box — and answers in the
+    # engine's contract, so the app cannot tell which one served it. A
+    # BACKUP for when the GPU box is off, not the production path: it sends
+    # the photo to a third party, which the self-hosted engine exists to
+    # avoid. See services/vision_backup.py.
+    #   fallback  used only when the GPU engine is unconfigured or unreachable
+    #   always    every scan, GPU box or not — for comparing the two
+    #   off       never
+    # Inert without OPENROUTER_API_KEY whatever this says.
+    openrouter_api_key: str = Field(default="", alias="OPENROUTER_API_KEY")
+    backup_engine: str = Field(default="fallback", alias="BACKUP_ENGINE")
+    backup_engine_model: str = Field(
+        default="deepseek/deepseek-v4.1-flash", alias="BACKUP_ENGINE_MODEL"
+    )
+    backup_engine_timeout_s: float = Field(default=120.0, alias="BACKUP_ENGINE_TIMEOUT_S")
+    # Demo only: hold each OpenRouter answer this many seconds before
+    # returning it, to see how the app feels with a slower scanner. 0 = off.
+    backup_engine_delay_s: float = Field(default=0.0, ge=0, le=30,
+                                         alias="BACKUP_ENGINE_DELAY_S")
+
+    # --- a user's own Gemini key -----------------------------------------
+    # The app can send a key the USER pasted in (X-Gemini-Key); scans then go
+    # to Gemini on their quota, before or after the engines (X-Gemini-Primary).
+    # The server holds no Gemini key of its own — this only names the models,
+    # comma-separated, tried in order when one is busy or over its quota.
+    # 2.5 Flash first: 3.8 Flash answered 503 "high demand" on every one of
+    # its first real scans (23 Oct), and each refusal cost seconds.
+    gemini_model: str = Field(
+        default="gemini-2.5-flash,gemini-3.8-flash", alias="GEMINI_MODEL"
+    )
+
     # --- translation (backfill only) ----------------------------------------
     # Azure AI Translator, used ONLY by scripts/backfill_translations.py to
     # fill products.name_alt once. The request path never calls a translation

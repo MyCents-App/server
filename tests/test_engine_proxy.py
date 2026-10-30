@@ -16,7 +16,7 @@ from fastapi.testclient import TestClient
 from app.api.v1.endpoints import engine as engine_endpoint
 from app.core import ratelimit
 from app.core.auth import CurrentUser, current_user
-from app.services import engine_proxy
+from app.services import engine_proxy, vision_backup
 from app.services.engine_proxy import EngineNotConfigured, EngineReply
 
 USER = CurrentUser(uid="proxy-test-user", email="p@test.local")
@@ -58,6 +58,10 @@ def engine(monkeypatch):
     async def fake_ready():
         return {"ok": True, "model_loaded": True}
 
+    # These tests are about the GPU engine alone. Settings come from .env,
+    # and an OPENROUTER_API_KEY there would otherwise send the failure cases
+    # to the real backup engine (test_vision_backup.py covers it).
+    monkeypatch.setattr(vision_backup, "mode", lambda: "off")
     monkeypatch.setattr(engine_proxy, "extract", fake_extract)
     monkeypatch.setattr(engine_proxy, "extract_text", fake_extract_text)
     monkeypatch.setattr(engine_proxy, "ready", fake_ready)

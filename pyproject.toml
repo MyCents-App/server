@@ -19,8 +19,12 @@ dependencies = [
     # Identity provider. Verifies the Firebase ID token the Flutter app sends;
     # users.id IS the Firebase UID (db/README.md).
     "firebase-admin>=6.5",
-    "httpx>=0.27",           # calls out to the extraction engine
-    "python-multipart>=0.0.9",  # multipart uploads (receipt images)
+    "httpx>=0.27", # calls out to the extraction engine
+    "python-multipart>=0.0.9", # multipart uploads (receipt images)
+    # Backup engine only: phones store photos sideways with an EXIF rotation
+    # tag that hosted vision APIs ignore, so the photo is turned upright here.
+    "pillow>=10.4",
+    "pillow-heif>=1.8.1",
 ]
 
 [dependency-groups]

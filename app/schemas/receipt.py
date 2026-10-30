@@ -83,6 +83,11 @@ class CategorizeRequest(BaseModel):
     ocr_engine: str | None = Field(default="surya", alias="ocrEngine", max_length=50)
 
 
+class CategoryOption(BaseModel):
+    category: str
+    subcategory: str | None = None
+
+
 class CategorizedItemOut(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 
@@ -109,6 +114,13 @@ class CategorizedItemOut(BaseModel):
     # disagree so neither copy can be deleted safely (migration 0010).
     is_duplicate_suspect: bool = Field(
         default=False, serialization_alias="isDuplicateSuspect"
+    )
+
+    # The next most likely categories after `category`, best first, for the
+    # review screen to offer beside it. Empty for an item awaiting review.
+    # Computed on read (pipeline.alternatives), never stored.
+    category_alternatives: list[CategoryOption] = Field(
+        default_factory=list, serialization_alias="categoryAlternatives"
     )
 
 

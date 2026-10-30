@@ -25,7 +25,7 @@ from app.schemas.receipt import (
     ItemPatch,
     ReceiptOut,
 )
-from app.services.categorization.pipeline import CATEGORIES
+from app.services.categorization.pipeline import CATEGORIES, alternatives
 from app.services.page_overlap import dedupe_overlapping_items
 
 logger = logging.getLogger(__name__)
@@ -51,6 +51,10 @@ def _item_out(row) -> CategorizedItemOut:
         is_duplicate_suspect=(
             row["is_duplicate_suspect"]
             if "is_duplicate_suspect" in row else False
+        ),
+        category_alternatives=(
+            alternatives(row["category"], row["name"])
+            if row["category"] is not None else []
         ),
     )
 

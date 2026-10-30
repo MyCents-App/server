@@ -187,11 +187,19 @@ class NgramNaiveBayes:
         length-normalised log-likelihoods — a margin between the best class and
         the rest, not a calibrated probability. It is only ever compared
         against MIN_CONFIDENCE, which was chosen empirically on this scale."""
+        ranked = self.rank(text)
+        return ranked[0] if ranked else (None, 0.0)
+
+    def rank(self, text: str) -> list[tuple[str, float]]:
+        """Every class this model can predict, most likely first, with the
+        same softmax score `predict` reports. Empty when untrained or the text
+        has no n-grams. The scores order the classes; they are not
+        probabilities and are not meant to be shown as such."""
         if not self.trained:
-            return None, 0.0
+            return []
         grams = _grams(text)
         if not grams:
-            return None, 0.0
+            return []
 
         scores: dict[str, float] = {}
         for c in self.classes:
@@ -207,7 +215,9 @@ class NgramNaiveBayes:
         # Re-scale by length before the softmax: a longer name is more
         # evidence, and should be allowed to be more confident.
         exp = {c: math.exp((v - top) * len(grams) / 8) for c, v in scores.items()}
-        return best, exp[best] / sum(exp.values())
+        total = sum(exp.values())
+        return sorted(((c, e / total) for c, e in exp.items()),
+                      key=lambda pair: pair[1], reverse=True)
 
 
 _model = NgramNaiveBayes()

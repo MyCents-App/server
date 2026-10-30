@@ -30,6 +30,7 @@ from dataclasses import dataclass, asdict
 from app.core.config import get_settings
 from app.db import session
 from app.services.categorization import classifier, reference, shop_context
+from app.services.categorization.taxonomy import TAXONOMY
 from app.services.categorization.matcher import (
     contains_brand_token,
     contains_token,
@@ -411,6 +412,67 @@ def _stage_5_engine(item: dict, raw_name: str) -> Match | None:
         matched_on=None,
         needs_review=False,
     )
+
+
+ALTERNATIVES_SHOWN = 2
+
+ALTERNATIVE_MIN_SCORE = 0.25
+"""A runner-up is offered only at or above this classifier score.
+
+Below it the classifier's ranking is noise. On the 85 distinct item names in
+real receipts, everything under it was the classifier choosing between
+categories it had no evidence for."""
+
+ALTERNATIVE_CATEGORIES = frozenset(
+    {"Food & Dining", "Groceries", "Shopping", "Health & Wellness"}
+)
+"""The categories the classifier has enough training data to rank.
+
+Education and Transport carry 5-20x less n-gram mass than Food & Dining, and
+Naive Bayes smoothing hands thinly trained classes high scores on any text it
+has not seen. Without this, the threshold alone let through a hoodie as
+Education 0.88, cargo pants as Transport 0.68 and an electricity bill as
+Entertainment 0.79 — 44 of 85 real item names offered something, most of it
+nonsense. With it, 23 did, and what they offered is mostly the real mix-up:
+vegetables, eggs and rice between Groceries and Food & Dining."""
+
+
+def alternatives(category: str, raw_name: str) -> list[dict]:
+    """The next most likely categories for an item, after the one it got.
+
+    For the review screen: the pipeline's answer is shown selected, and these
+    beside it, dimmed, one tap away — so a near miss costs a tap rather than a
+    trip through the full picker. Computed on read, never stored. Often
+    empty: an item is only offered what the classifier has real evidence
+    for (ALTERNATIVE_MIN_SCORE, ALTERNATIVE_CATEGORIES).
+
+    Ranked by the stage-5 classifier, the only stage that scores every
+    category rather than returning one answer. The item's own category can be
+    anything, including one the classifier cannot rank. The scores order the
+    list and are deliberately not returned: they are a margin, not a
+    probability, and a "92%" on screen would claim a precision this does
+    not have.
+
+    Each carries the classifier's subcategory for that category when it is
+    confident, and only when the app offers that subcategory there.
+    """
+    name = normalize(raw_name)
+    if not name:
+        return []
+    out: list[dict] = []
+    for candidate, score in classifier.get().rank(name):
+        if score < ALTERNATIVE_MIN_SCORE:
+            break  # ranked, so everything after is weaker too
+        if candidate == category or candidate not in ALTERNATIVE_CATEGORIES:
+            continue
+        sub = classifier.predict_subcategory(candidate, raw_name)
+        out.append({
+            "category": candidate,
+            "subcategory": sub if sub in TAXONOMY.get(candidate, ()) else None,
+        })
+        if len(out) == ALTERNATIVES_SHOWN:
+            break
+    return out
 
 
 async def categorize_one(

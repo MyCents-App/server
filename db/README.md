@@ -260,6 +260,15 @@ were unaffected. An assignee may set their own category; name, price and date
 stay the payer's. See `HANDOVER.md` §12.
 
 
+## Migration 0015 — device tokens for FCM push
+
+`device_tokens(token text PK, user_id → users on delete cascade, platform,
+updated_at)`, RLS on with no policies like every other table. Additive only;
+applied 23 Oct 2026, statement by statement. Keyed by the token rather than
+(user, token): a token is one app install, and when another account signs in
+on that phone the row must MOVE, or the old account keeps receiving its
+pushes. See `docs/backend_plan.md` §6.
+
 ## Migration 0014 — only a human's English reaches the catalog
 
 `expense_items.name_en_source` (`user` / `catalog` / `azure` / `device`).

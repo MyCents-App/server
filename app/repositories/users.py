@@ -80,3 +80,30 @@ async def update_profile(
     monthly_budget: object | None,
 ) -> asyncpg.Record | None:
     return await session.fetch_one(_UPDATE, uid, display_name, avatar_url, monthly_budget)
+
+
+# Upsert on the token: when another account signs in on the same phone the
+# row moves to it, so the previous account stops getting this phone's pushes.
+_SAVE_TOKEN = """
+insert into device_tokens (token, user_id, platform)
+values ($1, $2, $3)
+on conflict (token) do update
+   set user_id = excluded.user_id,
+       platform = excluded.platform,
+       updated_at = now()
+returning token;
+"""
+
+
+async def save_device_token(uid: str, token: str, platform: str) -> None:
+    await session.fetch_value(_SAVE_TOKEN, token, uid, platform)
+
+
+async def delete_device_token(uid: str, token: str) -> None:
+    # Scoped to the caller: knowing a token is not enough to unregister
+    # somebody else's phone.
+    await session.fetch_value(
+        "with d as (delete from device_tokens where token = $1 and user_id = $2 "
+        "returning 1) select count(*) from d;",
+        token, uid,
+    )

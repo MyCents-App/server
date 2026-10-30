@@ -14,6 +14,7 @@ from decimal import Decimal, ROUND_HALF_UP
 import asyncpg
 
 from app.db import session
+from app.services import push
 from app.services.splits.state import (
     Action,
     Actor,
@@ -76,6 +77,16 @@ async def _user_by_email(conn, email: str) -> asyncpg.Record:
     return row
 
 
+def _item_summary(names: list[str], shown: int = 3) -> str:
+    """'Coke', 'Coke and Chips', 'Coke, Chips and Ice', 'Coke, Chips, Ice
+    and 2 more' — short enough for a notification line."""
+    if len(names) <= 1:
+        return names[0] if names else ""
+    if len(names) <= shown:
+        return ", ".join(names[:-1]) + " and " + names[-1]
+    return ", ".join(names[:shown]) + f" and {len(names) - shown} more"
+
+
 def _even_share(price: Decimal, ways: int) -> Decimal:
     """Split a price N ways to the satang.
 
@@ -103,6 +114,7 @@ async def create(
     recorded. Without that check any user could attach an assignment to a
     stranger's expense and push a notification about it.
     """
+    pushes: list[str] = []
     pool = session.get_pool()
     async with pool.acquire() as conn:
         async with conn.transaction():
@@ -193,7 +205,10 @@ async def create(
                 receipt_id, user_id,
             )
 
-            notified: set[str] = set()
+            # Per assignee: their first assignment (what the notification
+            # opens), every item name, and the total — so the one notification
+            # they get names everything, not only the first item.
+            per_person: dict[str, dict] = {}
             for a in assignments:
                 item = items[a.item_id]
                 # A manual expense has no shop; fall back to the item's own
@@ -245,23 +260,32 @@ async def create(
                         assignee["id"], share,
                     )
 
-                # One notification per person, not per item: three items
-                # shared with one friend is one "Alice shared with you".
-                if (assignee is not None
-                        and assignee["id"] not in notified
-                        and assignee["id"] != user_id):
-                    await _notify(
-                        conn,
-                        recipient=assignee["id"],
-                        actor=user_id,
-                        type_="splitCreated",
-                        receipt_id=receipt_id,
-                        assignment_id=assignment_id,
-                        merchant=merchant,
-                        summary=item["name"],
-                        amount=share,
-                    )
-                    notified.add(assignee["id"])
+                if assignee is not None and assignee["id"] != user_id:
+                    person = per_person.setdefault(assignee["id"], {
+                        "assignment_id": assignment_id, "merchant": merchant,
+                        "names": [], "total": Decimal("0"),
+                    })
+                    person["names"].append(item["name"])
+                    person["total"] += share
+
+            # One notification per person, not per item: three items shared
+            # with one friend is one "Alice shared Coke, Chips and Ice with
+            # you", not three pushes. It used to carry only the FIRST item's
+            # name and amount, so the others looked as if they were never
+            # shared. The detail screen it opens lists every item in the split
+            # that is theirs.
+            for recipient, person in per_person.items():
+                await _notify(
+                    conn, pushes,
+                    recipient=recipient,
+                    actor=user_id,
+                    type_="splitCreated",
+                    receipt_id=receipt_id,
+                    assignment_id=person["assignment_id"],
+                    merchant=person["merchant"],
+                    summary=_item_summary(person["names"]),
+                    amount=person["total"],
+                )
 
             # Roll the split up immediately. A split made only of nobody-shares
             # is born with nothing to wait for — every row is already
@@ -282,11 +306,13 @@ async def create(
                 split_id, split_status_for(statuses),
             )
 
+    push.dispatch(pushes)
     return str(split_id)
 
 
 async def _notify(
     conn,
+    pushes: list[str],
     recipient: str,
     actor: str | None,
     type_: str,
@@ -296,21 +322,27 @@ async def _notify(
     summary: str | None,
     amount: Decimal | None,
 ) -> None:
-    """Insert a notification.
+    """Insert a notification and queue its push.
 
     Fields are denormalized on purpose (db_plan.md §3.5): the detail view is
     then a single read, and — more importantly — the text still describes what
     actually happened even if the underlying assignment is later reassigned.
+
+    The new id goes on `pushes` rather than straight to FCM: the caller sends
+    them once the transaction commits, so a rollback never leaves the phone
+    announcing something that did not happen.
     """
-    await conn.execute(
+    notification_id = await conn.fetchval(
         """
         insert into notifications
             (user_id, type, actor_user_id, related_receipt_id,
              related_assignment_id, merchant_name, item_summary, amount)
-        values ($1, $2::notification_type, $3, $4::uuid, $5::uuid, $6, $7, $8);
+        values ($1, $2::notification_type, $3, $4::uuid, $5::uuid, $6, $7, $8)
+        returning id::text;
         """,
         recipient, type_, actor, receipt_id, assignment_id, merchant, summary, amount,
     )
+    pushes.append(notification_id)
 
 
 async def get(user_id: str, split_id: str) -> tuple[asyncpg.Record, list[asyncpg.Record]]:
@@ -398,6 +430,7 @@ async def update_share_amount(
     without their agreement — the same rule that stops an accepted share being
     withdrawn.
     """
+    pushes: list[str] = []
     pool = session.get_pool()
     async with pool.acquire() as conn:
         async with conn.transaction():
@@ -460,7 +493,7 @@ async def update_share_amount(
             # A nobody-share has no one to ask, so nothing is sent.
             if row["assignee_user_id"] is not None and row["assignee_user_id"] != user_id:
                 await _notify(
-                    conn,
+                    conn, pushes,
                     recipient=row["assignee_user_id"],
                     actor=user_id,
                     type_="splitCreated",
@@ -483,6 +516,8 @@ async def update_share_amount(
                 split_id, split_status_for(statuses),
             )
 
+    push.dispatch(pushes)
+
 
 async def get_for_receipt(user_id: str, receipt_id: str) -> str | None:
     return await session.fetch_value(
@@ -498,22 +533,26 @@ async def act(
     assignment_id: str,
     action: Action,
     new_assignee_email: str | None = None,
+    new_share_amount: Decimal | None = None,
 ) -> asyncpg.Record:
     """Apply one state-machine step, emit its notification, roll up the split.
 
     Raises InvalidTransition / WrongActor straight from the state module so
     the rules live in exactly one place.
     """
+    pushes: list[str] = []
     pool = session.get_pool()
     async with pool.acquire() as conn:
         async with conn.transaction():
             row = await conn.fetchrow(
                 """
-                select a.id, a.split_id, a.assignee_user_id, a.response_status,
-                       a.item_name, a.merchant_name, a.share_amount,
-                       s.created_by, s.receipt_id
+                select a.id, a.split_id, a.item_id, a.assignee_user_id,
+                       a.response_status, a.item_name, a.merchant_name,
+                       a.share_amount, s.created_by, s.receipt_id,
+                       ei.price as item_price
                   from assignments a
                   join bill_splits s on s.id = a.split_id
+                  left join expense_items ei on ei.id = a.item_id
                  where a.id = $1::uuid and a.split_id = $2::uuid
                  for update of a;
                 """,
@@ -542,13 +581,32 @@ async def act(
                     )
                 new_assignee = (await _user_by_email(conn, new_assignee_email))["id"]
 
+            share = row["share_amount"]
+            if action is Action.REASSIGN and new_share_amount is not None:
+                # Same ceiling as creation and update_share_amount: every share
+                # on the item, this one at its new value, must fit the price.
+                others = await conn.fetchval(
+                    """
+                    select coalesce(sum(share_amount), 0) from assignments
+                     where item_id = $1::uuid and id <> $2::uuid
+                       and response_status <> 'rejectedTwice';
+                    """,
+                    row["item_id"], assignment_id,
+                ) or Decimal("0")
+                price = row["item_price"]
+                if price is not None and others + new_share_amount > price:
+                    raise OverAssigned(row["item_name"], price,
+                                       others + new_share_amount)
+                share = new_share_amount
+
             updated = await conn.fetchrow(
                 """
                 update assignments
                    set response_status  = $2::response_status,
                        assignee_user_id = $3,
                        responded_at = case when $4 then now() else responded_at end,
-                       insisted_at  = case when $5 then now() else insisted_at  end
+                       insisted_at  = case when $5 then now() else insisted_at  end,
+                       share_amount = $6
                  where id = $1::uuid
                 returning id, item_id, item_name, merchant_name, assignee_user_id,
                           share_amount, response_status, responded_at, insisted_at;
@@ -556,6 +614,7 @@ async def act(
                 assignment_id, move.to.value, new_assignee,
                 action in (Action.ACCEPT, Action.REJECT),
                 action is Action.INSIST,
+                share,
             )
 
             # A discard sends nothing: `move.notify` is empty because the
@@ -564,7 +623,7 @@ async def act(
             recipient = new_assignee if move.notify_target is Actor.ASSIGNEE else owner
             if move.notify and recipient and recipient != user_id:
                 await _notify(
-                    conn,
+                    conn, pushes,
                     recipient=recipient,
                     actor=user_id,
                     type_=move.notify,
@@ -572,7 +631,7 @@ async def act(
                     assignment_id=assignment_id,
                     merchant=row["merchant_name"],
                     summary=row["item_name"],
-                    amount=row["share_amount"],
+                    amount=share,
                 )
 
             statuses = [
@@ -597,12 +656,13 @@ async def act(
             if (new_status == "settled" and previous != "settled"
                     and owner != user_id and not owner_already_told):
                 await _notify(
-                    conn, recipient=owner, actor=user_id, type_="splitSettled",
+                    conn, pushes, recipient=owner, actor=user_id, type_="splitSettled",
                     receipt_id=str(row["receipt_id"]) if row["receipt_id"] else None,
                     assignment_id=assignment_id, merchant=row["merchant_name"],
                     summary=None, amount=None,
                 )
 
+    push.dispatch(pushes)
     return updated
 
 

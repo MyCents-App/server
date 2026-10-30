@@ -167,11 +167,14 @@ async def split_for_receipt(
     return await _split_out(user.uid, split_id)
 
 
-async def _act(user_id: str, split_id: str, aid: str, action: Action, email=None):
+async def _act(user_id: str, split_id: str, aid: str, action: Action, email=None,
+               share_amount=None):
     try:
-        row = await repo.act(user_id, split_id, aid, action, email)
+        row = await repo.act(user_id, split_id, aid, action, email, share_amount)
     except repo.AssignmentNotFound:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Assignment not found.")
+    except repo.OverAssigned as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc))
     except repo.UnknownAssignee as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND,
                             f"{exc.email} has no MyCents account.")
@@ -268,9 +271,10 @@ async def reassign(
     split_id: str, assignment_id: str, payload: ReassignIn,
     user: CurrentUser = Depends(current_user),
 ) -> AssignmentOut:
-    """Owner's "I made a mistake" — hand the item to someone else."""
+    """Owner's "I made a mistake" — hand the item to someone else, optionally
+    for a different amount (`shareAmount`)."""
     return await _act(user.uid, split_id, assignment_id, Action.REASSIGN,
-                      payload.assignee_email)
+                      payload.assignee_email, payload.share_amount)
 
 
 # --------------------------------------------------------------------------

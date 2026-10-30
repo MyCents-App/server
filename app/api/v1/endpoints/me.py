@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 
 from app.core.auth import CurrentUser, current_user
 from app.repositories import users as users_repo
-from app.schemas.user import UserOut, UserUpdate
+from app.schemas.user import DeviceTokenIn, UserOut, UserUpdate
 
 router = APIRouter(prefix="/me", tags=["me"])
 
@@ -71,3 +71,25 @@ async def update_me(
             detail="No profile for this account yet — call GET /api/v1/me first.",
         )
     return _to_out(record)
+
+
+@router.put("/device-token", status_code=status.HTTP_204_NO_CONTENT)
+async def register_device_token(
+    payload: DeviceTokenIn,
+    user: CurrentUser = Depends(current_user),
+) -> None:
+    """Remember where to push this user's notifications.
+
+    The app calls it on every launch and whenever FCM rotates the token, so
+    a missed call heals itself on the next start.
+    """
+    await users_repo.save_device_token(user.uid, payload.token, payload.platform)
+
+
+@router.delete("/device-token", status_code=status.HTTP_204_NO_CONTENT)
+async def unregister_device_token(
+    payload: DeviceTokenIn,
+    user: CurrentUser = Depends(current_user),
+) -> None:
+    """Stop pushing to this phone. Called on sign-out."""
+    await users_repo.delete_device_token(user.uid, payload.token)

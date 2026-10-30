@@ -31,3 +31,10 @@ class UserUpdate(BaseModel):
     display_name: str | None = Field(default=None, alias="displayName", max_length=200)
     avatar_url: str | None = Field(default=None, alias="avatarUrl", max_length=2000)
     monthly_budget: Decimal | None = Field(default=None, alias="monthlyBudget", ge=0)
+
+
+class DeviceTokenIn(BaseModel):
+    """An FCM registration token for this install of the app."""
+
+    token: str = Field(min_length=1, max_length=4096)
+    platform: str = Field(default="android", max_length=20)

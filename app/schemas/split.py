@@ -103,6 +103,9 @@ class RespondIn(BaseModel):
 class ReassignIn(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
     assignee_email: str = Field(alias="assigneeEmail", max_length=320)
+    # Optional new amount, set in the same step: the new person is asked once,
+    # about the right number, rather than told twice.
+    share_amount: Decimal | None = Field(default=None, alias="shareAmount", ge=0)
 
 
 class NotificationOut(BaseModel):

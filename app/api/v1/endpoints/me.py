@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
+from app.core import iden
 from app.core.auth import CurrentUser, current_user
 from app.repositories import users as users_repo
 from app.schemas.user import DeviceTokenIn, UserOut, UserUpdate
@@ -36,6 +37,16 @@ async def read_me(user: CurrentUser = Depends(current_user)) -> UserOut:
     try:
         record = await users_repo.upsert_from_token(user)
     except users_repo.EmailAlreadyLinked as exc:
+        if user.uid.startswith(iden.UID_PREFIX):
+            # IDEN accounts are kept separate from Google ones, never merged
+            # by email — so the same address on both is a conflict, not a link.
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=(
+                    f"{exc} already has a MyCents account through Google sign-in. "
+                    "Use Continue with Google for that account."
+                ),
+            )
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail=(

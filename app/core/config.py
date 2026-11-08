@@ -58,6 +58,13 @@ class Settings(BaseSettings):
     # main.py logs a loud banner whenever it is on — see auth.py.
     auth_dev_bypass: bool = Field(default=False, alias="AUTH_DEV_BYPASS")
 
+    # --- IDEN (optional second identity provider, "Continue with IDEN") ----
+    # Both empty = IDEN disabled and auth is exactly the Firebase-only path.
+    # IDEN_CLIENT_ID is the app's public client id from the IDEN dashboard;
+    # only access tokens issued to it are accepted. See app/core/iden.py.
+    iden_issuer: str = Field(default="", alias="IDEN_ISSUER")
+    iden_client_id: str = Field(default="", alias="IDEN_CLIENT_ID")
+
     # --- extraction engine ------------------------------------------------
     # The GPU box running ocr_service.py + the extraction model. The app
     # reaches it ONLY through /api/v1/engine/* here, so the key below is the

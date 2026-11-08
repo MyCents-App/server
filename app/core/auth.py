@@ -16,6 +16,7 @@ from fastapi.concurrency import run_in_threadpool
 from firebase_admin import auth as firebase_auth
 from firebase_admin import credentials
 
+from app.core import iden
 from app.core.config import Settings, get_settings
 
 logger = logging.getLogger(__name__)
@@ -92,6 +93,19 @@ async def current_user(
         return CurrentUser(uid=DEV_UID, email=DEV_EMAIL, name="Dev User", is_dev_bypass=True)
 
     token = _bearer_token(request)
+
+    # Optional second provider (IDEN, OpenID Connect). Inert unless
+    # IDEN_ISSUER and IDEN_CLIENT_ID are set; any token that does not claim
+    # IDEN as its issuer falls through to the Firebase path below, unchanged.
+    if iden.is_iden_token(token, settings):
+        who = await iden.verify(token, settings)
+        return CurrentUser(
+            uid=who.uid,
+            email=who.email,
+            name=who.name,
+            picture=who.picture,
+            email_verified=who.email_verified,
+        )
 
     # verify_id_token is synchronous and does blocking I/O the first time it
     # fetches Google's public keys (they are cached afterwards). Off the event

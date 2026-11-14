@@ -84,6 +84,11 @@ async def _send(ids: list[str]) -> None:
                 )
             ]
             if not tokens:
+                # Said out loud: a phone that never registered (notifications
+                # refused at the prompt, most often) used to look exactly
+                # like a push that went out fine (14 Nov 2026).
+                logger.info("push skipped: %s for %s has no registered device",
+                            row["type"], row["user_id"])
                 continue
             title, body = _text(row["type"], row["actor_name"],
                                 row["merchant_name"], row["item_summary"])
@@ -107,6 +112,9 @@ async def _send(ids: list[str]) -> None:
             response = await run_in_threadpool(
                 messaging.send_each_for_multicast, message
             )
+            logger.info("push sent: %s for %s to %d device(s), %d failed",
+                        row["type"], row["user_id"], len(tokens),
+                        response.failure_count)
             await _prune(tokens, response)
     except Exception:
         logger.exception("push dispatch failed for %s", ids)

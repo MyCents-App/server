@@ -71,7 +71,7 @@ ngrok. Files: `Dockerfile`, `start.sh`, `.dockerignore`, `render.yaml`.
    ```bash
    flutter build apk --release \
      --dart-define=API_BASE_URL=https://<service>.onrender.com \
-     --dart-define=IDEN_CLIENT_ID=mycents-bf9e548f690b5eaa
+     --dart-define=IDEN_CLIENT_ID=mycents-ab87c7846d63f849
    ```
 
 ## Afterwards

@@ -44,7 +44,7 @@ services:
       - key: IDEN_ISSUER
         value: https://iden.live
       - key: IDEN_CLIENT_ID
-        value: mycents-bf9e548f690b5eaa
+        value: mycents-ab87c7846d63f849
 
       # --- extraction engine (GPU box behind ngrok) ---
       - key: ENGINE_URL

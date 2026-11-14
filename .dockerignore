@@ -1,0 +1,17 @@
+# Secrets never enter the image: Render supplies them as environment
+# variables and a Secret File (docs/deploy_render.md).
+.env
+.env.*
+secrets/
+
+# Not read at runtime — the server ships app/ only.
+.git
+.venv/
+.pytest_cache/
+__pycache__/
+*.py[cod]
+tests/
+db/
+docs/
+scripts/
+.DS_Store

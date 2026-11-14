@@ -305,10 +305,13 @@ async def extract(files: list[tuple[str, bytes, str]],
     if unsupported:
         return _error(415, f"{route.label} reads JPEG, PNG, WEBP and HEIC photos, "
                            f"not {', '.join(unsupported)}.")
+    # Pillow work goes to a thread: decoding and re-encoding a 12 MP photo is
+    # ~0.1s of CPU on a laptop and seconds on a 0.1-CPU host, and on the event
+    # loop it would stall every other user's request for that long.
     converted = []
     for name, data, ctype in files:
         if ctype in CONVERTIBLE_IMAGE_TYPES:
-            jpeg = to_jpeg(data)
+            jpeg = await asyncio.to_thread(to_jpeg, data)
             if jpeg is None:
                 return _error(415, f"{route.label} could not open that "
                                    f"{ctype.split('/')[1].upper()} photo.")
@@ -322,7 +325,7 @@ async def extract(files: list[tuple[str, bytes, str]],
                  if pages > 1 else "A photo of a receipt."),
     }]
     for _, data, ctype in files:
-        data, ctype = upright(data, ctype)
+        data, ctype = await asyncio.to_thread(upright, data, ctype)
         encoded = base64.b64encode(data).decode("ascii")
         content.append({"type": "image_url",
                         "image_url": {"url": f"data:{ctype};base64,{encoded}"}})

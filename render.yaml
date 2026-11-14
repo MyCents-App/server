@@ -1,0 +1,68 @@
+# Render Blueprint for the MyCents backend. Setup: docs/deploy_render.md.
+#
+# Free plan, deliberately: one instance (the rate limiter and caches are in
+# memory, so there must never be two), Singapore to sit next to Supabase's
+# ap-southeast-1 pooler. `sync: false` values are secrets — Render asks for
+# them once when the Blueprint is created and they never live in this file.
+services:
+  - type: web
+    name: mycents-api
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: deploy/render
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    # Liveness only. /health/ready also needs the database, and a paused
+    # Supabase project should not be able to fail a deploy.
+    healthCheckPath: /health
+    # Deploy by hand (Manual Deploy in the dashboard). Every deploy restarts
+    # the one free instance into a cold start, which is not something a push
+    # on demo day should trigger by accident.
+    autoDeployTrigger: "off"
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+
+      # --- database (Supabase session pooler) ---
+      - key: DATABASE_URL
+        sync: false
+      - key: DB_SEARCH_PATH
+        value: public,extensions
+
+      # --- Firebase ---
+      - key: FIREBASE_PROJECT_ID
+        value: mycents-track
+      # A Secret File named firebase-service-account.json, added in the
+      # dashboard (Environment -> Secret Files); Render mounts it here.
+      - key: GOOGLE_APPLICATION_CREDENTIALS
+        value: /etc/secrets/firebase-service-account.json
+
+      # --- IDEN ("Continue with IDEN") ---
+      # The public client id from the IDEN dashboard (not secret), the same
+      # value the APK is built with (--dart-define=IDEN_CLIENT_ID).
+      - key: IDEN_ISSUER
+        value: https://iden.live
+      - key: IDEN_CLIENT_ID
+        value: mycents-bf9e548f690b5eaa
+
+      # --- extraction engine (GPU box behind ngrok) ---
+      - key: ENGINE_URL
+        sync: false
+      - key: ENGINE_API_KEY
+        sync: false
+      - key: ENGINE_TIMEOUT_S
+        value: "300"
+      - key: CATEGORIZE_WITH_ENGINE
+        value: "1"
+
+      # --- backup engine (OpenRouter) ---
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: BACKUP_ENGINE
+        value: fallback
+      - key: BACKUP_ENGINE_MODEL
+        value: deepseek/deepseek-v4.1-flash
+      # Demo slowdown off in production.
+      - key: BACKUP_ENGINE_DELAY_S
+        value: "0"

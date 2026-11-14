@@ -5,6 +5,10 @@ next to Supabase. Everything else is already hosted: Supabase (database),
 Firebase (Google sign-in, push), IDEN (second sign-in), the GPU engine behind
 ngrok. Files: `Dockerfile`, `start.sh`, `.dockerignore`, `render.yaml`.
 
+**Live since 14 Nov 2026:** service `mycents-api` (`srv-dbs1v649v7es73bfld9g`),
+https://mycents-api.onrender.com, workspace "KMUTT", deploying `main`. The
+pinger (step 6) runs at cron-job.org.
+
 ## Why it stays free, and what that costs
 
 - **No card on the Render account.** Without one, going over a monthly limit
@@ -70,14 +74,45 @@ ngrok. Files: `Dockerfile`, `start.sh`, `.dockerignore`, `render.yaml`.
 
    ```bash
    flutter build apk --release \
-     --dart-define=API_BASE_URL=https://<service>.onrender.com \
-     --dart-define=IDEN_CLIENT_ID=mycents-ab87c7846d63f849
+     --dart-define=API_BASE_URL=https://mycents-api.onrender.com
    ```
+
+   The IDEN client id is built into the app (`lib/config/app_config.dart`)
+   and must match `IDEN_CLIENT_ID` here.
 
 ## Afterwards
 
 - **Deploys are manual** (`autoDeployTrigger: "off"`): push, then Manual
-  Deploy. Every deploy is a restart into a cold start, so don't deploy right
-  before a demo, and open `/health/ready` a few minutes beforehand.
-- **Logs**: the service's Logs tab. There is no shell on the free plan.
+  Deploy, or from a terminal with the Render CLI (`brew install render`,
+  `render login`):
+
+  ```bash
+  render deploys create srv-dbs1v649v7es73bfld9g --wait --confirm
+  ```
+
+  Every deploy is a restart into a cold start, so don't deploy right before
+  a demo, and open `/health/ready` a few minutes beforehand.
+- **Changing a setting**: edit it under the service's **Environment** tab,
+  then deploy — the running process read its settings at startup, and saving
+  did not redeploy it. `server/.env` is local only; Render never reads it.
+- **Logs**: the service's Logs tab, or
+  `render logs --resources srv-dbs1v649v7es73bfld9g --limit 200`. Pushes log
+  as `push sent` / `push skipped`. There is no shell on the free plan.
 - **Local run of the same image** (see the header of `Dockerfile`).
+
+## Learned on the first deploy (14 Nov 2026)
+
+- **The first deploy fails, as expected**: `Firebase service account not
+  found at /etc/secrets/firebase-service-account.json` until the Secret File
+  (step 4) exists. The image itself built fine.
+- **Editing a `value:` in `render.yaml` did not change the live service.**
+  The Blueprint's later syncs wait for approval (the CLI's `render ea
+  blueprints approve` needs the Blueprint id, which the CLI cannot list).
+  Change the value in the dashboard as well, then deploy.
+- **Supabase after "Restore"**: the pooler answered
+  `tenant/user postgres.<ref> not found` for about two minutes, then
+  connected. The REST API (`https://<ref>.supabase.co/rest/v1/` → 401 "No
+  API key") shows the project itself is up meanwhile.
+- **Startup**: ~16 s on Render. Simulated at a strict 0.1 CPU it took ~65 s,
+  most of it training the stage-5 classifier at boot — the place to look if
+  cold starts ever matter.

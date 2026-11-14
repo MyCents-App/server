@@ -514,6 +514,13 @@ alone by decision (HANDOVER §3k).
   shows a SnackBar with "View".
 - A split shared with one person over several items is ONE notification whose
   `item_summary` names them all ("Coke, Chips and Ice", "… and 2 more").
+- **Logged, every one (14 Nov 2026):** `push sent: <type> for <uid> to N
+  device(s), M failed`, or `push skipped: <type> for <uid> has no registered
+  device`. A user with no device used to be skipped in silence, which looked
+  exactly like a push that went out — on device testing, 7 of 10 pushes went
+  to an account whose phone had refused the permission prompt. The app now
+  also re-registers on every return to the foreground (INTEGRATION.md,
+  "Push notifications").
 
 Original sketch, kept for the record:
 

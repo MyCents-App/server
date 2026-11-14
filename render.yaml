@@ -10,7 +10,7 @@ services:
     runtime: docker
     plan: free
     region: singapore
-    branch: deploy/render
+    branch: main
     dockerfilePath: ./Dockerfile
     dockerContext: .
     # Liveness only. /health/ready also needs the database, and a paused
